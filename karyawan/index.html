@@ -5456,7 +5456,7 @@ function logoUrlChain(raw){
     return[weservUrl("https://zq.titan007.com"+rel,256)];
   }
   /* weserv titan007 PERTAMA: cfcdn 400 dari referer tools, titan direct menggantung */
-  return[weservUrl("https://zq.titan007.com"+parts.path,256),"https://images.weserv.nl/?url="+encodeURIComponent("zq.titan007.com"+parts.path),"https://images.weserv.nl/?url="+encodeURIComponent("zq.titan007.com"+parts.path)+"&output=png",LOGO_CDN_MAIN+"/zqwin007"+parts.path];
+  return[weservUrl("https://zq.titan007.com"+parts.path,256),weservUrl("https://zq.titan007.com"+parts.path,96)];
 }
 function weservUrl(url,w){
   var parts=logoPathParts(String(url||""));
@@ -12521,7 +12521,7 @@ function logoUrlChain(raw){
     return[weservUrl("https://zq.titan007.com"+rel,256)];
   }
   /* weserv titan007 PERTAMA: cfcdn 400 dari referer tools, titan direct menggantung */
-  return[weservUrl("https://zq.titan007.com"+parts.path,256),"https://images.weserv.nl/?url="+encodeURIComponent("zq.titan007.com"+parts.path),"https://images.weserv.nl/?url="+encodeURIComponent("zq.titan007.com"+parts.path)+"&output=png",LOGO_CDN_MAIN+"/zqwin007"+parts.path];
+  return[weservUrl("https://zq.titan007.com"+parts.path,256),weservUrl("https://zq.titan007.com"+parts.path,96)];
 }
 function weservUrl(url,w){
   var parts=logoPathParts(String(url||""));
