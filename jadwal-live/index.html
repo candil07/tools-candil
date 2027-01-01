@@ -318,6 +318,22 @@ body.obs-only .stage.kickoff-plain,body.scene-only .stage.kickoff-plain{backgrou
 .commentpop .ck2{color:#f0c75e!important;letter-spacing:.8px}
 .commentpop .cv2{color:#fff;font-size:1em;line-height:1.45}
 body.obs-only .stage:not(.kickoff-plain) .commentpop,body.scene-only .stage:not(.kickoff-plain) .commentpop{display:none!important}
+
+/* Kontras + animasi sebelum kickoff, transparan pas kickoff */
+.stage .side .nm,.stage .bug .bteam,.stage .livebadge,.commentpop .cv2{color:#fff!important;text-shadow:0 2px 6px rgba(0,0,0,.85)!important;font-weight:900!important}
+.stage .mid .sc{color:#ffe066!important;text-shadow:0 2px 8px #000!important}
+.stage .compstrip{background:#071a2e!important;color:#ffe066!important;text-shadow:0 1px 4px #000!important}
+.stage .datestrip,.stage .countbig{background:rgba(7,26,46,.92)!important;color:#fff!important}
+.stage .countbig *{color:#fff!important;text-shadow:0 2px 6px #000!important}
+@keyframes bgmove{0%{background-position:0 0,0 0}100%{background-position:360px 0,-360px 0}}
+@keyframes sweepmove{0%{transform:translateX(-60%) skewX(-14deg)}100%{transform:translateX(260%) skewX(-14deg)}}
+.stage:not(.kickoff-plain) .bg{display:block!important;background:linear-gradient(120deg,#06281e,#0b4f3a 35%,#0b2e4f 70%,#123f2a)!important;background-size:200% 200%!important;animation:bgmove 14s linear infinite alternate}
+.stage:not(.kickoff-plain) .pitch{display:block!important;opacity:.55!important;animation:bgmove 9s linear infinite}
+.stage:not(.kickoff-plain) .glow{display:block!important}
+.stage:not(.kickoff-plain) .sweep{display:block!important;animation:sweepmove 5s ease-in-out infinite}
+body.obs-only .stage:not(.kickoff-plain),body.scene-only .stage:not(.kickoff-plain),.stage:fullscreen:not(.kickoff-plain){background:#06281e!important}
+.stage.kickoff-plain,body.obs-only .stage.kickoff-plain,body.scene-only .stage.kickoff-plain,.stage.kickoff-plain:fullscreen{background:transparent!important}
+.stage.kickoff-plain .bg,.stage.kickoff-plain .pitch,.stage.kickoff-plain .glow,.stage.kickoff-plain .sweep{display:none!important}
 </style>
 <meta name="description" content="Tools jadwal Premiere YouTube Candil Pro Studio: antrean, paket copy, jam tayang."><link rel="canonical" href="https://tools.tigoals.my.id/jadwal-live/"><meta property="og:title" content="Tools Jadwal Premiere YouTube — Candil Pro Studio"><meta property="og:description" content="Tools jadwal Premiere YouTube Candil Pro Studio: antrean, paket copy, jam tayang."><meta property="og:url" content="https://tools.tigoals.my.id/jadwal-live/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><style>html,body{overflow-x:hidden}img{max-width:100%}*{box-sizing:border-box}</style></head>
 <body>
