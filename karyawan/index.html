@@ -14720,5 +14720,14 @@ document.addEventListener("kkb-brand",function(e){
 
 })();
 </script>
-</body>
+<script id="tc-brand-sync">(function(){try{
+var slug=location.pathname.replace(/\/+$/,'').split('/').pop();
+var r=JSON.parse(localStorage.getItem('tc_recent')||'[]').filter(function(x){return x!==slug});r.unshift(slug);localStorage.setItem('tc_recent',JSON.stringify(r.slice(0,4)));
+function norm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+var saved=localStorage.getItem('tc_brand')||'';
+document.querySelectorAll('select[id*="brand" i],select[name*="brand" i]').forEach(function(sel){
+ if(saved){for(var i=0;i<sel.options.length;i++){var o=sel.options[i];if(norm(o.value)===norm(saved)||norm(o.text)===norm(saved)){if(sel.value!==o.value){sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}))}break}}}
+ sel.addEventListener('change',function(){var o=sel.options[sel.selectedIndex];localStorage.setItem('tc_brand',(o&&(o.text||o.value))||sel.value)});
+});
+}catch(e){}})();</script></body>
 </html>
