@@ -196,6 +196,15 @@ body.obs-only .panel{border:0;border-radius:0;box-shadow:none;padding:0;margin:0
 .commentpop .cv2{font-weight:800;line-height:1.35;margin-top:.15em}
 .obsbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}.obsbar input[type=range]{width:110px}
 .obsbar label{font-size:13px;font-weight:700;display:flex;gap:6px;align-items:center}
+.stage .bgvideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;background:#000}
+.stage.has-video .bgvideo{display:block}
+.stage.has-video .bg,.stage.has-video .pitch,.stage.has-video .glow,.stage.has-video .sweep{display:none!important}
+.stage.kickoff-plain.has-video{background:#000}
+.stage .pesdisc{position:absolute;right:3.5%;bottom:22%;font-size:.62em;font-weight:700;background:rgba(0,0,0,.55);padding:.3em .7em;border-radius:999px;display:none}
+.stage.has-video .pesdisc{display:block}
+.stage .infoleft,.stage .wallclock,.stage .brandline{display:none!important}
+body.obs-only .obsbar,body.scene-only .obsbar,body.obs-only #backTools,body.scene-only #backTools{display:none!important}
+.stage:fullscreen .infoleft,.stage:fullscreen .wallclock,.stage:fullscreen .brandline{display:none!important}
 @media (max-width:640px){
   .brand h1{font-size:17px}.clockbox .jam{font-size:24px}
   .match .ko .t{font-size:18px}.match .vs{font-size:14px}
@@ -306,15 +315,22 @@ body.obs-only .panel{border:0;border-radius:0;box-shadow:none;padding:0;margin:0
         <button class="btn gold" id="btnCopyObs" type="button">Salin Link Fullscreen OBS</button>
       </div>
       <div class="obsbar">
-        <label><input type="checkbox" id="voiceOn" checked> Voice otomatis sebelum kick-off</label>
+        <label><input type="checkbox" id="voiceOn" checked> Voice 5 menit sebelum kick-off</label>
+        <select id="voiceLang" aria-label="Bahasa voice"><option value="auto">Bahasa: Otomatis</option><option value="id">Indonesia</option><option value="en">English</option><option value="ms">Melayu</option><option value="es">Español</option><option value="pt">Português</option><option value="ar">العربية</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="hi">हिन्दी</option></select>
         <button class="btn small ghost" id="btnTestVoice" type="button">Tes Voice</button>
-        <label>Backsound <select id="bgmSel"><option value="">Mati</option><option value="pad">Pad Tenang (bawaan)</option><option value="semangat">Semangat (bawaan)</option><option value="upload">Upload sendiri</option></select></label>
+        <label>Backsound <select id="bgmSel"><option value="">Mati</option><option value="pad">Pad Tenang</option><option value="semangat">Semangat</option><option value="upload">Custom import</option></select></label>
         <input type="file" id="bgmFile" accept="audio/*" hidden>
-        <label>Volume <input type="range" id="bgmVol" min="0" max="100" value="18"></label>
-        <button class="btn small ghost" id="btnBgm" type="button">Putar Backsound</button>
+        <button class="btn small ghost" id="btnImportBgm" type="button">Import Backsound</button>
+        <label>Vol <input type="range" id="bgmVol" min="0" max="100" value="18"></label>
+        <button class="btn small ghost" id="btnBgm" type="button">Putar</button>
+        <input type="file" id="bgVideoFile" accept="video/*" hidden>
+        <button class="btn small gold" id="btnBgVideo" type="button">Upload Background Video PES</button>
+        <label>Suara video <input type="range" id="bgVideoVol" min="0" max="100" value="70"></label>
+        <button class="btn small ghost" id="btnBgVideoMute" type="button">Mute Video</button>
+        <span id="bgVideoName" style="font-size:12px;color:var(--muted)"></span>
       </div>
       <div class="stage" id="stage">
-        <div class="bg"></div><div class="pitch"></div><div class="glow"></div><div class="sweep"></div>
+        <video class="bgvideo" id="bgVideo" loop playsinline preload="auto"></video><div class="bg"></div><div class="pitch"></div><div class="glow"></div><div class="sweep"></div><div class="pesdisc">Simulasi gameplay PES • bukan siaran resmi</div>
         <div class="brandline" id="scBrand">Candil Pro Studio</div>
         <div class="bug" id="scBug">
           <div class="bt" id="scBugTime">--:--</div>
@@ -344,7 +360,7 @@ body.obs-only .panel{border:0;border-radius:0;box-shadow:none;padding:0;margin:0
           </div>
         </div>
       </div>
-      <p class="sub scene-note" style="margin-top:12px">Pratinjau scoreboard 16:9 pendukung — Premiere tetap jalur utama tanpa PC. Scene ini juga siap dijadikan <b>Browser Source</b> di OBS (1920×1080) bila suatu saat PC menyala. Tekan <b>Salin Link Fullscreen OBS</b> — link <code>?obs=1&amp;match=ID</code> bisa dibagikan dan langsung fullscreen scene di OBS (1920×1080). Saat kick-off dimulai background berubah polos, notifikasi data komentar muncul lalu menghilang, voice otomatis membagikan informasi sebelum kick-off, backsound bawaan/upload bisa diputar. Saat jam Premiere tiba, pratinjau pertandingan itu aktif otomatis dan mencoba fullscreen — bila browser menolak fullscreen otomatis, tekan tombol <b>Fullscreen Scene</b>.</p>
+      <p class="sub scene-note" style="margin-top:12px">Salin link OBS untuk fullscreen. Voice otomatis 5 menit sebelum kick-off. Upload background video PES looping bersuara menggantikan background polos.</p>
     </div>
   </section>
 
@@ -932,22 +948,35 @@ function obsLink(it){
 }
 $("btnCopyObs").onclick=function(){ var it=sceneItem(); if(!it){toast("Pilih pertandingan dulu");return;} copyText(obsLink(it),"Link Fullscreen OBS tersalin"); };
 var spokenMarks={};
+var VOICE_T={
+id:{loc:"id-ID",t:function(it,when){return "Lima menit lagi kick-off. "+it.home+" melawan "+it.away+" di "+it.league+", "+tanggalWIB(it.kickoff)+" pukul "+jamWIB(it.kickoff)+" WIB. Tulis prediksi skor kamu di komentar, subscribe Candil Pro Studio, dan cari di Google: Tigoals Candil untuk jadwal lengkapnya.";},ko:function(it){return "Kick-off dimulai. "+it.home+" melawan "+it.away+". Tulis prediksi kamu di komentar.";}},
+en:{loc:"en-US",t:function(it){return "Five minutes to kick-off. "+it.home+" versus "+it.away+" in the "+it.league+", on "+tanggalWIB(it.kickoff)+" at "+jamWIB(it.kickoff)+" Western Indonesia Time. Share your score prediction in the comments, subscribe to Candil Pro Studio, and Google Search: Tigoals Candil for the full schedule.";},ko:function(it){return "Kick-off. "+it.home+" versus "+it.away+" has started. Share your prediction in the comments.";}},
+ms:{loc:"ms-MY",t:function(it){return "Lima minit lagi sepak mula. "+it.home+" menentang "+it.away+" dalam "+it.league+", "+tanggalWIB(it.kickoff)+" jam "+jamWIB(it.kickoff)+" WIB. Tulis ramalan skor anda di komen, langgan Candil Pro Studio, dan cari di Google: Tigoals Candil.";},ko:function(it){return "Sepak mula bermula. "+it.home+" menentang "+it.away+".";}},
+es:{loc:"es-ES",t:function(it){return "Faltan cinco minutos para el inicio. "+it.home+" contra "+it.away+" en "+it.league+". Deja tu pronóstico en los comentarios, suscríbete a Candil Pro Studio y busca en Google: Tigoals Candil.";},ko:function(it){return "Comienza el partido. "+it.home+" contra "+it.away+".";}},
+pt:{loc:"pt-BR",t:function(it){return "Faltam cinco minutos para o início. "+it.home+" contra "+it.away+" em "+it.league+". Deixe seu palpite nos comentários, inscreva-se no Candil Pro Studio e pesquise no Google: Tigoals Candil.";},ko:function(it){return "Começa o jogo. "+it.home+" contra "+it.away+".";}},
+ar:{loc:"ar-SA",t:function(it){return "تبقى خمس دقائق على انطلاق المباراة. "+it.home+" ضد "+it.away+" في "+it.league+". اكتب توقعك في التعليقات واشترك في Candil Pro Studio وابحث في جوجل: Tigoals Candil.";},ko:function(it){return "انطلقت المباراة. "+it.home+" ضد "+it.away+".";}},
+ja:{loc:"ja-JP",t:function(it){return "キックオフまであと5分です。"+it.league+"、"+it.home+"対"+it.away+"。スコア予想をコメントに書いて、Candil Pro Studioを登録し、GoogleでTigoals Candilを検索してください。";},ko:function(it){return "キックオフです。"+it.home+"対"+it.away+"。";}},
+ko:{loc:"ko-KR",t:function(it){return "킥오프까지 5분 남았습니다. "+it.league+", "+it.home+" 대 "+it.away+". 댓글에 스코어 예측을 남기고 Candil Pro Studio를 구독하고 Google에서 Tigoals Candil을 검색하세요.";},ko:function(it){return "킥오프입니다. "+it.home+" 대 "+it.away+".";}},
+hi:{loc:"hi-IN",t:function(it){return "किक-ऑफ़ में पाँच मिनट बचे हैं। "+it.league+" में "+it.home+" बनाम "+it.away+"। कमेंट में अपना स्कोर अनुमान लिखें, Candil Pro Studio को सब्सक्राइब करें और Google पर Tigoals Candil खोजें।";},ko:function(it){return "किक-ऑफ़ शुरू हो गया है। "+it.home+" बनाम "+it.away+"।";}}
+};
 function speakInfo(it,when){
   if(!$("voiceOn").checked || !("speechSynthesis" in window)) return;
-  var en=it.lang==="en", txt;
-  if(when==="kickoff") txt=en?("Kick-off. "+it.home+" versus "+it.away+" in the "+it.league+" has started. Share your prediction in the comments.")
-    :("Kick-off dimulai. "+it.home+" melawan "+it.away+" di "+it.league+". Tulis prediksi kamu di komentar.");
-  else txt=en?("Coming up, "+it.home+" versus "+it.away+" in the "+it.league+", on "+tanggalWIB(it.kickoff)+" at "+jamWIB(it.kickoff)+" Western Indonesia Time. Kick-off in "+when+". Share your prediction in the comments, and subscribe to Candil Pro Studio.")
-    :("Sebentar lagi, "+it.home+" melawan "+it.away+" di "+it.league+", "+tanggalWIB(it.kickoff)+" pukul "+jamWIB(it.kickoff)+" WIB. Kick-off "+when+" lagi. Tulis prediksi kamu di komentar, dan subscribe Candil Pro Studio.");
+  var sel=$("voiceLang")?$("voiceLang").value:"auto";
+  var lang=sel==="auto"?(it.lang==="en"?"en":"id"):sel;
+  var V=VOICE_T[lang]||VOICE_T.id;
+  var txt=when==="kickoff"?V.ko(it):V.t(it,when);
+  if(it.mode==="simulasi"&&lang==="id") txt+=" Ini simulasi gameplay PES, bukan siaran resmi.";
+  if(it.mode==="simulasi"&&lang==="en") txt+=" This is a PES gameplay simulation, not an official broadcast.";
   try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(txt);
-    u.lang=en?"en-US":"id-ID"; u.rate=0.98; u.volume=1; duckBgm(true);
-    u.onend=u.onerror=function(){duckBgm(false);}; speechSynthesis.speak(u); }catch(e){}
+    var vs=speechSynthesis.getVoices().filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf(lang)===0;});
+    if(vs.length) u.voice=vs[0];
+    u.lang=V.loc; u.rate=1.12; u.pitch=1; u.volume=1; duckBgm(true); duckBgVideo(true);
+    u.onend=u.onerror=function(){duckBgm(false);duckBgVideo(false);}; speechSynthesis.speak(u); }catch(e){}
 }
 function checkVoice(){
   var it=sceneItem(); if(!it) return; var now=Date.now();
-  [[15,"15 menit"],[10,"10 menit"],[5,"5 menit"],[1,"1 menit"]].forEach(function(m){
-    var at=it.kickoff-m[0]*60000, key=it.id+"-"+m[0];
-    if(now>=at && now<at+90000 && !spokenMarks[key]){ spokenMarks[key]=1; speakInfo(it,m[1]); } });
+  var at=it.kickoff-5*60000, key=it.id+"-5";
+  if(now>=at && now<at+120000 && !spokenMarks[key]){ spokenMarks[key]=1; speakInfo(it,"5 menit"); }
   var k2=it.id+"-ko";
   if(now>=it.kickoff && now<it.kickoff+90000 && !spokenMarks[k2]){ spokenMarks[k2]=1; speakInfo(it,"kickoff"); }
 }
@@ -995,6 +1024,18 @@ $("bgmSel").onchange=function(){ if($("bgmSel").value==="upload") $("bgmFile").c
 $("bgmFile").onchange=function(e){ var f=e.target.files[0]; if(!f) return;
   bgmAudio=new Audio(URL.createObjectURL(f)); playBgm(); toast("Backsound upload diputar: "+f.name); };
 
+/* background video PES looping + suara video */
+function duckBgVideo(on){ var v=$("bgVideo"); if(v&&v.src) v.volume=on?($("bgVideoVol").value/100)*0.25:($("bgVideoVol").value/100); }
+$("btnBgVideo").onclick=function(){$("bgVideoFile").click();};
+$("bgVideoFile").onchange=function(e){ var f=e.target.files[0]; if(!f) return;
+  var v=$("bgVideo"); if(v.src) URL.revokeObjectURL(v.src);
+  v.src=URL.createObjectURL(f); v.loop=true; v.muted=false; v.volume=$("bgVideoVol").value/100;
+  $("stage").classList.add("has-video"); $("bgVideoName").textContent=f.name;
+  v.play().catch(function(){toast("Video siap — tekan Play/Fullscreen untuk suara video");});
+  toast("Background video PES looping aktif + suara video"); };
+$("bgVideoVol").oninput=function(){duckBgVideo(false);};
+$("btnBgVideoMute").onclick=function(){ var v=$("bgVideo"); v.muted=!v.muted; this.textContent=v.muted?"Unmute Video":"Mute Video"; };
+$("btnImportBgm").onclick=function(){$("bgmSel").value="upload";$("bgmFile").click();};
 /* ===== mulai ===== */
 var params=new URLSearchParams(location.search);
 $("dateStart").value=wibDateStr(0);
@@ -1033,5 +1074,5 @@ setInterval(function(){ infoIdx++; },6000);
 setInterval(refreshSceneScore,30000);
 setInterval(function(){ renderQueue(); },60000);
 </script>
-<a href="../" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#0f172a;color:#fff;padding:8px 14px;border-radius:999px;font:600 13px system-ui;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.25)">← Tools Candil</a></body>
+<a id="backTools" href="../" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#0f172a;color:#fff;padding:8px 14px;border-radius:999px;font:600 13px system-ui;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.25)">← Tools Candil</a></body>
 </html>
