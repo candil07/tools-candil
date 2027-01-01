@@ -1,13 +1,13 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tools Candil — Semua Tools dalam Satu Tempat</title>
-<meta name="description" content="Tools Candil: karyawan konten bola, thumbnail, artikel, gambar, SEO studio, FB Pro, jalan-jalan motor, tracker, jadwal live, affiliator.">
+<meta name="description" content="Tools Candil: karyawan konten bola, thumbnail, artikel, gambar, SEO studio, FB Pro, jalan-jalan motor, tracker, jadwal live.">
 <style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f8fafc;color:#0f172a}
 header{padding:13px 16px}header{background:#fff;border-bottom:1px solid #e2e8f0;padding:28px 20px;text-align:center}h1{margin:0;font-size:30px}header p{color:#64748b;margin:8px 0 0}
 main{max-width:1080px;margin:0 auto;padding:14px 12px 32px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
 a.card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:13px;text-decoration:none;color:inherit;display:block}
 a.card:hover{border-color:#16a34a;box-shadow:0 8px 24px rgba(15,23,42,.08)}.ic{font-size:28px}h2{font-size:17px;margin:10px 0 4px}.card p{margin:0;color:#64748b;font-size:14px}
 input{width:100%;padding:13px 16px;border:1px solid #cbd5e1;border-radius:12px;font-size:16px;margin-bottom:18px}
-footer{text-align:center;color:#94a3b8;font-size:13px;padding:20px}</style><link rel="canonical" href="https://tools.tigoals.my.id/"><meta property="og:title" content="Tools Candil — Semua Tools dalam Satu Tempat"><meta property="og:description" content="Tools Candil: karyawan konten bola, thumbnail, artikel, gambar, SEO studio, FB Pro, jalan-jalan motor, tracker, jadwal live, affiliator."><meta property="og:url" content="https://tools.tigoals.my.id/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230f766e%27/%3E%3Ctext x=%2732%27 y=%2742%27 font-size=%2732%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27Arial%27 font-weight=%27bold%27%3EC%3C/text%3E%3C/svg%3E"><style>html,body{overflow-x:hidden}img{max-width:100%}*{box-sizing:border-box}</style></head><body>
+footer{text-align:center;color:#94a3b8;font-size:13px;padding:20px}</style><link rel="canonical" href="https://tools.tigoals.my.id/"><meta property="og:title" content="Tools Candil — Semua Tools dalam Satu Tempat"><meta property="og:description" content="Tools Candil: karyawan konten bola, thumbnail, artikel, gambar, SEO studio, FB Pro, jalan-jalan motor, tracker, jadwal live."><meta property="og:url" content="https://tools.tigoals.my.id/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230f766e%27/%3E%3Ctext x=%2732%27 y=%2742%27 font-size=%2732%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27Arial%27 font-weight=%27bold%27%3EC%3C/text%3E%3C/svg%3E"><style>html,body{overflow-x:hidden}img{max-width:100%}*{box-sizing:border-box}</style></head><body>
 <header><h1>Tools Candil</h1><p>Semua tools dalam satu tempat</p></header>
 <main><input id="q" type="search" placeholder="Cari tools…" aria-label="Cari tools"><div class="grid" id="grid"></div></main>
 <footer>Tools Candil · tools.tigoals.my.id</footer>
@@ -22,8 +22,6 @@ var T=[
 ["🏍️","Jalan-Jalan Motor","Konten jalan-jalan","jalan-jalan/"],
 ["📊","Panel Tracker","Skor & menit live","tracker/"],
 ["🗓️","Jadwal Live YouTube","Antrean Premiere","jadwal-live/"],
-["🛍️","Affiliator","Karakter konsisten","affiliator/"],
-["🧭","Tools Candil + Jadwal","Navigasi & jadwal bola","tools-candil/"],
 ["🔑","Keyword Tigoals","Keyword SEO Tigoals","https://play.tigoals.my.id/keywoard-tigoals.html"],
 ["🔑","Keyword Candil","Keyword SEO Candil","https://play.tigoals.my.id/keywoard-candil.html"],
 ["🌐","Tigoals","Website utama","https://tigoals.candil.eu.org/"],
@@ -31,6 +29,6 @@ var T=[
 ["🌐","Score808","Livescore global","https://skor.score808.eu.org/"]];
 var g=document.getElementById('grid');
 function render(q){g.innerHTML=T.filter(function(t){return (t[1]+t[2]).toLowerCase().includes(q.toLowerCase())})
-.map(function(t){return '<a class="card" href="'+t[3]+'"><div class="ic">'+t[0]+'</div><h2>'+t[1]+'</h2><p>'+t[2]+'</p></a>'}).join('')||'<p>Tidak ditemukan.</p>'}
+.map(function(t){return '<a class="card" href="'+t[3]+'"'+(/^https?:/.test(t[3])?' target="_blank" rel="noopener noreferrer"':'')+'>'<div class="ic">'+t[0]+'</div><h2>'+t[1]+'</h2><p>'+t[2]+'</p></a>'}).join('')||'<p>Tidak ditemukan.</p>'}
 render('');document.getElementById('q').addEventListener('input',function(e){render(e.target.value)});
 </script></body></html>
