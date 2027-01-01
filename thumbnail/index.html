@@ -37,7 +37,7 @@ input:focus,select:focus{outline:2px solid #9fd3b6;border-color:var(--green)}
 .tabs button{flex:1;border:1px solid #d7e2d7;background:#eef3ee;color:var(--mut);border-radius:9px;font-weight:700;padding:8px 4px}
 .tabs button.active{background:var(--green2);color:#fff;border-color:var(--green2)}
 #matchList{max-height:330px;overflow:auto;border:1px solid var(--line);border-radius:10px}
-.match{padding:10px 12px;border-bottom:1px solid #edf1ed;cursor:pointer}
+.match-logo{width:26px;height:26px;object-fit:contain;vertical-align:-7px;margin-right:5px;background:#fff;border-radius:50%;padding:2px}.match{padding:10px 12px;border-bottom:1px solid #edf1ed;cursor:pointer}
 .match:last-child{border-bottom:0}
 .match:hover{background:#f0f7f1}
 .match.sel{background:#e2f2e7;box-shadow:inset 3px 0 0 var(--green)}
@@ -219,8 +219,8 @@ var API='https://dapiab.aifvfjuf56juh.cfd';
 var $=function(id){return document.getElementById(id);};
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function logoPath(url){var m=/zq\.(?:win007|titan007)\.com(\/.*)$/.exec(String(url||''));if(m)return m[1];m=/cfcdn\.[^/]+\/(?:zqwin007|zqtitan007)(\/.*)$/.exec(String(url||''));return m?m[1]:null;}
-function fixLogoUrl(url){var p=logoPath(url);return p?'https://images.weserv.nl/?url='+encodeURIComponent('zq.titan007.com'+p)+'&w=512&output=png':(url||'');}
-function logoChain(url){var p=logoPath(url);if(!p)return url?[url]:[];return['https://images.weserv.nl/?url='+encodeURIComponent('zq.titan007.com'+p)+'&w=512&output=png','https://cfcdn.aifvfjuf56juh.cfd/zqwin007'+p];}
+function fixLogoUrl(url){var p=logoPath(url);return p?'https://images.weserv.nl/?url='+encodeURIComponent('zq.titan007.com'+p)+'&output=png':(url||'');}
+function logoChain(url){var p=logoPath(url);if(!p)return url?[url]:[];return['https://images.weserv.nl/?url='+encodeURIComponent('zq.titan007.com'+p)+'&output=png','https://images.weserv.nl/?url='+encodeURIComponent('zq.titan007.com'+p),'https://images.weserv.nl/?url='+encodeURIComponent('zq.titan007.com'+p)+'&w=512&output=png','https://cfcdn.aifvfjuf56juh.cfd/zqwin007'+p];}
 function slugify(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' dan ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80);}
 
 /* ---------- MessagePack decoder (respons API schedules) ---------- */
@@ -1362,8 +1362,10 @@ function renderList(){
  $('matchList').innerHTML=a.map(function(m){
   var mid=m.state===-1||isLive(m)?(' '+esc(m.homeScore)+'-'+esc(m.awayScore)+' '):' vs ';
   var live=isLive(m)?' <span class="live">● LIVE</span>':'';
+  var lh=m.homeLogoUrl?'<img class="match-logo" referrerpolicy="no-referrer" src="'+esc(fixLogoUrl(m.homeLogoUrl))+'" alt="" onerror="this.remove()">':'';
+  var la=m.awayLogoUrl?'<img class="match-logo" referrerpolicy="no-referrer" src="'+esc(fixLogoUrl(m.awayLogoUrl))+'" alt="" onerror="this.remove()">':'';
   return '<div class="match'+(state.selectedId===m.matchId?' sel':'')+'" data-id="'+esc(m.matchId)+'"><b>'
-   +esc(m.homeName)+mid+esc(m.awayName)+live+'</b><small>'+esc(m.leagueEn)+' • '
+   +lh+esc(m.homeName)+mid+la+esc(m.awayName)+live+'</b><small>'+esc(m.leagueEn)+' • '
    +esc(fmtDate(m.matchTime_t))+' • '+esc(fmtJam(m.matchTime_t))+'</small></div>';
  }).join('');
  document.querySelectorAll('.match[data-id]').forEach(function(el){
