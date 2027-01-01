@@ -113,6 +113,7 @@ small.note{color:#5b6779;line-height:1.5;display:block}
 </div></div></div>
 <script>
 'use strict';
+function ordinal(n){n=+n;const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);}
 const API='https://dapiab.aifvfjuf56juh.cfd', SITE='https://tigoals.candil.eu.org/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -448,7 +449,7 @@ if(lang==='en'){
  const qa=[[vs+' kick-off time?','Kick-off is at '+fmtJamEn(m.matchTime_t)+' WIB (UTC+7), which is '+fmtGmt(m.matchTime_t)+(m.location?', at '+m.location:'')+'.'],
  ['When do '+m.homeName+' play '+m.awayName+'?','The '+m.leagueEn+' match is scheduled for '+fmtTglEn(m.matchTime_t)+'.'],
  ['Where can I follow the '+vs+' live score?','Follow the live score, plus fixtures and results from other matches, on Tigoals ('+SITE+').']];
- const pair=standingsPair();if(pair)qa.push(['Where do '+vs+' sit in the table?',m.homeName+' are '+pair.h.rank+'th with '+pair.h.integral+' points, while '+m.awayName+' are '+pair.a.rank+'th with '+pair.a.integral+' points in the '+m.leagueEn+' standings.']);
+ const pair=standingsPair();if(pair)qa.push(['Where do '+vs+' sit in the table?',m.homeName+' are '+ordinal(pair.h.rank)+' with '+pair.h.integral+(pair.h.integral==1?' point':' points')+', while '+m.awayName+' are '+ordinal(pair.a.rank)+' with '+pair.a.integral+' points in the '+m.leagueEn+' standings.']);
  return qa;
 }
 let qa;
@@ -718,7 +719,7 @@ function storyHook(lang){const m=cur,en=lang==='en';
 const pair=standingsPair();
 if(pair){const gap=Math.abs(pair.h.integral-pair.a.integral);
 if(gap<=3)return en?(gap===0
-?'The sides are level on '+pair.h.integral+' points in the table, so the winner here moves clear of the other.'
+?'The sides are level on '+pair.h.integral+(pair.h.integral==1?' point':' points')+' in the table, so the winner here moves clear of the other.'
 :'Only '+gap+' point'+(gap===1?'':'s')+' separate them in the table ('+m.homeName+' '+pair.h.integral+', '+m.awayName+' '+pair.a.integral+'), so this is a genuine six-pointer in the race for position.')
 :(gap===0
 ?'Kedua tim sama-sama mengoleksi '+pair.h.integral+' poin di klasemen, jadi pemenang laga ini akan melompati lawannya di tabel.'
@@ -832,7 +833,7 @@ String(r.loseCount),String(r.getScore),String(r.loseScore),
 s+=h2(m.leagueEn+' Standings');
 s+=table(['Pos','Team','P','W','D','L','GF','GA','GD','Pts'],
 [row(m.homeName,pair.h),row(m.awayName,pair.a)].sort((x,y)=>+x[0]-+y[0]),'candil-table-klasemen');
-s+=p('In the '+esc(m.leagueEn)+' table, '+esc(m.homeName)+' sit '+pair.h.rank+'th with '+pair.h.integral+' points from '+pair.h.totalCount+' matches, while '+esc(m.awayName)+' are '+pair.a.rank+'th with '+pair.a.integral+' points from '+pair.a.totalCount+' games.');}
+s+=p('In the '+esc(m.leagueEn)+' table, '+esc(m.homeName)+' sit '+ordinal(pair.h.rank)+' with '+pair.h.integral+(pair.h.integral==1?' point':' points')+' from '+pair.h.totalCount+' matches, while '+esc(m.awayName)+' are '+ordinal(pair.a.rank)+' with '+pair.a.integral+' points from '+pair.a.totalCount+' games.');}
 const lu=detail&&detail.lineup;
 if(lu){const fmt=a=>String(a||'').split('').join('-');
 const names=list=>(list||[]).map(x=>esc((x.number?x.number+'. ':'')+x.name)).join(', ');

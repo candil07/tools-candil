@@ -337,6 +337,7 @@
   function fixLogoUrl(url){
   if(!url) return '';
   if(/^https:\/\/cfcdn\.aifvfjuf56juh\.cfd\//.test(url)) return url;
+  if(/^https?:\/\//.test(url) && !/zq\.(win007|titan007)\.com/.test(url)) return url;
   return String(url)
     .replace('http//zq.win007.com','zqwin007')
     .replace('http://zq.win007.com','zqwin007')

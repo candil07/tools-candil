@@ -11,13 +11,18 @@ pre{white-space:pre-wrap;background:#f1f5f9;padding:14px;border-radius:12px;font
 <label>Platform</label><select id="platform"><option>TikTok</option><option>Shopee Video</option><option>Facebook</option><option>YouTube Shorts</option></select>
 <label>Durasi</label><select id="durasi"><option>15 detik</option><option>30 detik</option><option>60 detik</option></select>
 <p><button id="buat">Buat Paket Konten</button></p></div>
-<div class="card"><h2>Hasil siap copy</h2><pre id="hasil">Isi form lalu tekan Buat.</pre><button id="copy">Copy Hasil</button></div>
+<div class="card"><h2>Hasil siap copy</h2><pre id="hasil">Isi form lalu tekan Buat.</pre><button id="copy" disabled style="opacity:.5">Copy Hasil</button><p id="err" style="color:#dc2626;font-weight:600"></p></div>
 </main><script>
 var foto=document.getElementById('foto'),prev=document.getElementById('prev');
-foto.onchange=function(){if(foto.files[0]){prev.src=URL.createObjectURL(foto.files[0]);prev.style.display='block'}};
+foto.onchange=function(){var f=foto.files[0];if(!f)return;if(!/^image\//.test(f.type)){alert('File harus gambar.');foto.value='';return}if(f.size>10*1024*1024){alert('Foto maksimal 10 MB.');foto.value='';return}prev.src=URL.createObjectURL(f);prev.style.display='block'};
 document.getElementById('buat').onclick=function(){
-var k=document.getElementById('karakter').value||'karakter sesuai foto referensi',
-p=document.getElementById('produk').value||'produk ini',l=document.getElementById('link').value,
+var k=document.getElementById('karakter').value.trim(),
+p=document.getElementById('produk').value.trim(),l=document.getElementById('link').value.trim();
+var err=document.getElementById('err');
+if(!p){err.textContent='Isi nama produk dulu.';document.getElementById('produk').focus();return}
+if(!k&&!foto.files[0]){err.textContent='Isi deskripsi karakter atau upload foto karakter.';return}
+if(l&&!/^https?:\/\/[^\s]+\.[^\s]+$/.test(l)){err.textContent='Link affiliate harus URL valid diawali https://';return}
+err.textContent='';k=k||'karakter sesuai foto referensi';
 pl=document.getElementById('platform').value,d=document.getElementById('durasi').value;
 document.getElementById('hasil').textContent=
 'MASTER CHARACTER DNA\n'+k+'. Wajah sama persis dengan foto referensi di semua scene, pakaian dan gaya konsisten.\n\n'+
@@ -25,9 +30,9 @@ document.getElementById('hasil').textContent=
 'PROMPT GAMBAR 2\n'+k+', memakai/menunjukkan '+p+' dari dekat, detail produk jelas, vertikal 9:16.\n\n'+
 'PROMPT VIDEO ('+d+')\nScene 1: karakter menyapa kamera sambil memegang '+p+'. Scene 2: demo singkat manfaatnya. Scene 3: ajakan cek keranjang/link. Wajah konsisten, gerakan natural.\n\n'+
 'NASKAH VOICE OVER\nAwalnya saya kira biasa saja, ternyata '+p+' ini ngebantu banget. Lihat sendiri hasilnya, linknya saya taruh di bawah ya.\n\n'+
-'CAPTION\n'+p+' yang lagi saya pakai sendiri. Cek di sini: '+l+'\n#affiliate #rekomendasi\n\nDisclosure: tautan affiliate, saya bisa dapat komisi tanpa biaya tambahan untuk kamu.';
-};
-document.getElementById('copy').onclick=function(){navigator.clipboard.writeText(document.getElementById('hasil').textContent)};
+'CAPTION\n'+p+' yang lagi saya pakai sendiri.'+(l?' Cek di sini: '+l:'')+'\n#affiliate #rekomendasi\n\nDisclosure: tautan affiliate, saya bisa dapat komisi tanpa biaya tambahan untuk kamu.';
+var cb=document.getElementById('copy');cb.disabled=false;cb.style.opacity='1';};
+document.getElementById('copy').onclick=function(){navigator.clipboard.writeText(document.getElementById('hasil').textContent).then(function(){document.getElementById('copy').textContent='Tersalin ✓'})};
 </script>
 <a href="../" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#0f172a;color:#fff;padding:8px 14px;border-radius:999px;font:600 13px system-ui;text-decoration:none">← Tools Candil</a>
 </body></html>
