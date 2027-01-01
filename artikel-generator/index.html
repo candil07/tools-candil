@@ -483,7 +483,7 @@ const img={'@type':'ImageObject','@id':url+'#primaryimage',url:schemaImage()};
 const labels=($('labels')?$('labels').value:'').trim();
 const posting={'@type':'BlogPosting','@id':url+'#blogposting',headline:headline,description:desc,
  image:img,datePublished:isoWib(pubT),dateModified:isoWib(pubT),
- inLanguage:inLang,author:{'@id':orgId},publisher:{'@id':orgId},
+ inLanguage:inLang,author:{'@type':'Person',name:'Admin',url:'https://tigoals.candil.eu.org/'},publisher:{'@id':orgId},
  mainEntityOfPage:{'@id':pageId},isPartOf:{'@id':siteId}};
 if(labels)posting.keywords=labels;
 const graph=[
