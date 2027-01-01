@@ -205,6 +205,21 @@ body.obs-only .panel{border:0;border-radius:0;box-shadow:none;padding:0;margin:0
 .stage .infoleft,.stage .wallclock,.stage .brandline{display:none!important}
 body.obs-only .obsbar,body.scene-only .obsbar,body.obs-only #backTools,body.scene-only #backTools{display:none!important}
 .stage:fullscreen .infoleft,.stage:fullscreen .wallclock,.stage:fullscreen .brandline{display:none!important}
+
+/* Scoreboard TV profesional: logo kompetisi tengah, skor di atas */
+.stage .bug{display:none!important}
+.stage .lower{bottom:6%}
+.stage .bar{position:relative;overflow:visible;border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.5);border:1px solid rgba(240,199,94,.55)}
+.stage .side:first-child{border-radius:13px 0 0 13px}
+.stage .side.away{border-radius:0 13px 13px 0}
+.stage .side{background:linear-gradient(180deg,rgba(16,92,62,.97),rgba(7,52,36,.97));padding-top:1em;padding-bottom:.8em}
+.stage .mid{position:relative;min-width:7.2em;padding:1.15em 1.1em .55em;background:linear-gradient(180deg,#202b26,#070d0a);border-left:2px solid rgba(240,199,94,.8);border-right:2px solid rgba(240,199,94,.8)}
+.stage .mid .sc{order:1;letter-spacing:1px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.stage .mid .mn{order:2;margin-top:.18em;background:rgba(240,199,94,.16);border:1px solid rgba(240,199,94,.45);border-radius:999px;padding:.08em .7em}
+.stage .complogo{position:absolute;left:50%;top:0;transform:translate(-50%,-58%);width:3.4em;height:3.4em;border-radius:50%;background:rgba(255,255,255,.98);border:3px solid var(--gold);box-shadow:0 8px 22px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:3;padding:.38em}
+.stage .complogo img{width:100%;height:100%;object-fit:contain}
+.stage .compstrip{margin-bottom:1.15em}
+.stage .compstrip img{display:none}
 @media (max-width:640px){
   .brand h1{font-size:17px}.clockbox .jam{font-size:24px}
   .match .ko .t{font-size:18px}.match .vs{font-size:14px}
@@ -351,11 +366,11 @@ body.obs-only .obsbar,body.scene-only .obsbar,body.obs-only #backTools,body.scen
         </div>
         <div class="commentpop" id="commentPop"><div class="ck2" id="cpK">Info Pertandingan</div><div class="cv2" id="cpV"></div></div>
         <div class="lower">
-          <div class="compstrip"><img id="scCompLogo" alt="" referrerpolicy="origin"><span id="scComp">Candil Pro Studio</span></div>
+          <div class="compstrip"><span id="scComp">Candil Pro Studio</span></div>
           <div class="datestrip" id="scDate">—</div>
           <div class="bar">
             <div class="side"><img id="scHomeLogo" alt="" referrerpolicy="origin"><div class="nm" id="scHome">Tim Kandang</div></div>
-            <div class="mid"><div class="sc" id="scScore">VS</div><div class="mn" id="scMinute">--:--</div></div>
+            <div class="mid"><div class="complogo"><img id="scCompLogo" alt="" referrerpolicy="origin"></div><div class="sc" id="scScore">VS</div><div class="mn" id="scMinute">--:--</div></div>
             <div class="side away"><div class="nm" id="scAway">Tim Tandang</div><img id="scAwayLogo" alt="" referrerpolicy="origin"></div>
           </div>
         </div>
