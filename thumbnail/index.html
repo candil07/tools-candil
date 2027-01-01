@@ -219,8 +219,8 @@ var API='https://dapiab.aifvfjuf56juh.cfd';
 var $=function(id){return document.getElementById(id);};
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function logoPath(url){var m=/zq\.(?:win007|titan007)\.com(\/.*)$/.exec(String(url||''));if(m)return m[1];m=/cfcdn\.[^/]+\/(?:zqwin007|zqtitan007)(\/.*)$/.exec(String(url||''));return m?m[1]:null;}
-function fixLogoUrl(url){var p=logoPath(url);return p?'https://images.weserv.nl/?url='+encodeURIComponent('zq.titan007.com'+p)+'&output=png':(url||'');}
-function logoChain(url){var p=logoPath(url);if(!p)return url?[url]:[];return['https://images.weserv.nl/?url='+encodeURIComponent('zq.titan007.com'+p)+'&output=png','https://images.weserv.nl/?url='+encodeURIComponent('zq.titan007.com'+p),'https://images.weserv.nl/?url='+encodeURIComponent('zq.titan007.com'+p)+'&w=512&output=png','https://cfcdn.aifvfjuf56juh.cfd/zqwin007'+p];}
+function fixLogoUrl(url,w){var p=logoPath(url);return p?'https://images.weserv.nl/?url='+encodeURIComponent('zq.titan007.com'+p)+'&w='+(w||96)+'&h='+(w||96)+'&fit=contain&output=png':(url||'');}
+function logoChain(url){var p=logoPath(url);if(!p)return url?[url]:[];return['https://images.weserv.nl/?url='+encodeURIComponent('zq.titan007.com'+p)+'&w=384&h=384&fit=contain&output=png','https://images.weserv.nl/?url='+encodeURIComponent('zq.titan007.com'+p)+'&w=256&output=png'];}
 function slugify(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' dan ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80);}
 
 /* ---------- MessagePack decoder (respons API schedules) ---------- */
@@ -1283,16 +1283,18 @@ function download(type){
 }
 
 /* ---------- Logo loading ---------- */
+var logoCache={};
 function loadLogo(url,cb){
+ if(url&&logoCache[url]){cb(logoCache[url]);return;}
  var chain=logoChain(url);if(!chain.length){cb(null);return;}
  var i=0,done=false;
- function finish(v){if(!done){done=true;cb(v);}}
+ function finish(v){if(!done){done=true;if(v&&url)logoCache[url]=v;cb(v);}}
  function next(){
   if(i>=chain.length){finish(null);return;}
   var u=chain[i++],img=new Image();
   img.crossOrigin='anonymous';
   img.referrerPolicy=/weserv|titan007/.test(u)?'no-referrer':'origin';
-  var settled=false,timer=setTimeout(function(){if(!settled){settled=true;next();}},9000);
+  var settled=false,timer=setTimeout(function(){if(!settled){settled=true;next();}},4000);
   img.onload=function(){if(!settled){settled=true;clearTimeout(timer);finish(img);}};
   img.onerror=function(){if(!settled){settled=true;clearTimeout(timer);next();}};
   img.src=u;
@@ -1334,8 +1336,8 @@ function loadMatches(days){
    $('matchList').innerHTML='<div class="match"><small>Data kosong. Coba Muat Ulang atau isi manual.</small></div>';
    return;
   }
-  setStatus('API OK: '+state.matches.length+' pertandingan termuat. Klik pertandingan untuk memakai datanya.');
   renderList();
+  if(!state.selectedId){var now=Date.now(),cand=state.matches.filter(function(m){return m.homeLogoUrl&&m.awayLogoUrl;}).sort(function(a,b){var da=Math.abs((a.matchTime_t||0)-now),db=Math.abs((b.matchTime_t||0)-now);return da-db;})[0];if(cand)selectMatch(cand);else setStatus('API OK: '+state.matches.length+' pertandingan termuat. Klik pertandingan untuk memakai datanya.');}
  });
 }
 function isLive(m){return m.state>0&&m.state!==-1;}
@@ -1362,8 +1364,8 @@ function renderList(){
  $('matchList').innerHTML=a.map(function(m){
   var mid=m.state===-1||isLive(m)?(' '+esc(m.homeScore)+'-'+esc(m.awayScore)+' '):' vs ';
   var live=isLive(m)?' <span class="live">● LIVE</span>':'';
-  var lh=m.homeLogoUrl?'<img class="match-logo" referrerpolicy="no-referrer" src="'+esc(fixLogoUrl(m.homeLogoUrl))+'" alt="" onerror="this.remove()">':'';
-  var la=m.awayLogoUrl?'<img class="match-logo" referrerpolicy="no-referrer" src="'+esc(fixLogoUrl(m.awayLogoUrl))+'" alt="" onerror="this.remove()">':'';
+  var lh=m.homeLogoUrl?'<img class="match-logo" loading="eager" decoding="async" referrerpolicy="no-referrer" src="'+esc(fixLogoUrl(m.homeLogoUrl))+'" alt="" onerror="this.remove()">':'';
+  var la=m.awayLogoUrl?'<img class="match-logo" loading="eager" decoding="async" referrerpolicy="no-referrer" src="'+esc(fixLogoUrl(m.awayLogoUrl))+'" alt="" onerror="this.remove()">':'';
   return '<div class="match'+(state.selectedId===m.matchId?' sel':'')+'" data-id="'+esc(m.matchId)+'"><b>'
    +lh+esc(m.homeName)+mid+la+esc(m.awayName)+live+'</b><small>'+esc(m.leagueEn)+' • '
    +esc(fmtDate(m.matchTime_t))+' • '+esc(fmtJam(m.matchTime_t))+'</small></div>';
