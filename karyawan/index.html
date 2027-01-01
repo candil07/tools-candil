@@ -13235,7 +13235,7 @@ function drawBg(ctx,W,H,th){
     ctx.globalAlpha=1;
   }else if(style==="sport"||style==="broadcast"){
     /* sapuan diagonal sport di sudut */
-    ctx.globalAlpha=0.16;ctx.fillStyle=th.accent;
+    ctx.globalAlpha=0.10;ctx.fillStyle=th.accent;
     ctx.beginPath();ctx.moveTo(W*0.62,0);ctx.lineTo(W,0);ctx.lineTo(W,H*0.30);ctx.lineTo(W*0.86,H*0.30);ctx.closePath();ctx.fill();
     ctx.globalAlpha=0.10;ctx.fillStyle=th.accent2;
     ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(W*0.36,H);ctx.lineTo(W*0.20,H*0.84);ctx.lineTo(0,H*0.92);ctx.closePath();ctx.fill();
@@ -13409,7 +13409,7 @@ function drawMatchImage(ctx,W,H,o){
   ctx.fillStyle=th.accent;ctx.fillRect(cardX,cardY,cardW,12*u);
   ctx.fillStyle=th.accent2;ctx.fillRect(cardX,cardY+cardH-14*u,cardW,14*u);
   ctx.restore();
-  var logoSize=landscape?252*u:(story?340*u:(square?258*u:304*u));
+  var logoSize=landscape?252*u:(story?360*u:(square?258*u:330*u));
   var logoY=cardY+cardH*0.39;
   var homeX=W/2-cardW*0.28,awayX=W/2+cardW*0.28;
   drawLogoBox(ctx,o.logos.home,m.home,homeX,logoY,logoSize,th);
