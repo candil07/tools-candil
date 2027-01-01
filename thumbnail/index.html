@@ -1364,8 +1364,8 @@ function renderList(){
  $('matchList').innerHTML=a.map(function(m){
   var mid=m.state===-1||isLive(m)?(' '+esc(m.homeScore)+'-'+esc(m.awayScore)+' '):' vs ';
   var live=isLive(m)?' <span class="live">● LIVE</span>':'';
-  var lh=m.homeLogoUrl?'<img class="match-logo" loading="eager" decoding="async" referrerpolicy="no-referrer" src="'+esc(fixLogoUrl(m.homeLogoUrl))+'" alt="" onerror="this.remove()">':'';
-  var la=m.awayLogoUrl?'<img class="match-logo" loading="eager" decoding="async" referrerpolicy="no-referrer" src="'+esc(fixLogoUrl(m.awayLogoUrl))+'" alt="" onerror="this.remove()">':'';
+  var lh=m.homeLogoUrl?'<img class="match-logo" loading="eager" decoding="async" referrerpolicy="origin" src="'+esc(fixLogoUrl(m.homeLogoUrl))+'" alt="" onerror="this.remove()">':'';
+  var la=m.awayLogoUrl?'<img class="match-logo" loading="eager" decoding="async" referrerpolicy="origin" src="'+esc(fixLogoUrl(m.awayLogoUrl))+'" alt="" onerror="this.remove()">':'';
   return '<div class="match'+(state.selectedId===m.matchId?' sel':'')+'" data-id="'+esc(m.matchId)+'"><b>'
    +lh+esc(m.homeName)+mid+la+esc(m.awayName)+live+'</b><small>'+esc(m.leagueEn)+' • '
    +esc(fmtDate(m.matchTime_t))+' • '+esc(fmtJam(m.matchTime_t))+'</small></div>';

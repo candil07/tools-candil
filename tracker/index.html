@@ -334,13 +334,19 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
   }
-  function safeLogo(url) {
-    if (!url || typeof url !== 'string') return '';
-    try {
-      var p = new URL(url.trim());
-      return p.protocol === 'https:' ? p.href : '';
-    } catch (e) { return ''; }
-  }
+  function fixLogoUrl(url){
+  if(!url) return '';
+  return String(url)
+    .replace('http//zq.win007.com','zqwin007')
+    .replace('http://zq.win007.com','zqwin007')
+    .replace('https://zq.win007.com','zqwin007')
+    .replace('http//zq.titan007.com','zqwin007')
+    .replace('http://zq.titan007.com','zqwin007')
+    .replace('https://zq.titan007.com','zqwin007')
+    .replace('cfcdn.aifvfjuf56juh.cfdhttp','cfcdn.aifvfjuf56juh.cfd')
+    .replace(/^\/?/,'https://cfcdn.aifvfjuf56juh.cfd/');
+}
+  function safeLogo(url){ return fixLogoUrl(url); }
   function initials(name) {
     var words = String(name || '?').trim().split(/\s+/).filter(Boolean);
     if (!words.length) return '?';
@@ -427,7 +433,7 @@
   /* ---------- tracker panel ---------- */
   function crestHTML(name, logo) {
     if (logo) {
-      return '<img src="' + esc(logo) + '" alt="Logo ' + esc(name) + '" referrerpolicy="no-referrer" ' +
+      return '<img src="' + esc(logo) + '" alt="Logo ' + esc(name) + '" referrerpolicy="origin" ' +
         'onerror="this.outerHTML=\'<span class=&quot;initials&quot;>' + esc(initials(name)) + '</span>\'">';
     }
     return '<span class="initials">' + esc(initials(name)) + '</span>';
@@ -462,7 +468,7 @@
     var goals = stat(m, 0), htGoals = stat(m, 1), red = stat(m, 2), yellow = stat(m, 3), corners = stat(m, 4);
 
     document.getElementById('t-comp-logo').innerHTML = m.competitionLogo
-      ? '<img class="comp-logo" src="' + esc(m.competitionLogo) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">'
+      ? '<img class="comp-logo" src="' + esc(m.competitionLogo) + '" alt="" referrerpolicy="origin" onerror="this.remove()">'
       : '';
     comp.textContent = m.competitionName;
     kick.textContent = fmtDayLabel(m.matchTime) + ' · Kick-off ' + fmtTimeDot(m.matchTime) + ' WIB';
@@ -534,7 +540,7 @@
   /* ---------- match list ---------- */
   function miniLogo(name, logo) {
     if (logo) {
-      return '<img src="' + esc(logo) + '" alt="" loading="lazy" referrerpolicy="no-referrer" ' +
+      return '<img src="' + esc(logo) + '" alt="" loading="lazy" referrerpolicy="origin" ' +
         'onerror="this.outerHTML=\'<span class=&quot;mini-initials&quot;>' + esc(initials(name)) + '</span>\'">';
     }
     return '<span class="mini-initials">' + esc(initials(name)) + '</span>';
@@ -604,7 +610,7 @@
       html += '<div class="day-heading">' + esc(day.label) + '</div>';
       day.groups.forEach(function (g) {
         html += '<section class="league-group"><div class="league-head">' +
-          (g.logo ? '<img src="' + esc(g.logo) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
+          (g.logo ? '<img src="' + esc(g.logo) + '" alt="" loading="lazy" referrerpolicy="origin" onerror="this.remove()">' : '') +
           '<span>' + esc(g.league) + '</span>' +
           '<span class="ltime">' + esc(g.time) + ' WIB</span></div>';
 

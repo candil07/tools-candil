@@ -5451,7 +5451,7 @@ function logoUrlChain(raw){
   if(!raw)return[];
   var u=String(raw).trim(),parts=logoPathParts(u);
   if(!parts){
-    if(/^https?:\/\//.test(u))return[weservUrl(u,256),u.replace(/^http:/,"https:")];
+    if(/^https?:\/\//.test(u))return[u.replace(/^http:/,"https:"),weservUrl(u,256)];
     var rel="/"+u.replace(/^\//,"");
     return[weservUrl("https://zq.titan007.com"+rel,256)];
   }
@@ -12516,7 +12516,7 @@ function logoUrlChain(raw){
   if(!raw)return[];
   var u=String(raw).trim(),parts=logoPathParts(u);
   if(!parts){
-    if(/^https?:\/\//.test(u))return[weservUrl(u,256),u.replace(/^http:/,"https:")];
+    if(/^https?:\/\//.test(u))return[u.replace(/^http:/,"https:"),weservUrl(u,256)];
     var rel="/"+u.replace(/^\//,"");
     return[weservUrl("https://zq.titan007.com"+rel,256)];
   }
@@ -12605,7 +12605,7 @@ function loadLogoForCanvas(kind,name,rawUrl){
     if(i>=chain.length){
       return resolveLogo(kind,name).then(function(url){
         if(!url)return null;
-        return loadImg(weservUrl(url,512),6000).then(function(img){
+        return loadImg(url,6000).then(function(img){
           return img||loadImg(url,6000);
         });
       });
