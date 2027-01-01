@@ -188,6 +188,14 @@ body.scene-only .topbar,body.scene-only .tabs,body.scene-only .nextbar,body.scen
 body.scene-only #tabJadwal,body.scene-only #tabPanduan,body.scene-only .scene-tools,body.scene-only .scene-note{display:none!important}
 body.scene-only .panel{border:0;border-radius:0;box-shadow:none;padding:0;margin:0;background:#07130d}
 body.scene-only .stage{border-radius:0;height:100vh;aspect-ratio:auto}
+body.obs-only .wrap{max-width:none;padding:0}body.obs-only .topbar,body.obs-only .tabs,body.obs-only .nextbar,body.obs-only .stickybar,body.obs-only #tabJadwal,body.obs-only #tabPanduan,body.obs-only .scene-tools,body.obs-only .scene-note{display:none!important}
+body.obs-only .panel{border:0;border-radius:0;box-shadow:none;padding:0;margin:0;background:#07130d}body.obs-only .stage{border-radius:0;height:100vh;width:100vw;aspect-ratio:auto}
+.stage.kickoff-plain{background:#07130d}.stage.kickoff-plain .bg,.stage.kickoff-plain .pitch,.stage.kickoff-plain .glow,.stage.kickoff-plain .sweep,.stage.kickoff-plain .countbig,.stage.kickoff-plain .infoleft,.stage.kickoff-plain .brandline,.stage.kickoff-plain .wallclock{display:none!important}
+.commentpop{position:absolute;left:3.5%;bottom:24%;max-width:42%;background:rgba(255,255,255,.97);color:#17231c;border-radius:14px;padding:.75em 1em;box-shadow:0 12px 32px rgba(0,0,0,.4);opacity:0;transform:translateY(18px);transition:.45s;pointer-events:none}
+.commentpop.on{opacity:1;transform:none}.commentpop .ck2{font-size:.62em;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--green2)}
+.commentpop .cv2{font-weight:800;line-height:1.35;margin-top:.15em}
+.obsbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}.obsbar input[type=range]{width:110px}
+.obsbar label{font-size:13px;font-weight:700;display:flex;gap:6px;align-items:center}
 @media (max-width:640px){
   .brand h1{font-size:17px}.clockbox .jam{font-size:24px}
   .match .ko .t{font-size:18px}.match .vs{font-size:14px}
@@ -295,6 +303,15 @@ body.scene-only .stage{border-radius:0;height:100vh;aspect-ratio:auto}
         <select id="sceneSel" aria-label="Pilih pertandingan untuk scene"></select>
         <button class="btn gold" id="btnFull" type="button">Fullscreen Scene</button>
         <button class="btn ghost" id="btnSceneRefresh" type="button">Refresh Skor</button>
+        <button class="btn gold" id="btnCopyObs" type="button">Salin Link Fullscreen OBS</button>
+      </div>
+      <div class="obsbar">
+        <label><input type="checkbox" id="voiceOn" checked> Voice otomatis sebelum kick-off</label>
+        <button class="btn small ghost" id="btnTestVoice" type="button">Tes Voice</button>
+        <label>Backsound <select id="bgmSel"><option value="">Mati</option><option value="pad">Pad Tenang (bawaan)</option><option value="semangat">Semangat (bawaan)</option><option value="upload">Upload sendiri</option></select></label>
+        <input type="file" id="bgmFile" accept="audio/*" hidden>
+        <label>Volume <input type="range" id="bgmVol" min="0" max="100" value="18"></label>
+        <button class="btn small ghost" id="btnBgm" type="button">Putar Backsound</button>
       </div>
       <div class="stage" id="stage">
         <div class="bg"></div><div class="pitch"></div><div class="glow"></div><div class="sweep"></div>
@@ -316,6 +333,7 @@ body.scene-only .stage{border-radius:0;height:100vh;aspect-ratio:auto}
           <div class="ik" id="scInfoK">Jadwal</div>
           <div class="iv" id="scInfoV">Pilih pertandingan dari antrean</div>
         </div>
+        <div class="commentpop" id="commentPop"><div class="ck2" id="cpK">Info Pertandingan</div><div class="cv2" id="cpV"></div></div>
         <div class="lower">
           <div class="compstrip"><img id="scCompLogo" alt="" referrerpolicy="origin"><span id="scComp">Candil Pro Studio</span></div>
           <div class="datestrip" id="scDate">—</div>
@@ -326,7 +344,7 @@ body.scene-only .stage{border-radius:0;height:100vh;aspect-ratio:auto}
           </div>
         </div>
       </div>
-      <p class="sub scene-note" style="margin-top:12px">Pratinjau scoreboard 16:9 pendukung — Premiere tetap jalur utama tanpa PC. Scene ini juga siap dijadikan <b>Browser Source</b> di OBS (1920×1080) bila suatu saat PC menyala. Tambahkan <code>?scene=1</code> di akhir URL halaman ini supaya hanya scene yang tampil tanpa panel. Saat jam Premiere tiba, pratinjau pertandingan itu aktif otomatis dan mencoba fullscreen — bila browser menolak fullscreen otomatis, tekan tombol <b>Fullscreen Scene</b>.</p>
+      <p class="sub scene-note" style="margin-top:12px">Pratinjau scoreboard 16:9 pendukung — Premiere tetap jalur utama tanpa PC. Scene ini juga siap dijadikan <b>Browser Source</b> di OBS (1920×1080) bila suatu saat PC menyala. Tekan <b>Salin Link Fullscreen OBS</b> — link <code>?obs=1&amp;match=ID</code> bisa dibagikan dan langsung fullscreen scene di OBS (1920×1080). Saat kick-off dimulai background berubah polos, notifikasi data komentar muncul lalu menghilang, voice otomatis membagikan informasi sebelum kick-off, backsound bawaan/upload bisa diputar. Saat jam Premiere tiba, pratinjau pertandingan itu aktif otomatis dan mencoba fullscreen — bila browser menolak fullscreen otomatis, tekan tombol <b>Fullscreen Scene</b>.</p>
     </div>
   </section>
 
@@ -782,6 +800,7 @@ function renderScene(){
              ["Kompetisi",it.league||"—"]];
   var inf=infos[infoIdx%infos.length];
   $("scInfoK").textContent=inf[0]; $("scInfoV").textContent=inf[1];
+  $("stage").classList.toggle("kickoff-plain", now>=it.kickoff || Number(it.state||0)!==0);
   fitStage();
 }
 function fitStage(){
@@ -901,17 +920,110 @@ document.addEventListener("keydown",function(e){
     document.body.classList.toggle("scene-only"); fitStage(); } });
 window.addEventListener("resize",fitStage);
 
+
+/* ===== OBS fullscreen + voice + backsound + notifikasi data ===== */
+function obsLink(it){
+  var u=new URL(location.href); u.search="";
+  u.searchParams.set("obs","1"); if(it&&it.matchId) u.searchParams.set("match",it.matchId);
+  if(it){ u.searchParams.set("h",it.home);u.searchParams.set("a",it.away);u.searchParams.set("l",it.league||"");
+    u.searchParams.set("ko",it.kickoff);u.searchParams.set("hl",it.homeLogo||"");u.searchParams.set("al",it.awayLogo||"");
+    u.searchParams.set("ll",it.leagueLogo||"");u.searchParams.set("lang",it.lang||"id");u.searchParams.set("mode",it.mode||"preview"); }
+  return u.toString();
+}
+$("btnCopyObs").onclick=function(){ var it=sceneItem(); if(!it){toast("Pilih pertandingan dulu");return;} copyText(obsLink(it),"Link Fullscreen OBS tersalin"); };
+var spokenMarks={};
+function speakInfo(it,when){
+  if(!$("voiceOn").checked || !("speechSynthesis" in window)) return;
+  var en=it.lang==="en", txt;
+  if(when==="kickoff") txt=en?("Kick-off. "+it.home+" versus "+it.away+" in the "+it.league+" has started. Share your prediction in the comments.")
+    :("Kick-off dimulai. "+it.home+" melawan "+it.away+" di "+it.league+". Tulis prediksi kamu di komentar.");
+  else txt=en?("Coming up, "+it.home+" versus "+it.away+" in the "+it.league+", on "+tanggalWIB(it.kickoff)+" at "+jamWIB(it.kickoff)+" Western Indonesia Time. Kick-off in "+when+". Share your prediction in the comments, and subscribe to Candil Pro Studio.")
+    :("Sebentar lagi, "+it.home+" melawan "+it.away+" di "+it.league+", "+tanggalWIB(it.kickoff)+" pukul "+jamWIB(it.kickoff)+" WIB. Kick-off "+when+" lagi. Tulis prediksi kamu di komentar, dan subscribe Candil Pro Studio.");
+  try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(txt);
+    u.lang=en?"en-US":"id-ID"; u.rate=0.98; u.volume=1; duckBgm(true);
+    u.onend=u.onerror=function(){duckBgm(false);}; speechSynthesis.speak(u); }catch(e){}
+}
+function checkVoice(){
+  var it=sceneItem(); if(!it) return; var now=Date.now();
+  [[15,"15 menit"],[10,"10 menit"],[5,"5 menit"],[1,"1 menit"]].forEach(function(m){
+    var at=it.kickoff-m[0]*60000, key=it.id+"-"+m[0];
+    if(now>=at && now<at+90000 && !spokenMarks[key]){ spokenMarks[key]=1; speakInfo(it,m[1]); } });
+  var k2=it.id+"-ko";
+  if(now>=it.kickoff && now<it.kickoff+90000 && !spokenMarks[k2]){ spokenMarks[k2]=1; speakInfo(it,"kickoff"); }
+}
+$("btnTestVoice").onclick=function(){ var it=sceneItem(); if(it) speakInfo(it,"sebentar"); else toast("Pilih pertandingan dulu"); };
+/* notifikasi komentar data: muncul 8 detik lalu menghilang, bergilir */
+var cpIdx=0;
+function showCommentPop(){
+  var it=sceneItem(), pop=$("commentPop"); if(!it){pop.classList.remove("on");return;}
+  var now=Date.now(), live=now>=it.kickoff;
+  var items=[["Info Pertandingan",it.home+" vs "+it.away+" • "+it.league],
+    ["Jadwal",tanggalWIB(it.kickoff)+" • Kick-off "+jamWIB(it.kickoff)+" WIB"],
+    ["Komentar","Prediksi skor kamu berapa? Tulis di komentar!"],
+    ["Candil Pro Studio","Subscribe untuk jadwal & preview pertandingan berikutnya"],
+    live?["Live","Pertandingan sudah dimulai — pantau skor di bawah"]:["Hitung Mundur","Kick-off dalam "+durShort(it.kickoff-now)]];
+  var x=items[cpIdx%items.length]; cpIdx++;
+  $("cpK").textContent=x[0]; $("cpV").textContent=x[1];
+  pop.style.fontSize="1.05em"; pop.classList.add("on");
+  setTimeout(function(){pop.classList.remove("on");},8000);
+}
+setInterval(showCommentPop,16000); setTimeout(showCommentPop,2500);
+/* backsound bawaan WebAudio + upload */
+var bgmAudio=null,bgmNodes=null,bgmPlaying=false;
+function bgmGainVal(){ return ($("bgmVol").value/100)*0.5; }
+function duckBgm(on){ if(bgmAudio) bgmAudio.volume=on?bgmGainVal()*0.25:bgmGainVal();
+  if(bgmNodes) bgmNodes.gain.gain.value=on?bgmGainVal()*0.25:bgmGainVal(); }
+function stopBgm(){ if(bgmAudio){bgmAudio.pause();} if(bgmNodes){try{bgmNodes.oscs.forEach(function(o){o.stop();});}catch(e){} bgmNodes=null;} bgmPlaying=false; $("btnBgm").textContent="Putar Backsound"; }
+function playBgm(){
+  var kind=$("bgmSel").value; if(!kind){toast("Pilih backsound dulu");return;}
+  stopBgm();
+  if(kind==="upload"){ if(!bgmAudio||!bgmAudio.src){$("bgmFile").click();return;}
+    bgmAudio.loop=true; bgmAudio.volume=bgmGainVal(); bgmAudio.play().catch(function(){toast("Backsound ditolak browser");}); }
+  else{ try{ audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)(); audioCtx.resume();
+    var g=audioCtx.createGain(); g.gain.value=bgmGainVal(); g.connect(audioCtx.destination);
+    var freqs=kind==="semangat"?[261.6,329.6,392,523.3]:[220,261.6,329.6,440];
+    var oscs=freqs.map(function(f,i){ var o=audioCtx.createOscillator(),og=audioCtx.createGain();
+      o.type=i%2?"triangle":"sine"; o.frequency.value=f; og.gain.value=0.05;
+      var lfo=audioCtx.createOscillator(),lg=audioCtx.createGain(); lfo.frequency.value=0.07+i*0.03; lg.gain.value=0.025;
+      lfo.connect(lg); lg.connect(og.gain); o.connect(og); og.connect(g); o.start(); lfo.start(); return o; });
+    bgmNodes={gain:g,oscs:oscs}; }catch(e){ toast("Backsound gagal"); return; } }
+  bgmPlaying=true; $("btnBgm").textContent="Stop Backsound";
+}
+$("btnBgm").onclick=function(){ bgmPlaying?stopBgm():playBgm(); };
+$("bgmVol").oninput=function(){ duckBgm(false); };
+$("bgmSel").onchange=function(){ if($("bgmSel").value==="upload") $("bgmFile").click(); else if(bgmPlaying) playBgm(); };
+$("bgmFile").onchange=function(e){ var f=e.target.files[0]; if(!f) return;
+  bgmAudio=new Audio(URL.createObjectURL(f)); playBgm(); toast("Backsound upload diputar: "+f.name); };
+
 /* ===== mulai ===== */
 var params=new URLSearchParams(location.search);
 $("dateStart").value=wibDateStr(0);
 renderQueue(); renderSceneOptions(); loadSchedule();
 $("wallJam").textContent=jamDetikWIB(Date.now())+" WIB"; $("wallTgl").textContent=tanggalWIB(Date.now());
 if(params.get("scene")==="1"){ document.body.classList.add("scene-only"); switchTab("scene"); }
+if(params.get("obs")==="1"){
+  document.body.classList.add("obs-only"); switchTab("scene");
+  var mid=params.get("match");
+  var found=queue.find(function(q){return String(q.matchId)===String(mid);});
+  if(found){ sceneId=found.id; renderSceneOptions(); }
+  else if(params.get("h")){
+    var oit={id:"obs"+(mid||Date.now()),matchId:mid?Number(mid):null,home:params.get("h"),away:params.get("a")||"",
+      league:params.get("l")||"",homeLogo:params.get("hl")||"",awayLogo:params.get("al")||"",leagueLogo:params.get("ll")||"",
+      kickoff:Number(params.get("ko"))||Date.now()+3600e3,liveAt:(Number(params.get("ko"))||Date.now())-20*60000,premiere:1,
+      mode:params.get("mode")||"preview",lang:params.get("lang")||"id",state:0,homeScore:null,awayScore:null,startTime:0};
+    queue=[oit]; sceneId=oit.id; renderSceneOptions(); refreshSceneScore();
+  } else if(mid){
+    Promise.all([0,1,2].map(function(o){return fetchDay(wibDateStr(o)).catch(function(){return[];});})).then(function(lists){
+      var m=null; lists.forEach(function(l){var x=l.find(function(y){return String(y.matchId)===String(mid);}); if(x)m=x;});
+      if(m){ var it2=matchToItem(m); queue=[it2]; sceneId=it2.id; renderSceneOptions(); }
+    });
+  }
+}
 setInterval(function(){
   var now=Date.now();
   $("wallJam").textContent=jamDetikWIB(now)+" WIB";
   $("wallTgl").textContent=tanggalWIB(now);
-  updateNextBar(); checkAutoLive();
+  updateNextBar(); checkAutoLive(); checkVoice();
   document.querySelectorAll("[data-count]").forEach(function(el){
     var at=+el.dataset.count;
     el.innerHTML=esc(el.dataset.label)+' dalam <span>'+durShort(at-now)+"</span>"; });
