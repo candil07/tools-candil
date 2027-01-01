@@ -224,7 +224,7 @@ footer{text-align:center;color:#7c8aa0;font-size:12px;margin-top:28px;letter-spa
   .card{padding:15px}
 }
 </style>
-<link rel="canonical" href="https://tools.candil.eu.org/gambar-generator/"><meta property="og:title" content="Score808 &amp;amp; Tigoals Livescore Image Generator — Jadwal, Hasil, Kompetisi &amp;amp; Klasemen"><meta property="og:description" content="Generator gambar jadwal, hasil, per kompetisi, dan klasemen Score808 Sports dan Tigoals Livescore, lengkap dengan pencetak gol, statistik, dan caption rapi aman dari spam untuk media sosial."><meta property="og:url" content="https://tools.candil.eu.org/gambar-generator/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><style>html,body{overflow-x:hidden}img{max-width:100%}*{box-sizing:border-box}</style></head>
+<link rel="canonical" href="https://tools.tigoals.my.id/gambar-generator/"><meta property="og:title" content="Score808 &amp;amp; Tigoals Livescore Image Generator — Jadwal, Hasil, Kompetisi &amp;amp; Klasemen"><meta property="og:description" content="Generator gambar jadwal, hasil, per kompetisi, dan klasemen Score808 Sports dan Tigoals Livescore, lengkap dengan pencetak gol, statistik, dan caption rapi aman dari spam untuk media sosial."><meta property="og:url" content="https://tools.tigoals.my.id/gambar-generator/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><style>html,body{overflow-x:hidden}img{max-width:100%}*{box-sizing:border-box}</style></head>
 <body class="mode-jadwal">
 <main class="wrap">
 
@@ -303,10 +303,10 @@ footer{text-align:center;color:#7c8aa0;font-size:12px;margin-top:28px;letter-spa
             <p class="league-az-note">Pilihan liga urut <strong>A–Z</strong> dengan <strong>bendera negara</strong>. <strong><span class="flag" aria-hidden="true"><span class="flag-code">ID</span><img src="https://flagcdn.com/w40/id.png" srcset="https://flagcdn.com/w80/id.png 2x" alt="" loading="lazy" onerror="this.remove()"></span>Indonesia di paling atas</strong> agar mudah ditemukan.</p></div>
           <div class="stand-icons" id="standLeagueIcons" role="group" aria-label="Pilihan liga klasemen urut A-Z dengan bendera negara">
             <button class="stand-icon active" type="button" data-stand-key="agg:1122" aria-pressed="true" title="Indonesia: Liga 1">
-              <span class="stand-badge id">ID<img src="https://images.weserv.nl/?url=zq.titan007.com%2FImage%2Fleague_match%2Fimages%2F1k2xdqpwxv2x.png&w=256&output=png" referrerpolicy="no-referrer" alt="" loading="lazy" onerror="this.remove()"></span>
+              <span class="stand-badge id">ID<img src="https://cfcdn.aifvfjuf56juh.cfd/zqwin007/Image/league_match/images/1k2xdqpwxv2x.png" referrerpolicy="origin" alt="" loading="lazy" onerror="this.remove()"></span>
               <span class="stand-icon-label"><span class="flag flag-md" aria-hidden="true"><span class="flag-code">ID</span><img src="https://flagcdn.com/w40/id.png" srcset="https://flagcdn.com/w80/id.png 2x" alt="" loading="lazy" onerror="this.remove()"></span><span>Indonesia: Liga 1</span></span></button>
             <button class="stand-icon" type="button" data-stand-key="api:36" aria-pressed="false" title="Inggris: Liga Primer">
-              <span class="stand-badge" style="color:#3d195b">PL<img src="https://images.weserv.nl/?url=zq.titan007.com%2FImage%2Fleague_match%2Fimages%2F164577482086.png&w=256&output=png" referrerpolicy="no-referrer" alt="" loading="lazy" onerror="this.remove()"></span>
+              <span class="stand-badge" style="color:#3d195b">PL<img src="https://cfcdn.aifvfjuf56juh.cfd/zqwin007/Image/league_match/images/164577482086.png" referrerpolicy="origin" alt="" loading="lazy" onerror="this.remove()"></span>
               <span class="stand-icon-label"><span class="flag flag-md" aria-hidden="true"><span class="flag-code">ENG</span><img src="https://flagcdn.com/w40/gb-eng.png" srcset="https://flagcdn.com/w80/gb-eng.png 2x" alt="" loading="lazy" onerror="this.remove()"></span><span>Inggris: Liga Primer</span></span></button>
             <button class="stand-icon" type="button" data-stand-key="api:34" aria-pressed="false" title="Italia: Serie A">
               <span class="stand-badge" style="color:#0f766e">SA</span>
@@ -1752,16 +1752,10 @@ function logoCandidates(rawUrl){
           u.match(/^(?:zqwin007|zqtitan007)\/(.+)$/i);
   if(m) path = m[1];
   if(path){
-    /* Domain tools.candil.eu.org ditolak cfcdn (Referer tidak diizinkan),
-       jadi jalur weserv+titan007 yang terbukti jalan di Karyawan/Thumbnail
-       dicoba pertama; cfcdn tetap cadangan untuk domain lama. */
+    /* Referer tools.tigoals.my.id diizinkan cfcdn (200), jadi cfcdn pertama; weserv cadangan. */
+    push("https://cfcdn.aifvfjuf56juh.cfd/zqwin007/" + path);
     push("https://images.weserv.nl/?url=" +
       encodeURIComponent("zq.titan007.com/" + path) + "&output=png");
-    push("https://images.weserv.nl/?url=" +
-      encodeURIComponent("zq.titan007.com/" + path));
-    push("https://images.weserv.nl/?url=" +
-      encodeURIComponent("zq.titan007.com/" + path) + "&w=512&output=png");
-    push("https://cfcdn.aifvfjuf56juh.cfd/zqwin007/" + path);
     push("https://zq.win007.com/" + path);
     push("http://zq.win007.com/" + path);
     if(/^https?:\/\//i.test(u)) push(u);

@@ -1023,7 +1023,7 @@ body.page-gambar .toast{bottom:calc(180px + max(env(safe-area-inset-bottom,0px),
 .btn.mute-inline .mute-ico svg{width:20px;height:20px;display:block}
 @media(max-width:560px){.mute-fab{right:12px;min-height:58px;padding:13px 18px;font-size:15.5px}}
 </style>
-<link rel="canonical" href="https://tools.candil.eu.org/karyawan/"><meta property="og:title" content="Karyawan Konten Bola — Buat Video &amp;amp; Gambar Pertandingan"><meta property="og:description" content="Buat video &amp;amp; gambar pertandingan — Google Search: Tigoals Candil."><meta property="og:url" content="https://tools.candil.eu.org/karyawan/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><style>html,body{overflow-x:hidden}img{max-width:100%}*{box-sizing:border-box}</style></head>
+<link rel="canonical" href="https://tools.tigoals.my.id/karyawan/"><meta property="og:title" content="Karyawan Konten Bola — Buat Video &amp;amp; Gambar Pertandingan"><meta property="og:description" content="Buat video &amp;amp; gambar pertandingan — Google Search: Tigoals Candil."><meta property="og:url" content="https://tools.tigoals.my.id/karyawan/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><style>html,body{overflow-x:hidden}img{max-width:100%}*{box-sizing:border-box}</style></head>
 <body>
 
 <header class="toolbar">
@@ -5455,8 +5455,8 @@ function logoUrlChain(raw){
     var rel="/"+u.replace(/^\//,"");
     return[weservUrl("https://zq.titan007.com"+rel,256)];
   }
-  /* weserv titan007 PERTAMA: cfcdn 400 dari referer tools, titan direct menggantung */
-  return[weservUrl("https://zq.titan007.com"+parts.path,256),weservUrl("https://zq.titan007.com"+parts.path,96)];
+  /* cfcdn zqwin007 PERTAMA: referer tools.tigoals.my.id diizinkan CDN (200), weserv cadangan */
+  return[LOGO_CDN_MAIN+"/zqwin007"+parts.path,weservUrl("https://zq.titan007.com"+parts.path,256)];
 }
 function weservUrl(url,w){
   var parts=logoPathParts(String(url||""));
@@ -5742,7 +5742,7 @@ function loadVideoLogos(){
       if(!url)return null;
       /* weserv dulu: jalur ber-CORS untuk canvas; langsung sebagai cadangan
          (crossOrigin anonymous: hanya termuat bila server mengizinkan). */
-      return loadLogoImageP([weservUrl(url,512),url],5000).then(function(img){
+      return loadLogoImageP([url,weservUrl(url,512)],5000).then(function(img){
         return img?{img:img,source:"logo asli logo cadangan"}:null;
       });
     });
@@ -12520,8 +12520,8 @@ function logoUrlChain(raw){
     var rel="/"+u.replace(/^\//,"");
     return[weservUrl("https://zq.titan007.com"+rel,256)];
   }
-  /* weserv titan007 PERTAMA: cfcdn 400 dari referer tools, titan direct menggantung */
-  return[weservUrl("https://zq.titan007.com"+parts.path,256),weservUrl("https://zq.titan007.com"+parts.path,96)];
+  /* cfcdn zqwin007 PERTAMA: referer tools.tigoals.my.id diizinkan CDN (200), weserv cadangan */
+  return[LOGO_CDN_MAIN+"/zqwin007"+parts.path,weservUrl("https://zq.titan007.com"+parts.path,256)];
 }
 function weservUrl(url,w){
   var parts=logoPathParts(String(url||""));

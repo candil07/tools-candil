@@ -83,7 +83,7 @@ input[type=color]{width:52px;height:38px;padding:2px;border:1px solid #cfd8cf;bo
  .wrap{padding:10px}
 }
 </style>
-<link rel="canonical" href="https://tools.candil.eu.org/thumbnail/"><meta property="og:title" content="Thumbnail Generator Bola — Candil Pro"><meta property="og:description" content="Generator thumbnail pertandingan sepak bola 1280x720 dengan 36 template scoreboard broadcast profesional termasuk posisi logo kiri bertumpuk dan logo berjejer di bawah, mode Jadwal, Live, Hasil, dan Highlights, custom background, dan branding Candil Pro di kiri bawah."><meta property="og:url" content="https://tools.candil.eu.org/thumbnail/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><style>html,body{overflow-x:hidden}img{max-width:100%}*{box-sizing:border-box}</style></head>
+<link rel="canonical" href="https://tools.tigoals.my.id/thumbnail/"><meta property="og:title" content="Thumbnail Generator Bola — Candil Pro"><meta property="og:description" content="Generator thumbnail pertandingan sepak bola 1280x720 dengan 36 template scoreboard broadcast profesional termasuk posisi logo kiri bertumpuk dan logo berjejer di bawah, mode Jadwal, Live, Hasil, dan Highlights, custom background, dan branding Candil Pro di kiri bawah."><meta property="og:url" content="https://tools.tigoals.my.id/thumbnail/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><style>html,body{overflow-x:hidden}img{max-width:100%}*{box-sizing:border-box}</style></head>
 <body>
 <div class="wrap">
 <div class="layout">
@@ -219,8 +219,8 @@ var API='https://dapiab.aifvfjuf56juh.cfd';
 var $=function(id){return document.getElementById(id);};
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function logoPath(url){var m=/zq\.(?:win007|titan007)\.com(\/.*)$/.exec(String(url||''));if(m)return m[1];m=/cfcdn\.[^/]+\/(?:zqwin007|zqtitan007)(\/.*)$/.exec(String(url||''));return m?m[1]:null;}
-function fixLogoUrl(url,w){var p=logoPath(url);return p?'https://images.weserv.nl/?url='+encodeURIComponent('zq.titan007.com'+p)+'&w='+(w||96)+'&h='+(w||96)+'&fit=contain&output=png':(url||'');}
-function logoChain(url){var p=logoPath(url);if(!p)return url?[url]:[];return['https://images.weserv.nl/?url='+encodeURIComponent('zq.titan007.com'+p)+'&w=384&h=384&fit=contain&output=png','https://images.weserv.nl/?url='+encodeURIComponent('zq.titan007.com'+p)+'&w=256&output=png'];}
+function fixLogoUrl(url,w){var p=logoPath(url);return p?'https://cfcdn.aifvfjuf56juh.cfd/zqwin007'+p:(url||'');}
+function logoChain(url){var p=logoPath(url);if(!p)return url?[url]:[];return['https://cfcdn.aifvfjuf56juh.cfd/zqwin007'+p,'https://images.weserv.nl/?url='+encodeURIComponent('zq.titan007.com'+p)+'&w=384&h=384&fit=contain&output=png'];}
 function slugify(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' dan ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80);}
 
 /* ---------- MessagePack decoder (respons API schedules) ---------- */
