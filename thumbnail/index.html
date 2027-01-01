@@ -218,7 +218,9 @@ input[type=color]{width:52px;height:38px;padding:2px;border:1px solid #cfd8cf;bo
 var API='https://dapiab.aifvfjuf56juh.cfd';
 var $=function(id){return document.getElementById(id);};
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function fixLogoUrl(url){if(!url)return'';return String(url).replace('http//zq.win007.com','zqwin007').replace('http://zq.win007.com','zqwin007').replace('https://zq.win007.com','zqwin007').replace(/^\/?/,'https://cfcdn.aifvfjuf56juh.cfd/');}
+function logoPath(url){var m=/zq\.(?:win007|titan007)\.com(\/.*)$/.exec(String(url||''));if(m)return m[1];m=/cfcdn\.[^/]+\/(?:zqwin007|zqtitan007)(\/.*)$/.exec(String(url||''));return m?m[1]:null;}
+function fixLogoUrl(url){var p=logoPath(url);return p?'https://cfcdn.aifvfjuf56juh.cfd/zqwin007'+p:(url||'');}
+function logoChain(url){var p=logoPath(url);if(!p)return url?[url]:[];return['https://cfcdn.aifvfjuf56juh.cfd/zqwin007'+p,'https://images.weserv.nl/?url='+encodeURIComponent('zq.titan007.com'+p)+'&w=512&output=png','https://zq.titan007.com'+p];}
 function slugify(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' dan ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80);}
 
 /* ---------- MessagePack decoder (respons API schedules) ---------- */
@@ -1282,16 +1284,20 @@ function download(type){
 
 /* ---------- Logo loading ---------- */
 function loadLogo(url,cb){
- if(!url){cb(null);return;}
- var img=new Image();
- img.crossOrigin='anonymous';
- img.referrerPolicy='origin';
- var done=false;
+ var chain=logoChain(url);if(!chain.length){cb(null);return;}
+ var i=0,done=false;
  function finish(v){if(!done){done=true;cb(v);}}
- img.onload=function(){finish(img);};
- img.onerror=function(){finish(null);};
- img.src=fixLogoUrl(url);
- setTimeout(function(){finish(null);},7000);
+ function next(){
+  if(i>=chain.length){finish(null);return;}
+  var u=chain[i++],img=new Image();
+  img.crossOrigin='anonymous';
+  img.referrerPolicy=/weserv|titan007/.test(u)?'no-referrer':'origin';
+  var settled=false,timer=setTimeout(function(){if(!settled){settled=true;next();}},5000);
+  img.onload=function(){if(!settled){settled=true;clearTimeout(timer);finish(img);}};
+  img.onerror=function(){if(!settled){settled=true;clearTimeout(timer);next();}};
+  img.src=u;
+ }
+ next();
 }
 function loadFileImage(file,cb){
  if(!file)return;
