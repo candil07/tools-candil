@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Jalan-Jalan Motor — Tools Video FB Pro</title>
+<style>
+:root{
+  --bg:#eef4f1; --card:#ffffff; --ink:#14231f; --mut:#5b6f68; --line:#d8e4de;
+  --teal:#0b6b5c; --teal-d:#084f43; --kuning:#ffd21f; --soft:#e3f0ea; --warn:#b42318;
+  --warnbg:#fdecec; --okbg:#e6f4ec;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0d1512;--card:#16211c;--ink:#e8f2ec;--mut:#9db4aa;--line:#27382f;
+    --teal:#2ea88d;--teal-d:#2ea88d;--soft:#1c2c24;--warn:#ff9a8a;--warnbg:#3a1d19;--okbg:#173327;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+.wrap{max-width:880px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:28px;line-height:1.15;margin:2px 0 6px;letter-spacing:-.02em}
+h1 .hl{background:var(--kuning);color:#14231f;padding:0 8px;border-radius:8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.lead{margin:0 0 14px;color:var(--mut);font-size:15px}
+.lead a{color:var(--teal);font-weight:700}
+.topNav{display:flex;justify-content:flex-end;margin-bottom:8px}
+.topNav a{color:var(--teal);font-weight:800;font-size:13.5px;text-decoration:none;
+  border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;min-height:36px;
+  display:inline-flex;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{font-size:17px;margin:0 0 4px}
+.card .sub{color:var(--mut);font-size:13px;margin:0 0 12px}
+.step{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;
+  background:var(--teal);color:#fff;font-size:13px;font-weight:800;margin-right:8px;vertical-align:-5px}
+.topikGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.topikBtn{min-height:48px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:12px;padding:9px 10px;font-size:14px;font-weight:700;text-align:left;cursor:pointer;line-height:1.25}
+.topikBtn small{display:block;font-weight:600;color:var(--mut);font-size:11.5px;margin-top:2px}
+.topikBtn.on{border-color:var(--teal);background:var(--soft);box-shadow:inset 0 0 0 1px var(--teal)}
+.topikBtn.on small{color:var(--teal)}
+label.f{display:block;font-weight:800;font-size:14px;margin:14px 0 6px}
+label.f:first-of-type{margin-top:2px}
+textarea,input[type=text],input[type=password],select{width:100%;border:1.5px solid var(--line);border-radius:12px;
+  background:var(--card);color:var(--ink);padding:11px 12px;font-size:15px;font-family:inherit;line-height:1.45}
+textarea{resize:vertical}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+.secHead{display:flex;align-items:center;gap:8px;margin:14px 0 6px}
+.secHead h3{font-size:14px;margin:0;flex:1}
+.secHead:first-child{margin-top:2px}
+.meta{font-size:12.5px;color:var(--mut);font-weight:700;white-space:nowrap}
+.btn{min-height:44px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:12px;padding:10px 16px;font-size:14.5px;font-weight:800;cursor:pointer}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.kuning{background:var(--kuning);border-color:#e3b800;color:#14231f}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.copyBtn{min-height:36px;border:1.5px solid var(--line);background:var(--soft);color:var(--teal-d);
+  border-radius:10px;padding:6px 14px;font-size:13px;font-weight:800;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.row .btn{flex:1 1 auto}
+.hint{color:var(--mut);font-size:12.5px;margin:6px 0 0}
+.status{font-size:13.5px;font-weight:700;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft);display:none}
+.status.show{display:block}
+.status.err{background:var(--warnbg);color:var(--warn)}
+.status.ok{background:var(--okbg)}
+.voiceCards{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:640px){.voiceCards{grid-template-columns:1fr 1fr 1fr}}
+.vCard{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--card);
+  color:var(--ink);text-align:left;cursor:pointer;min-height:44px;font-family:inherit}
+.vCard b{display:block;font-size:15px;margin-bottom:3px}
+.vCard span{font-size:12.5px;color:var(--mut);line-height:1.4;display:block}
+.vCard.on{border-color:var(--teal);background:var(--soft);box-shadow:inset 0 0 0 1px var(--teal)}
+.vCard .tag{display:inline-block;background:var(--kuning);color:#14231f;font-size:11px;font-weight:900;
+  border-radius:999px;padding:2px 8px;margin-bottom:6px}
+details{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+summary{font-weight:800;font-size:14px;cursor:pointer;min-height:36px;display:flex;align-items:center}
+details .hint{margin-top:8px}
+audio{width:100%;margin-top:12px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:18px 14px;text-align:center;color:var(--mut)}
+.drop b{color:var(--ink);display:block;font-size:15px;margin-bottom:4px}
+.drop.over{border-color:var(--teal);background:var(--soft)}
+video.preview{width:100%;max-height:420px;border-radius:14px;background:#000;margin-top:12px;display:none}
+video.preview.show{display:block}
+.grid2{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+@media(min-width:640px){.grid2{grid-template-columns:1fr 1fr}}
+.volRow{display:flex;align-items:center;gap:10px;margin-top:6px}
+.volRow input[type=range]{flex:1;min-height:36px}
+.progress{height:12px;background:var(--soft);border-radius:999px;overflow:hidden;margin-top:12px;display:none}
+.progress.show{display:block}
+.progress i{display:block;height:100%;width:0;background:var(--teal);border-radius:999px;transition:width .2s}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chips span{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;color:var(--mut)}
+footer{color:var(--mut);font-size:12.5px;text-align:center;margin-top:6px;line-height:1.6}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:#14231f;color:#fff;font-weight:800;font-size:14px;padding:12px 18px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:560px){.topikGrid{grid-template-columns:1fr 1fr}h1{font-size:24px}.card{padding:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<meta name="description" content="Tools video jalan-jalan motor: naskah, voice pria, render HD vertikal."><link rel="canonical" href="https://tools.candil.eu.org/jalan-jalan/"><meta property="og:title" content="Jalan-Jalan Motor — Tools Video FB Pro"><meta property="og:description" content="Tools video jalan-jalan motor: naskah, voice pria, render HD vertikal."><meta property="og:url" content="https://tools.candil.eu.org/jalan-jalan/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><style>html,body{overflow-x:hidden}img{max-width:100%}*{box-sizing:border-box}</style></head>
+<body>
+<div class="wrap">
+  <nav class="topNav" aria-label="Navigasi"><a href="../fbpro/" target="_blank" rel="noopener">Challenge 30 Hari ↗</a></nav>
+  <h1>Jalan-Jalan <span class="hl">Motor</span></h1>
+  <p class="lead">Pilih topik, pakai naskahnya, upload rekamanmu, render. Rekaman sendiri, jaga orisinal.</p>
+
+  <section class="card" aria-label="Pilih topik">
+    <h2><span class="step">1</span>Pilih Topik</h2>
+    <p class="sub">Topik bebas, bukan challenge harian. Semua teks bisa diedit.</p>
+    <div class="topikGrid" id="topikGrid" role="group" aria-label="Daftar topik"></div>
+  </section>
+
+  <section class="card" aria-label="Teks siap pakai">
+    <h2><span class="step">2</span>Teks Siap Pakai</h2>
+    <p class="sub">Isi bagian [kurung] dengan datamu sendiri.</p>
+
+    <label class="f" for="fTitle">Judul topik</label>
+    <input type="text" id="fTitle" autocomplete="off">
+
+    <div class="secHead"><h3>Teks Penasaran — tampil besar 3 detik pertama</h3><button class="copyBtn" data-copy="fPenasaran" type="button">Copy</button></div>
+    <textarea id="fPenasaran" rows="2"></textarea>
+
+    <div class="secHead"><h3>Naskah Voice Over</h3><span class="meta" id="voMeta"></span><button class="copyBtn" data-copy="fVo" type="button">Copy</button></div>
+    <textarea id="fVo" rows="4"></textarea>
+    <p class="hint" id="voHint"></p>
+
+    <div class="secHead"><h3>Caption</h3><button class="copyBtn" data-copy="fCaption" type="button">Copy</button></div>
+    <textarea id="fCaption" rows="6"></textarea>
+
+    <div class="secHead"><h3>Komentar Pertama — isi lengkapnya di sini</h3><button class="copyBtn" data-copy="fKomentar" type="button">Copy</button></div>
+    <textarea id="fKomentar" rows="9"></textarea>
+
+    <div class="row">
+      <button class="btn primary" id="btnCopyAll" type="button">Copy Semua</button>
+      <button class="btn" id="btnDownloadTxt" type="button">Download .txt</button>
+      <button class="btn" id="btnReset" type="button">Reset Teks Topik</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Voice">
+    <h2><span class="step">3</span>Voice</h2>
+    <p class="sub">Naskah bawaan langsung pakai Voice Pria Siap Pakai. Naskah editan pakai Gemini POV atau import sendiri.</p>
+    <div class="voiceCards">
+      <button class="vCard on" id="vcSiap" type="button" aria-pressed="true">
+        <span class="tag">UTAMA · TANPA API KEY</span>
+        <b>Voice Pria Siap Pakai</b>
+        <span id="siapDesc">Pria Indonesia natural, ngobrol mengalir. Membaca naskah bawaan topik ini persis.</span>
+      </button>
+      <button class="vCard" id="vcGemini" type="button" aria-pressed="false">
+        <span class="tag">UNTUK NASKAH EDITAN</span>
+        <b>Voice Pria POV Vlog</b>
+        <span>Gemini gratis (Puck), API key sendiri. Membaca naskah editanmu kata demi kata.</span>
+      </button>
+      <button class="vCard" id="vcImport" type="button" aria-pressed="false">
+        <span class="tag">FILE SENDIRI</span>
+        <b>Import Voice</b>
+        <span>Upload MP3/WAV/M4A/OGG/AAC rekaman atau hasil TTS kamu.</span>
+      </button>
+    </div>
+
+    <div id="geminiBox" hidden>
+      <label class="f" for="geminiKey">API key Gemini (gratis, tanpa billing)</label>
+      <input type="password" id="geminiKey" placeholder="Tempel API key di sini" autocomplete="off">
+      <div class="row">
+        <button class="btn primary" id="btnSaveKey" type="button">Simpan Key</button>
+        <button class="btn" id="btnRemoveKey" type="button">Hapus Key</button>
+      </div>
+      <p class="hint" id="geminiStatus"></p>
+      <p class="hint">Buat gratis di aistudio.google.com/apikey. Key hanya tersimpan di browser ini, jangan aktifkan billing/kartu, jangan kirim ke siapa pun.</p>
+    </div>
+
+    <div id="importBox" hidden>
+      <div class="row">
+        <button class="btn primary" id="btnPickImport" type="button">Upload File Voice</button>
+      </div>
+      <input type="file" id="importFile" accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac" hidden>
+      <p class="hint" id="importInfo">Belum ada file. Ideal 11–18 detik, isinya sama dengan naskah.</p>
+    </div>
+
+    <div class="row">
+      <button class="btn kuning" id="btnPlayVoice" type="button">▶ Putar Voice</button>
+      <button class="btn" id="btnDownloadVoice" type="button">Download Voice</button>
+    </div>
+    <audio id="voiceAudio" controls preload="metadata" hidden></audio>
+    <p class="status" id="voiceStatus" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card" aria-label="Render video">
+    <h2><span class="step">4</span>Render Video Vertikal</h2>
+    <p class="sub">Upload rekaman jalan-jalanmu. Rekaman lebih panjang dari voice otomatis dipercepat pas, tempo voice tetap.</p>
+    <div class="drop" id="recDrop">
+      <b>Upload Rekaman Jalan-Jalan</b>
+      Ketuk untuk pilih video, atau seret file ke sini.
+      <div class="row" style="justify-content:center">
+        <button class="btn primary" id="btnPickRec" type="button">Pilih Video</button>
+      </div>
+      <input type="file" id="recFile" accept="video/*" hidden>
+      <p class="hint" id="recInfo">Belum ada rekaman. Vertikal paling bagus, horizontal tetap bisa.</p>
+    </div>
+    <video class="preview" id="recPreview" controls playsinline muted loop></video>
+
+    <div class="grid2">
+      <div>
+        <label class="f" for="bsSel">Backsound</label>
+        <select id="bsSel">
+          <option value="santai" selected>Bawaan — Santai</option>
+          <option value="ceria">Bawaan — Ceria</option>
+          <option value="tenang">Bawaan — Tenang</option>
+          <option value="upload">Upload Sendiri</option>
+          <option value="none">Tanpa Backsound</option>
+        </select>
+        <input type="file" id="bsFile" accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac" hidden>
+        <p class="hint" id="bsInfo"></p>
+      </div>
+      <div>
+        <label class="f" for="bsVol">Volume backsound</label>
+        <div class="volRow">
+          <input type="range" id="bsVol" min="0" max="50" value="14" aria-label="Volume backsound">
+          <span class="meta" id="bsVolVal">14%</span>
+        </div>
+        <label class="f" for="subSel">Subtitle karaoke</label>
+        <select id="subSel">
+          <option value="on" selected>Tampil mengikuti voice</option>
+          <option value="off">Tidak tampil</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="chips" aria-label="Spesifikasi render">
+      <span>1080×1920 HD</span><span>30 fps anti patah</span><span>12 Mbps</span>
+      <span>Teks penasaran kuning 3 detik</span><span>Outro cek komentar pertama</span>
+    </div>
+
+    <div class="row">
+      <button class="btn kuning" id="btnRender" type="button">Render Video</button>
+      <button class="btn" id="btnCancelRender" type="button" hidden>Batalkan</button>
+    </div>
+    <div class="progress" id="renderProgress"><i id="renderFill"></i></div>
+    <p class="status" id="renderStatus" role="status" aria-live="polite"></p>
+    <video class="preview" id="resultVideo" controls playsinline></video>
+    <div class="row" id="resultRow" hidden>
+      <a class="btn primary" id="btnDownloadResult" href="#" download style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Download Video</a>
+    </div>
+    <p class="hint">Saat render jangan pindah tab atau kunci layar. Suara tidak diputar saat render, hasil akhirnya tetap bersuara.</p>
+  </section>
+
+  <footer>Konten orisinal dari rekaman sendiri untuk menjaga akun yang sudah monet.<br>Voice siap pakai hanya cocok dengan naskah bawaan tiap topik.</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+function $(id){return document.getElementById(id);}
+var TOPICS=[{"isi": "Rute santai versi saya sederhana: berangkat sebelum jam ramai, pilih jalan yang aman dan tidak terlalu padat, lalu jalan pelan saja tanpa target buru-buru. Kalau ada pemandangan bagus, saya berhenti hanya di tempat yang aman dan tidak mengganggu pengguna jalan lain.\n\nPulang bisa lewat jalan berbeda supaya tidak bosan, tapi tetap patuhi rambu dan jangan berhenti di tikungan atau jembatan sempit. Jalan-jalan dekat rumah pun bisa terasa seperti liburan kecil kalau temponya santai.", "penasaran": "Rute sepi ini bikin kepala adem, padahal dekat rumah", "q": "Kamu tim jalan pagi atau sore?", "slug": "rute-santai", "tags": "#JalanJalanMotor #MotorIndonesia #RidingSantai #MotoranPagi", "title": "Rute Santai Pagi", "vo": "Jalan pagi naik motor itu enaknya bukan ngebut, tapi nemu rute sepi yang bikin kepala adem. Saya biasanya berangkat sebelum jalan ramai, pelan saja sambil lihat sekitar. Rute santai versi saya cek komentar pertama. Kamu tim jalan pagi atau sore?", "hash": "d2945e07", "dur": 14.73}, {"isi": "Spion kenca yang enak dipakai itu kacanya jernih, tangkainya kokoh, dan sudutnya bisa diatur sampai pandangan belakang terasa luas. Pasang dengan kencang tapi jangan memaksa ulir, lalu atur posisinya sambil duduk normal di motor.\n\nCek juga getarannya saat jalan santai dan bersihkan kacanya secara rutin. Yang paling penting, jangan pakai spion yang terlalu kecil sampai pandangan belakang hilang, dan tetap toleh bahu sebelum pindah jalur karena spion bukan pengganti cek titik buta.", "penasaran": "Spion kenca ini bukan cuma gaya, fungsinya kerasa", "q": "Spion motormu masih standar atau sudah ganti?", "slug": "spion-kenca", "tags": "#SpionKenca #Motoran #JalanJalanMotor #ModifMotor", "title": "Spion Kenca", "vo": "Spion kenca di motor saya bukan cuma gaya, tapi bikin lihat belakang lebih luas dan pede. Pasangannya harus pas, jangan getar atau menutup pandangan depan. Detail pasang dan rawatnya cek komentar pertama. Spion motormu masih standar atau sudah ganti?", "hash": "98602402", "dur": 14.56}, {"isi": "Tanda warung pinggir jalan yang layak dicoba: menunya fokus, bahannya terlihat segar, tempatnya bersih, harganya jelas, dan pelanggan lokal datang berulang. Saya biasanya tanya menu andalannya, lalu mulai dari porsi kecil dulu.\n\nParkir motor di tempat yang tidak menutup akses jalan atau pintu orang, dan dukung warung kecil dengan membayar sesuai harga. Kadang rasa paling berkesan justru datang dari warung sederhana yang tidak pernah viral.", "penasaran": "Warung sepi ini ternyata langganan orang sekitar", "q": "Kuliner pinggir jalan favoritmu apa?", "slug": "kuliner-pinggir-jalan", "tags": "#KulinerPinggirJalan #JalanJalanMotor #KulinerIndonesia #Motoran", "title": "Kuliner Pinggir Jalan", "vo": "Warung pinggir jalan yang ramai belum tentu paling enak, kadang yang sepi justru langganan orang sekitar. Saya berhenti kalau aromanya menggoda dan parkirnya aman buat motor. Rekomendasi kuliner jalannya cek komentar pertama. Kuliner pinggir jalan favoritmu apa?", "hash": "2e73dab2", "dur": 14.12}, {"isi": "Pemandangan di jalan biasa paling bagus dinikmati pagi atau sore, saat cahayanya lembut dan udara masih enak. Saya berhenti hanya di bahu jalan yang lebar atau area parkir yang aman, menyalakan sein, dan tidak pernah berhenti di tikungan buta atau jembatan sempit.\n\nNikmati sebentar, rekam seperlunya, bawa pulang sampah sendiri, lalu lanjut jalan dengan fokus. Keindahan dekat rumah sering terlewat hanya karena kita selalu terburu-buru.", "penasaran": "Pemandangan sebagus ini ternyata di jalan biasa", "q": "Jalan favoritmu lewat mana?", "slug": "pemandangan", "tags": "#PemandanganIndah #JalanJalanMotor #RidingSantai #MotorIndonesia", "title": "Pemandangan di Jalan", "vo": "Pemandangan bagus seringnya bukan di tempat wisata, tapi di tikungan biasa yang kita lewati tiap hari. Saya suka pelan sebentar, berhenti di tempat aman, lalu menikmati sebelum lanjut jalan. Spot pemandangan versi saya cek komentar pertama. Jalan favoritmu lewat mana?", "hash": "acbee10c", "dur": 15.34}, {"isi": "Checklist saya sebelum jalan: helm terpasang benar, rem depan dan belakang berfungsi, tekanan serta kondisi ban baik, lampu, sein, klakson, dan spion normal, bahan bakar cukup, dan jas hujan siap kalau cuaca berubah.\n\nDi jalan, jaga jarak, kurangi kecepatan di persimpangan, jangan main ponsel, dan istirahat kalau lelah. Tujuan jalan-jalan adalah pulang dengan selamat, bukan membuktikan siapa paling berani.", "penasaran": "Berani itu bukan ngebut, tapi pulang selamat", "q": "Kebiasaan amanmu sebelum jalan apa?", "slug": "riding-aman", "tags": "#RidingAman #SafetyRiding #JalanJalanMotor #Motoran", "title": "Tips Riding Aman", "vo": "Riding aman bukan soal berani, tapi soal pulang selamat setiap hari. Saya selalu cek rem, ban, dan spion sebelum jalan, lalu jaga jarak dan tidak memaksa menyalip. Checklist riding aman saya cek komentar pertama. Kebiasaan amanmu sebelum jalan apa?", "hash": "5b457d1e", "dur": 15.44}, {"isi": "Perawatan simpel saya: ikuti jadwal oli dan servis berkala di buku manual, cek tekanan ban secara rutin, periksa rem, dan bersihkan atau ganti filter udara sesuai jadwal. Catat tanggal serta kilometer servis supaya tidak lupa.\n\nKalau ada bunyi, getaran, atau rasa tidak biasa, jangan ditunda sampai jadi kerusakan besar. Interval perawatan bisa berbeda tiap model dan pemakaian, jadi buku manual dan bengkel tepercaya tetap jadi acuan utama.", "penasaran": "Motor awet bukan karena jarang dipakai", "q": "Motor kamu terakhir servis kapan?", "slug": "perawatan-motor", "tags": "#PerawatanMotor #TipsMotor #JalanJalanMotor #MotorIndonesia", "title": "Perawatan Motor", "vo": "Motor awet bukan karena jarang dipakai, tapi karena dirawat kecil-kecilan secara rutin. Oli jangan telat, ban jangan kempes, dan dengarkan bunyi aneh sebelum jadi masalah besar. Jadwal perawatan simpel saya cek komentar pertama. Motor kamu terakhir servis kapan?", "hash": "c38f7db6", "dur": 15.51}, {"isi": "Tempat tersembunyi sering ketemu dari jalan kecil yang aman dan memang terbuka untuk umum. Saya biasanya bertanya dengan sopan ke warga sekitar, menghormati lahan pribadi dan aturan setempat, dan tidak masuk ke area terlarang hanya demi konten.\n\nBawa pulang sampah sendiri dan jangan merusak alam. Lokasi persis kadang sengaja tidak saya bagikan supaya tempatnya tetap bersih dan tenang. Daerahnya di [tulis nama daerah], sisanya biar jadi cerita perjalanan.", "penasaran": "Belok sedikit, ketemu tempat setenang ini", "q": "Kamu punya spot rahasia di kotamu?", "slug": "tempat-tersembunyi", "tags": "#TempatTersembunyi #HiddenGem #JalanJalanMotor #MotoranSantai", "title": "Tempat Tersembunyi", "vo": "Tempat tersembunyi paling seru biasanya tidak ada di peta wisata, tapi ketemu saat kita berani belok sedikit. Saya menemukan spot tenang hanya dari jalan santai naik motor. Cerita tempat tersembunyinya cek komentar pertama. Kamu punya spot rahasia di kotamu?", "hash": "11b8ff4e", "dur": 14.02}, {"isi": "Saat hujan, pakai jas hujan yang tidak berkibar mengganggu, kurangi kecepatan, nyalakan lampu, dan jaga jarak lebih jauh. Rem dengan halus, hati-hati di marka jalan dan permukaan licin, serta hindari genangan yang kedalamannya tidak terlihat.\n\nKalau pandangan sudah tidak jelas atau angin terlalu kencang, berteduh di tempat aman. Hindari berhenti mendadak, dan jangan berteduh di bawah pohon besar atau baliho saat angin kencang.", "penasaran": "Hujan bukan musuh, panik yang berbahaya", "q": "Kamu tim lanjut atau berteduh dulu?", "slug": "hujan-di-jalan", "tags": "#HujanDiJalan #RidingAman #JalanJalanMotor #TipsMotor", "title": "Hujan di Jalan", "vo": "Hujan di jalan bukan musuh, asal kita tidak panik dan tidak memaksa ngebut. Saya pelankan motor, jaga jarak lebih jauh, dan berhenti kalau pandangan tidak jelas. Tips jalan saat hujan cek komentar pertama. Kamu tim lanjut atau berteduh dulu?", "hash": "3d2c707e", "dur": 14.93}, {"isi": "Cara hemat bensin versi saya: buka gas dengan halus, antisipasi lampu merah dari jauh, jaga kecepatan stabil, pastikan tekanan ban sesuai anjuran, bawa beban seperlunya, dan rawat motor secara rutin termasuk filter udara.\n\nMau menghitung konsumsi sendiri? Isi penuh dan catat odometer, lalu saat isi lagi bagi jarak tempuh dengan jumlah liter yang masuk. Hasil tiap motor, rute, dan gaya berkendara bisa berbeda, jadi angka saya belum tentu sama dengan motormu.", "penasaran": "Bensin boros seringnya dari tangan sendiri", "q": "Satu liter motormu tembus berapa kilometer?", "slug": "bensin-irit", "tags": "#BensinIrit #TipsMotor #JalanJalanMotor #HematBensin", "title": "Bensin Irit", "vo": "Bensin irit bukan cuma soal motornya, tapi cara tangan kita bermain gas. Saya biasakan gas halus, kecepatan stabil, dan ban pas anginnya supaya motor ringan. Cara hemat bensin versi saya cek komentar pertama. Satu liter motormu tembus berapa kilometer?", "hash": "7d7a7328", "dur": 14.66}, {"isi": "Foto motor yang bagus bisa didapat dengan cahaya pagi atau sore, latar sederhana yang kontras dengan warna motor, dan sudut tiga per empat dari posisi agak rendah. Bersihkan motor dan lensa kamera, atur roda lurus atau sedikit berbelok, lalu ambil beberapa variasi.\n\nParkir hanya di tempat yang aman dan legal, jangan di tengah jalan atau menutup trotoar. Spot sederhana dekat rumah pun bisa terlihat mahal kalau cahayanya pas.", "penasaran": "Foto motor bagus tidak harus di tempat mahal", "q": "Spot foto motormu paling andalan di mana?", "slug": "spot-foto", "tags": "#FotoMotor #MotorIndonesia #SpionKenca #JalanJalanMotor", "title": "Spot Foto Motor", "vo": "Foto motor bagus tidak selalu di tempat mahal, kadang cukup cahaya sore dan latar bersih. Saya cari sudut rendah, spion kenca terlihat, lalu jepret sebelum jalan ramai. Tips spot fotonya cek komentar pertama. Spot foto motormu paling andalan di mana?", "hash": "ed9d3c0b", "dur": 13.95}];
+var CUSTOM={slug:'kustom',title:'Topik Kustom Saya',penasaran:'Tulis teks penasaranmu di sini',
+  vo:'Tulis naskah voice over kamu di sini, sekitar tiga puluh lima sampai empat puluh kata supaya durasinya pas. Isi lengkapnya cek komentar pertama. Pertanyaan penutup untuk penonton apa?',
+  q:'Pertanyaan penutup untuk penonton apa?',
+  isi:'Tulis isi lengkapnya di sini. Ceritakan detail perjalanan, tips, atau pengalamanmu sendiri dengan jujur.\n\nTutup dengan ajakan ngobrol yang wajar, tanpa memaksa like, komentar, atau share.',
+  tags:'#JalanJalanMotor #MotorIndonesia',hash:'',dur:0};
+var ALL=TOPICS.concat([CUSTOM]);
+var cur=0, edits={}, voiceMode='siap', voiceCache={}, importVoice=null, geminiBusy=false;
+var LS_KEY='jalan-motor-gemini-key-v1';
+try{ /* pindahkan API key dari nama penyimpanan lama, biar tidak perlu tempel ulang */
+  if(!localStorage.getItem(LS_KEY)){
+    for(var li=0;li<localStorage.length;li++){
+      var lk=localStorage.key(li);
+      if(lk&&lk!==LS_KEY&&/-gemini-key-v1$/.test(lk)&&localStorage.getItem(lk)){
+        localStorage.setItem(LS_KEY,localStorage.getItem(lk));break;
+      }
+    }
+  }
+}catch(e){}
+
+function fnv(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}
+  return ('0000000'+h.toString(16)).slice(-8);}
+function normText(s){return String(s||'').trim().toLowerCase().replace(/\s+/g,' ');}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fmtSec(s){return (Math.round(s*10)/10).toString().replace('.',',');}
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2600);}
+function setStatus(id,msg,kind){var el=$(id);el.textContent=msg||'';
+  el.className='status'+(msg?' show':'')+(kind?' '+kind:'');}
+
+function captionFor(t){return t.penasaran+'\n\nDetail lengkapnya saya tulis di komentar pertama \u{1F447}\n'+t.q+'\n\n'+t.tags;}
+function komentarFor(t){return '\u{1F4CC} JAWABANNYA DI SINI \u2014 '+t.title.toUpperCase()+'\n\n'+t.isi+
+  '\n\nNgobrol yuk: '+t.q+' Ceritakan di komentar, saya baca dan balas sebisa saya.';}
+function defaults(t){return{title:t.title,penasaran:t.penasaran,vo:t.vo,caption:captionFor(t),komentar:komentarFor(t)};}
+function fields(){return{title:$('fTitle').value,penasaran:$('fPenasaran').value,vo:$('fVo').value,
+  caption:$('fCaption').value,komentar:$('fKomentar').value};}
+function saveEdits(){edits[ALL[cur].slug]=fields();}
+function isCustom(){return cur===ALL.length-1;}
+function hashMatch(){var t=ALL[cur];return !!(t.hash&&fnv(normText($('fVo').value))===t.hash);}
+
+function renderTopikGrid(){
+  $('topikGrid').innerHTML=ALL.map(function(t,i){
+    var sub=t.dur?('voice siap '+fmtSec(t.dur)+' detik'):'tulis sendiri';
+    return '<button class="topikBtn'+(i===cur?' on':'')+'" type="button" data-i="'+i+'" aria-pressed="'+(i===cur)+'">'+
+      esc(t.title)+'<small>'+sub+'</small></button>';
+  }).join('');
+  Array.prototype.forEach.call($('topikGrid').querySelectorAll('.topikBtn'),function(b){
+    b.addEventListener('click',function(){selectTopic(parseInt(b.dataset.i,10));});
+  });
+}
+function selectTopic(i){
+  if(i===cur)return;
+  saveEdits();stopVoiceAudio();cur=i;fillFields();renderTopikGrid();
+}
+function fillFields(){
+  var t=ALL[cur],d=edits[t.slug]||defaults(t);
+  $('fTitle').value=d.title;$('fPenasaran').value=d.penasaran;$('fVo').value=d.vo;
+  $('fCaption').value=d.caption;$('fKomentar').value=d.komentar;
+  autoSizeAll();updateVoMeta();updateVoiceUI();
+}
+function autoSize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight+6,520)+'px';}
+function autoSizeAll(){['fPenasaran','fVo','fCaption','fKomentar'].forEach(function(id){autoSize($(id));});}
+function updateVoMeta(){
+  var words=$('fVo').value.trim().split(/\s+/).filter(Boolean).length;
+  var t=ALL[cur];
+  if(hashMatch()){$('voMeta').textContent=words+' kata \u00B7 voice '+fmtSec(t.dur)+' detik';}
+  else{$('voMeta').textContent=words+' kata \u00B7 \u00B1'+fmtSec(words/2.65)+' detik';}
+  if(isCustom())$('voHint').textContent='Topik kustom tidak punya voice siap pakai. Pakai Gemini POV atau import voice.';
+  else if(hashMatch())$('voHint').textContent='Naskah bawaan persis \u2014 Voice Pria Siap Pakai cocok ('+fmtSec(t.dur)+' detik).';
+  else $('voHint').textContent='Naskah sudah diedit, voice siap pakai tidak cocok lagi. Pakai Gemini POV atau import, atau Reset Teks Topik.';
+  $('siapDesc').textContent=isCustom()
+    ?'Tidak tersedia untuk topik kustom.'
+    :('Pria Indonesia natural, ngobrol mengalir. Membaca naskah bawaan topik ini persis ('+fmtSec(t.dur)+' detik).');
+}
+
+/* ---------- copy / download teks ---------- */
+function copyText(text,msg){
+  function fallback(){
+    var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');toast(msg);}catch(e){toast('Copy gagal, salin manual ya.');}
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast(msg);},fallback);
+  }else fallback();
+}
+function paketText(){
+  var f=fields();
+  return 'JALAN-JALAN MOTOR \u2014 '+f.title+'\n\nTEKS PENASARAN (3 detik pertama):\n'+f.penasaran+
+    '\n\nNASKAH VOICE OVER:\n'+f.vo+'\n\nCAPTION:\n'+f.caption+'\n\nKOMENTAR PERTAMA:\n'+f.komentar+'\n';
+}
+function downloadBlob(blob,name){
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);
+}
+function slugify(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'jalan-jalan-motor';}
+
+/* ---------- voice ---------- */
+function stopVoiceAudio(){var a=$('voiceAudio');a.pause();}
+function setVoiceMode(m){
+  voiceMode=m;
+  [['vcSiap','siap'],['vcGemini','gemini'],['vcImport','import']].forEach(function(p){
+    $(p[0]).classList.toggle('on',m===p[1]);
+    $(p[0]).setAttribute('aria-pressed',m===p[1]?'true':'false');
+  });
+  $('geminiBox').hidden=m!=='gemini';
+  $('importBox').hidden=m!=='import';
+  updateVoiceUI();
+}
+function updateVoiceUI(){
+  updateGeminiStatus();
+  if(voiceMode==='siap'){
+    if(isCustom())setStatus('voiceStatus','Topik kustom tidak punya Voice Pria Siap Pakai. Pilih Gemini POV atau Import Voice.','err');
+    else if(!hashMatch())setStatus('voiceStatus','Naskah sudah diedit, jadi Voice Pria Siap Pakai tidak cocok (isi voice tetap naskah bawaan). Pakai Gemini POV/Import, atau Reset Teks Topik.','err');
+    else setStatus('voiceStatus','Voice Pria Siap Pakai cocok dengan naskah ini ('+fmtSec(ALL[cur].dur)+' detik). Tinggal Putar, Download, atau Render.','ok');
+  }else if(voiceMode==='gemini'){
+    setStatus('voiceStatus',getGeminiKey()
+      ?'Gemini POV siap membaca naskah saat ini, termasuk editan.'
+      :'Tempel dan simpan API key Gemini dulu, atau pakai Voice Pria Siap Pakai untuk naskah bawaan.','');
+  }else{
+    setStatus('voiceStatus',importVoice
+      ?('Voice import siap: '+importVoice.name+(importVoice.dur?' \u00B7 '+fmtSec(importVoice.dur)+' detik':''))
+      :'Upload file voice dulu untuk mode import.','');
+  }
+}
+function measureDuration(url){
+  return new Promise(function(resolve){
+    var a=new Audio();var done=false;
+    function fin(v){if(!done){done=true;resolve(v||0);}}
+    a.preload='metadata';a.onloadedmetadata=function(){fin(a.duration);};
+    a.onerror=function(){fin(0);};setTimeout(function(){fin(0);},8000);a.src=url;
+  });
+}
+function fetchSiapVoice(){
+  var t=ALL[cur],key='siap|'+t.slug;
+  if(voiceCache[key])return Promise.resolve(voiceCache[key]);
+  var paths=['assets/voice/'+t.slug+'.mp3','voice/'+t.slug+'.mp3'];
+  function attempt(i){
+    if(i>=paths.length)return Promise.reject(new Error('file Voice Pria Siap Pakai topik ini tidak ditemukan'));
+    return fetch(paths[i]).then(function(r){
+      if(!r.ok)throw new Error('HTTP '+r.status);return r.blob();
+    }).then(function(blob){
+      if(!blob||blob.size<10000)throw new Error('file voice kosong');
+      var entry={blob:blob,url:URL.createObjectURL(blob),dur:t.dur||0,label:'Voice Pria Siap Pakai \u2014 '+t.title,ext:'mp3'};
+      voiceCache[key]=entry;
+      return measureDuration(entry.url).then(function(d){if(d)entry.dur=d;return entry;});
+    }).catch(function(){return attempt(i+1);});
+  }
+  return attempt(0);
+}
+function cleanVoiceText(s){
+  return String(s).replace(/\[[^\]]*\]/g,' ').replace(/#\S+/g,' ')
+    .replace(/&/g,' dan ').replace(/[\u2014\u2013]/g,', ').replace(/\s+/g,' ').trim();
+}
+function getGeminiKey(){try{return (localStorage.getItem(LS_KEY)||'').trim();}catch(e){return '';}}
+function updateGeminiStatus(){
+  var has=!!getGeminiKey();
+  $('geminiKey').placeholder=has?'Key sudah tersimpan \u2014 tempel key baru untuk mengganti':'Tempel API key Gemini di sini';
+  $('geminiStatus').textContent=has
+    ?'\u2713 API key tersimpan di browser ini saja.'
+    :'Belum ada API key tersimpan.';
+  $('btnRemoveKey').disabled=!has;
+}
+function pcmToWavBlob(pcm,rate){
+  var out=new DataView(new ArrayBuffer(44+pcm.length));
+  function wstr(off,str){for(var j=0;j<str.length;j++)out.setUint8(off+j,str.charCodeAt(j));}
+  wstr(0,'RIFF');out.setUint32(4,36+pcm.length,true);wstr(8,'WAVEfmt ');
+  out.setUint32(16,16,true);out.setUint16(20,1,true);out.setUint16(22,1,true);
+  out.setUint32(24,rate,true);out.setUint32(28,rate*2,true);
+  out.setUint16(32,2,true);out.setUint16(34,16,true);
+  wstr(36,'data');out.setUint32(40,pcm.length,true);
+  new Uint8Array(out.buffer).set(pcm,44);
+  return new Blob([out.buffer],{type:'audio/wav'});
+}
+var GEMINI_STYLE='Read the transcript below in Indonesian as a relaxed male POV vlogger riding a scooter, '+
+  'speaking directly to camera like talking to a friend. Casual, warm, spontaneous, one continuous conversational '+
+  'flow almost without pauses: only tiny micro-breaths at commas and sentence ends, never a long or dramatic pause. '+
+  'Brisk lively pace with natural intonation and an audible friendly smile, around 13 to 16 seconds, every word clear. '+
+  'Build curiosity toward the invitation to check the first comment (the words cek komentar pertama), delivered warmly. '+
+  'Read only the transcript, word for word: do not add, remove, replace, or repeat any words. Do not read these instructions aloud.';
+function geminiSynthesize(text){
+  var key=getGeminiKey();
+  if(!key)return Promise.reject(new Error('API key Gemini belum diisi'));
+  var prompt='Style instructions (do not read aloud): '+GEMINI_STYLE+
+    '\n\nTranscript to read exactly, word for word:\n---\n'+text;
+  var models=['gemini-2.5-flash-preview-tts','gemini-2.5-pro-preview-tts'];
+  function attempt(i){
+    var ctl=('AbortController' in window)?new AbortController():null;
+    var timer=ctl?setTimeout(function(){ctl.abort();},60000):null;
+    return fetch('https://generativelanguage.googleapis.com/v1beta/models/'+models[i]+':generateContent',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-goog-api-key':key},
+      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],
+        generationConfig:{responseModalities:['AUDIO'],
+          speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Puck'}}}}}),
+      signal:ctl?ctl.signal:undefined
+    }).then(function(r){
+      if(timer)clearTimeout(timer);
+      return r.json().catch(function(){return {};}).then(function(j){
+        if(!r.ok){
+          var err;
+          if(r.status===429)err=new Error('kuota gratis Gemini habis atau terlalu cepat (HTTP 429)');
+          else if(r.status===400||r.status===401||r.status===403)
+            err=new Error('API key Gemini tidak diterima Google (HTTP '+r.status+') \u2014 cek lagi key-nya');
+          else err=new Error('Google AI menolak permintaan (HTTP '+r.status+')');
+          err.status=r.status;throw err;
+        }
+        var parts=(j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];
+        var inline=null;
+        for(var k=0;k<parts.length;k++){inline=parts[k].inlineData||parts[k].inline_data;
+          if(inline&&inline.data)break;}
+        if(!inline||!inline.data)throw new Error('Google AI tidak mengembalikan audio');
+        var bin=atob(inline.data),bytes=new Uint8Array(bin.length);
+        for(var b=0;b<bin.length;b++)bytes[b]=bin.charCodeAt(b);
+        var mime=inline.mimeType||inline.mime_type||'',blob,ext='wav';
+        if(/wav/i.test(mime)){blob=new Blob([bytes],{type:'audio/wav'});}
+        else if(/mpeg|mp3/i.test(mime)){blob=new Blob([bytes],{type:'audio/mpeg'});ext='mp3';}
+        else{var m=/rate=(\d+)/.exec(mime);blob=pcmToWavBlob(bytes,m?parseInt(m[1],10):24000);}
+        if(!blob.size)throw new Error('audio Google AI kosong');
+        return{blob:blob,ext:ext};
+      });
+    },function(e){
+      if(timer)clearTimeout(timer);
+      throw new Error('koneksi ke Google AI gagal'+(e&&e.name==='AbortError'?' (timeout 60 detik)':''));
+    }).catch(function(e){
+      if(i+1<models.length&&e&&(e.status===429||e.status===404||e.status>=500))return attempt(i+1);
+      throw e;
+    });
+  }
+  return attempt(0);
+}
+function ensureVoice(){
+  if(voiceMode==='siap'){
+    if(isCustom())return Promise.reject(new Error('Topik kustom tidak punya Voice Pria Siap Pakai. Pilih Gemini POV atau Import Voice.'));
+    if(!hashMatch())return Promise.reject(new Error('Naskah sudah diedit, Voice Pria Siap Pakai tidak cocok. Pakai Gemini POV/Import, atau Reset Teks Topik.'));
+    return fetchSiapVoice();
+  }
+  if(voiceMode==='import'){
+    if(!importVoice)return Promise.reject(new Error('Upload file voice dulu.'));
+    return Promise.resolve(importVoice);
+  }
+  var text=cleanVoiceText($('fVo').value);
+  if(!text)return Promise.reject(new Error('Naskah voice masih kosong.'));
+  var key='gemini|'+fnv(normText(text));
+  if(voiceCache[key])return Promise.resolve(voiceCache[key]);
+  if(geminiBusy)return Promise.reject(new Error('Voice Gemini sedang dibuat, tunggu sebentar.'));
+  geminiBusy=true;
+  setStatus('voiceStatus','Membuat voice Gemini POV\u2026','');
+  return geminiSynthesize(text).then(function(r){
+    geminiBusy=false;
+    var entry={blob:r.blob,url:URL.createObjectURL(r.blob),dur:0,
+      label:'Voice Pria POV Vlog (Gemini)',ext:r.ext};
+    voiceCache[key]=entry;
+    return measureDuration(entry.url).then(function(d){entry.dur=d;return entry;});
+  },function(e){geminiBusy=false;throw e;});
+}
+function playVoice(){
+  ensureVoice().then(function(entry){
+    var a=$('voiceAudio');a.src=entry.url;a.hidden=false;a.play();
+    setStatus('voiceStatus',entry.label+(entry.dur?' \u00B7 '+fmtSec(entry.dur)+' detik':'')+' \u2014 siap dipakai render.','ok');
+  }).catch(function(e){setStatus('voiceStatus',e.message,'err');});
+}
+function downloadVoice(){
+  ensureVoice().then(function(entry){
+    downloadBlob(entry.blob,'voice-jalan-jalan-motor-'+slugify(fields().title)+'.'+(entry.ext||'mp3'));
+    toast('Voice ter-download.');
+  }).catch(function(e){setStatus('voiceStatus',e.message,'err');});
+}
+
+/* ---------- rekaman & backsound ---------- */
+var recFile=null,recUrl='',recDur=0,bsUploadFile=null,rendering=false,cancelRender=false;
+function setRecFile(file){
+  if(!file)return;
+  if(!/^video\//.test(file.type)&&!/\.(mp4|mov|webm|mkv|m4v)$/i.test(file.name)){
+    setStatus('renderStatus','File itu bukan video. Pilih rekaman video jalan-jalanmu.','err');return;
+  }
+  recFile=file;
+  if(recUrl)URL.revokeObjectURL(recUrl);
+  recUrl=URL.createObjectURL(file);
+  var v=$('recPreview');v.src=recUrl;v.classList.add('show');
+  v.onloadedmetadata=function(){
+    recDur=v.duration||0;
+    $('recInfo').textContent=file.name+' \u00B7 '+fmtSec(recDur)+' detik \u00B7 '+
+      v.videoWidth+'\u00D7'+v.videoHeight+' \u2014 siap render.';
+    setStatus('renderStatus','','');
+  };
+  v.onerror=function(){setStatus('renderStatus','Video tidak bisa dibaca browser ini. Coba format MP4.','err');};
+}
+function synthBacksoundBuffer(type,dur){
+  var sr=44100,off=new OfflineAudioContext(2,Math.ceil(sr*dur),sr);
+  var chords=[[261.63,329.63,392.0],[220.0,261.63,329.63],[174.61,220.0,261.63],[196.0,246.94,293.66]];
+  var chordLen=type==='ceria'?1.6:(type==='tenang'?2.6:2.0);
+  var master=off.createGain();master.gain.value=0.9;master.connect(off.destination);
+  for(var start=0,ci=0;start<dur;start+=chordLen,ci++){
+    var chord=chords[ci%chords.length];
+    chord.forEach(function(freq){
+      var o=off.createOscillator(),g=off.createGain();
+      o.type=type==='ceria'?'triangle':'sine';o.frequency.value=freq;
+      var peak=type==='tenang'?0.10:0.13;
+      g.gain.setValueAtTime(0,start);
+      g.gain.linearRampToValueAtTime(peak,start+0.25);
+      g.gain.setValueAtTime(peak,Math.max(start+0.25,start+chordLen-0.35));
+      g.gain.linearRampToValueAtTime(0,start+chordLen+0.05);
+      o.connect(g);g.connect(master);o.start(start);o.stop(start+chordLen+0.1);
+    });
+    var bass=off.createOscillator(),bg=off.createGain();
+    bass.type='sine';bass.frequency.value=chord[0]/2;
+    bg.gain.setValueAtTime(0,start);
+    bg.gain.linearRampToValueAtTime(0.16,start+0.15);
+    bg.gain.linearRampToValueAtTime(0,start+chordLen);
+    bass.connect(bg);bg.connect(master);bass.start(start);bass.stop(start+chordLen+0.05);
+    if(type!=='tenang'){
+      var steps=type==='ceria'?8:4;
+      for(var s=0;s<steps;s++){
+        var t=start+s*(chordLen/steps);
+        if(t>=dur)break;
+        var n=off.createOscillator(),ng=off.createGain();
+        n.type='triangle';n.frequency.value=chord[s%chord.length]*2;
+        ng.gain.setValueAtTime(0.0001,t);
+        ng.gain.exponentialRampToValueAtTime(type==='ceria'?0.10:0.06,t+0.03);
+        ng.gain.exponentialRampToValueAtTime(0.0001,t+0.32);
+        n.connect(ng);ng.connect(master);n.start(t);n.stop(t+0.4);
+      }
+    }
+  }
+  return off.startRendering();
+}
+
+/* ---------- sprite teks & karaoke ---------- */
+function wrapLines(ctx,text,maxW){
+  var words=String(text).split(/\s+/).filter(Boolean),lines=[],line='';
+  words.forEach(function(w){
+    var test=line?line+' '+w:w;
+    if(ctx.measureText(test).width>maxW&&line){lines.push(line);line=w;}else line=test;
+  });
+  if(line)lines.push(line);
+  return lines;
+}
+function makeCanvas(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+function penasaranSprite(text){
+  var sizes=[96,88,80,72,64],lines=null,size=sizes[sizes.length-1];
+  var probe=makeCanvas(10,10).getContext('2d');
+  for(var i=0;i<sizes.length;i++){
+    probe.font='900 '+sizes[i]+'px system-ui, sans-serif';
+    lines=wrapLines(probe,text,900);
+    size=sizes[i];
+    if(lines.length<=3)break;
+  }
+  var lh=size*1.14,h=Math.ceil(lines.length*lh+70),c=makeCanvas(1080,h),x=c.getContext('2d');
+  x.font='900 '+size+'px system-ui, sans-serif';x.textAlign='center';x.textBaseline='middle';
+  x.lineJoin='round';
+  lines.forEach(function(line,i){
+    var y=35+lh*i+lh/2;
+    x.strokeStyle='rgba(10,25,20,0.92)';x.lineWidth=size*0.16;
+    x.strokeText(line,540,y);
+    x.fillStyle='#ffd21f';x.fillText(line,540,y);
+  });
+  return c;
+}
+function badgeSprite(title){
+  var c=makeCanvas(1080,150),x=c.getContext('2d');
+  x.font='800 40px system-ui, sans-serif';
+  var label='Jalan-Jalan Motor',tw=x.measureText(label).width;
+  x.font='900 46px system-ui, sans-serif';
+  var t2=title.length>34?title.slice(0,34)+'\u2026':title,tw2=x.measureText(t2).width;
+  var w=Math.min(980,Math.max(tw,tw2)+64);
+  x.fillStyle='rgba(8,60,50,0.88)';
+  roundRect(x,44,26,w,104,26);x.fill();
+  x.fillStyle='#ffd21f';roundRect(x,44,26,14,104,7);x.fill();
+  x.textAlign='left';x.textBaseline='middle';
+  x.font='800 34px system-ui, sans-serif';x.fillStyle='#bfe6da';
+  x.fillText(label,84,58);
+  x.font='900 46px system-ui, sans-serif';x.fillStyle='#ffffff';
+  x.fillText(t2,84,104);
+  return c;
+}
+function outroSprite(q){
+  var c=makeCanvas(1080,560),x=c.getContext('2d');
+  x.fillStyle='rgba(8,60,50,0.90)';roundRect(x,70,60,940,420,44);x.fill();
+  x.strokeStyle='#ffd21f';x.lineWidth=6;roundRect(x,70,60,940,420,44);x.stroke();
+  x.textAlign='center';x.textBaseline='middle';
+  x.font='900 84px system-ui, sans-serif';x.fillStyle='#ffd21f';
+  x.fillText('Cek komentar',540,180);
+  x.fillText('pertama \u{1F447}',540,282);
+  x.font='700 42px system-ui, sans-serif';x.fillStyle='#ffffff';
+  var lines=wrapLines(x,q,820).slice(0,2);
+  lines.forEach(function(line,i){x.fillText(line,540,382+i*52);});
+  return c;
+}
+function roundRect(x,px,py,w,h,r){
+  x.beginPath();
+  x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);
+  x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath();
+}
+function wordTimings(text,dur){
+  var words=String(text).split(/\s+/).filter(Boolean);
+  var weights=words.map(function(w){return w.length+2;});
+  var total=weights.reduce(function(a,b){return a+b;},0)||1,t=0;
+  return words.map(function(w,i){
+    var d=dur*weights[i]/total,start=t;t+=d;
+    return{word:w,start:start,end:t};
+  });
+}
+function karaokeSprite(phrase,activeIdx){
+  var font='900 58px system-ui, sans-serif';
+  var probe=makeCanvas(10,10).getContext('2d');probe.font=font;
+  var gap=18,widths=phrase.map(function(p){return probe.measureText(p.word).width;});
+  var totalW=widths.reduce(function(a,b){return a+b;},0)+gap*(phrase.length-1);
+  var scale=totalW>920?920/totalW:1;
+  var c=makeCanvas(1080,170),x=c.getContext('2d');
+  var pillW=Math.min(1000,totalW*scale+72);
+  x.fillStyle='rgba(8,25,20,0.78)';
+  roundRect(x,(1080-pillW)/2,28,pillW,114,34);x.fill();
+  x.font=font;x.textBaseline='middle';x.textAlign='left';
+  var cx=540-(totalW*scale)/2;
+  phrase.forEach(function(p,i){
+    x.save();x.translate(cx,88);x.scale(scale,scale);
+    x.fillStyle=i===activeIdx?'#ffd21f':'#ffffff';
+    x.fillText(p.word,0,0);x.restore();
+    cx+=(widths[i]+gap)*scale;
+  });
+  return c;
+}
+
+/* ---------- render ---------- */
+function pickMime(){
+  var list=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4',
+    'video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+  for(var i=0;i<list.length;i++){
+    if(window.MediaRecorder&&MediaRecorder.isTypeSupported(list[i]))return list[i];
+  }
+  return '';
+}
+function drawCover(x,vid,W,H){
+  var vw=vid.videoWidth||16,vh=vid.videoHeight||9;
+  var scale=Math.max(W/vw,H/vh),dw=vw*scale,dh=vh*scale;
+  x.drawImage(vid,(W-dw)/2,(H-dh)/2,dw,dh);
+}
+function renderVideo(){
+  if(rendering)return;
+  if(!recFile){setStatus('renderStatus','Upload rekaman jalan-jalanmu dulu.','err');return;}
+  var f=fields();
+  if(!f.vo.trim()){setStatus('renderStatus','Naskah voice masih kosong.','err');return;}
+  rendering=true;cancelRender=false;
+  $('btnRender').disabled=true;$('btnCancelRender').hidden=false;
+  $('resultRow').hidden=true;$('resultVideo').classList.remove('show');
+  $('renderProgress').classList.add('show');$('renderFill').style.width='0%';
+  setStatus('renderStatus','Menyiapkan voice\u2026','');
+  var wakeLock=null;
+  if(navigator.wakeLock&&navigator.wakeLock.request){
+    navigator.wakeLock.request('screen').then(function(w){wakeLock=w;}).catch(function(){});
+  }
+  var actx=null,recorder=null,rafId=0,vid=$('recPreview');
+  function cleanup(){
+    rendering=false;$('btnRender').disabled=false;$('btnCancelRender').hidden=true;
+    if(rafId)cancelAnimationFrame(rafId);
+    try{vid.pause();}catch(e){}
+    vid.playbackRate=1;vid.loop=true;
+    if(wakeLock){try{wakeLock.release();}catch(e){}wakeLock=null;}
+    if(actx){try{actx.close();}catch(e){}actx=null;}
+  }
+  ensureVoice().then(function(entry){
+    return entry.blob.arrayBuffer().then(function(buf){
+      actx=new (window.AudioContext||window.webkitAudioContext)();
+      return actx.decodeAudioData(buf).then(function(voiceBuf){
+        return{entry:entry,voiceBuf:voiceBuf};
+      });
+    });
+  }).then(function(prep){
+    var voiceDur=prep.voiceBuf.duration,total=voiceDur+1.5;
+    var bsType=$('bsSel').value,bsVol=parseInt($('bsVol').value,10)/100;
+    var bsPromise=Promise.resolve(null);
+    if(bsType==='upload'){
+      if(!bsUploadFile)throw new Error('Pilih file backsound dulu, atau ganti ke backsound bawaan.');
+      bsPromise=bsUploadFile.arrayBuffer().then(function(b){return actx.decodeAudioData(b);});
+    }else if(bsType!=='none'){
+      bsPromise=synthBacksoundBuffer(bsType,total);
+    }
+    return bsPromise.then(function(bsBuf){
+      return new Promise(function(resolve,reject){
+        var W=1080,H=1920,canvas=makeCanvas(W,H),x=canvas.getContext('2d');
+        var penSprite=penasaranSprite(f.penasaran||f.title);
+        var bdgSprite=badgeSprite(f.title);
+        var outSprite=outroSprite(ALL[cur].q||'Ceritakan pengalamanmu di komentar.');
+        var timings=wordTimings(cleanVoiceText(f.vo),voiceDur);
+        var phrases=[];
+        for(var i=0;i<timings.length;i+=4)phrases.push(timings.slice(i,i+4));
+        var karaCache={},showSub=$('subSel').value==='on';
+        var blurCanvas=makeCanvas(135,240),blurX=blurCanvas.getContext('2d'),frameNo=0;
+        var dest=actx.createMediaStreamDestination();
+        var voiceSrc=actx.createBufferSource();voiceSrc.buffer=prep.voiceBuf;
+        var voiceGain=actx.createGain();voiceGain.gain.value=1.12;
+        voiceSrc.connect(voiceGain);voiceGain.connect(dest);
+        var bsSrc=null,bsGain=null;
+        if(bsBuf&&bsVol>0){
+          bsSrc=actx.createBufferSource();bsSrc.buffer=bsBuf;bsSrc.loop=bsType==='upload';
+          bsGain=actx.createGain();bsGain.gain.value=bsVol;
+          bsSrc.connect(bsGain);bsGain.connect(dest);
+        }
+        var stream=canvas.captureStream(30);
+        dest.stream.getAudioTracks().forEach(function(tr){stream.addTrack(tr);});
+        var mime=pickMime();
+        try{
+          recorder=new MediaRecorder(stream,{mimeType:mime||undefined,
+            videoBitsPerSecond:12000000,audioBitsPerSecond:192000});
+        }catch(e){reject(new Error('Browser ini tidak mendukung render video. Coba Chrome/Edge terbaru.'));return;}
+        var chunks=[];
+        recorder.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
+        recorder.onerror=function(){reject(new Error('Render gagal di tengah jalan. Coba rekaman yang lebih pendek.'));};
+        recorder.onstop=function(){
+          var type=(mime||'video/webm').split(';')[0];
+          resolve({blob:new Blob(chunks,{type:type}),ext:type.indexOf('mp4')>=0?'mp4':'webm',
+            voiceDur:voiceDur,total:total});
+        };
+        /* kecepatan rekaman: lebih panjang dari voice dipercepat pas */
+        vid.loop=recDur>0&&recDur<total;
+        vid.playbackRate=recDur>total?Math.min(4,recDur/total):1;
+        vid.muted=true;vid.currentTime=0;
+        var startAt=actx.currentTime+0.15,lastFrame=0,started=false;
+        function draw(elapsed){
+          x.fillStyle='#0a1f19';x.fillRect(0,0,W,H);
+          if(vid.readyState>=2)drawCover(x,vid,W,H);
+          if(frameNo%15===0&&vid.readyState>=2){
+            blurX.imageSmoothingEnabled=true;
+            drawCover(blurX,vid,135,240);
+          }
+          var grad=x.createLinearGradient(0,H-620,0,H);
+          grad.addColorStop(0,'rgba(5,20,16,0)');grad.addColorStop(1,'rgba(5,20,16,0.72)');
+          x.fillStyle=grad;x.fillRect(0,H-620,W,620);
+          x.drawImage(bdgSprite,0,36);
+          if(elapsed<3){
+            var pop=elapsed<0.25?0.92+0.32*elapsed:1;
+            var pw=1080*pop,ph=penSprite.height*pop;
+            x.save();x.globalAlpha=elapsed>2.7?Math.max(0,(3-elapsed)/0.3):1;
+            x.drawImage(penSprite,(1080-pw)/2,300-(ph-penSprite.height)/2,pw,ph);
+            x.restore();
+          }
+          if(showSub&&elapsed<voiceDur){
+            var pi=-1,ai=-1;
+            for(var p=0;p<phrases.length;p++){
+              var ph=phrases[p];
+              if(elapsed>=ph[0].start&&elapsed<ph[ph.length-1].end+0.05){
+                pi=p;
+                for(var k=0;k<ph.length;k++)if(elapsed>=ph[k].start)ai=k;
+                break;
+              }
+            }
+            if(pi>=0){
+              x.save();
+              roundRect(x,40,H-430,1000,300,44);x.clip();
+              x.globalAlpha=0.5;x.imageSmoothingEnabled=true;
+              x.drawImage(blurCanvas,0,0,W,H);
+              x.globalAlpha=1;x.fillStyle='rgba(5,20,16,0.35)';x.fillRect(40,H-430,1000,300);
+              x.restore();
+              var key=pi+'|'+ai;
+              if(!karaCache[key])karaCache[key]=karaokeSprite(phrases[pi],ai);
+              x.drawImage(karaCache[key],0,H-360);
+            }
+          }
+          if(elapsed>voiceDur-1){
+            var a=Math.min(1,(elapsed-(voiceDur-1))/0.6);
+            x.save();x.globalAlpha=a;
+            x.fillStyle='rgba(5,20,16,'+(0.35*a)+')';x.fillRect(0,0,W,H);
+            x.drawImage(outSprite,0,640);
+            x.restore();
+          }
+        }
+        function loop(ts){
+          if(cancelRender){
+            try{voiceSrc.stop();}catch(e){}
+            if(bsSrc)try{bsSrc.stop();}catch(e){}
+            try{recorder.stop();}catch(e){}
+            reject(new Error('Render dibatalkan.'));
+            return;
+          }
+          if(ts-lastFrame>=1000/30-2){
+            lastFrame=ts;frameNo++;
+            var elapsed=actx.currentTime-startAt;
+            if(elapsed>=0){
+              draw(Math.min(elapsed,total));
+              var pct=Math.min(100,Math.round(elapsed/total*100));
+              $('renderFill').style.width=pct+'%';
+              setStatus('renderStatus','Render '+pct+'% \u00B7 '+fmtSec(Math.min(elapsed,total))+' dari '+fmtSec(total)+' detik. Jangan pindah tab.','');
+            }
+            if(elapsed>=total){
+              try{recorder.stop();}catch(e){}
+              return;
+            }
+          }
+          rafId=requestAnimationFrame(loop);
+        }
+        draw(0);
+        var playPromise=vid.play();
+        function begin(){
+          if(started)return;started=true;
+          if(actx.state==='suspended')actx.resume();
+          recorder.start(250);
+          voiceSrc.start(startAt);
+          if(bsSrc){
+            bsSrc.start(startAt);
+            bsGain.gain.setValueAtTime(bsVol,startAt+Math.max(0,total-1.6));
+            bsGain.gain.linearRampToValueAtTime(0.0001,startAt+total);
+            try{bsSrc.stop(startAt+total+0.1);}catch(e){}
+          }
+          rafId=requestAnimationFrame(loop);
+        }
+        if(playPromise&&playPromise.then)playPromise.then(begin).catch(begin);
+        else begin();
+      });
+    });
+  }).then(function(result){
+    cleanup();
+    $('renderFill').style.width='100%';
+    var url=URL.createObjectURL(result.blob);
+    var rv=$('resultVideo');rv.src=url;rv.classList.add('show');
+    var d=new Date(),pad=function(n){return (n<10?'0':'')+n;};
+    var name='jalan-jalan-motor-'+slugify(f.title)+'-'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'.'+result.ext;
+    var a=$('btnDownloadResult');a.href=url;a.download=name;a.textContent='Download Video ('+name+')';
+    $('resultRow').hidden=false;
+    setStatus('renderStatus','Render selesai: '+fmtSec(result.total)+' detik, '+
+      (result.blob.size/1048576).toFixed(1).replace('.',',')+' MB. Download lalu upload, caption dan komentar pertama sudah siap di atas.','ok');
+    rv.scrollIntoView({behavior:'smooth',block:'center'});
+  }).catch(function(e){
+    cleanup();
+    $('renderProgress').classList.remove('show');
+    setStatus('renderStatus',e.message||'Render gagal.','err');
+  });
+}
+
+/* ---------- init ---------- */
+function init(){
+  renderTopikGrid();fillFields();setVoiceMode('siap');
+  ['fTitle','fPenasaran','fVo','fCaption','fKomentar'].forEach(function(id){
+    $(id).addEventListener('input',function(){
+      if($(id).tagName==='TEXTAREA')autoSize($(id));
+      saveEdits();
+      if(id==='fVo'){updateVoMeta();if(voiceMode==='siap')updateVoiceUI();}
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'),function(b){
+    b.addEventListener('click',function(){copyText($(b.dataset.copy).value,'Ter-copy.');});
+  });
+  $('btnCopyAll').addEventListener('click',function(){copyText(paketText(),'Semua paket ter-copy.');});
+  $('btnDownloadTxt').addEventListener('click',function(){
+    downloadBlob(new Blob([paketText()],{type:'text/plain;charset=utf-8'}),
+      'jalan-jalan-motor-'+slugify(fields().title)+'.txt');
+    toast('File .txt ter-download.');
+  });
+  $('btnReset').addEventListener('click',function(){
+    delete edits[ALL[cur].slug];fillFields();toast('Teks topik direset ke bawaan.');
+  });
+  $('vcSiap').addEventListener('click',function(){setVoiceMode('siap');});
+  $('vcGemini').addEventListener('click',function(){setVoiceMode('gemini');});
+  $('vcImport').addEventListener('click',function(){setVoiceMode('import');});
+  $('btnSaveKey').addEventListener('click',function(){
+    var k=$('geminiKey').value.trim();
+    if(!k){toast('Tempel API key dulu.');return;}
+    try{localStorage.setItem(LS_KEY,k);}catch(e){}
+    $('geminiKey').value='';updateVoiceUI();toast('API key tersimpan di browser ini.');
+  });
+  $('btnRemoveKey').addEventListener('click',function(){
+    try{localStorage.removeItem(LS_KEY);}catch(e){}
+    $('geminiKey').value='';updateVoiceUI();toast('API key dihapus.');
+  });
+  $('btnPickImport').addEventListener('click',function(){$('importFile').click();});
+  $('importFile').addEventListener('change',function(){
+    var file=this.files&&this.files[0];if(!file)return;
+    var url=URL.createObjectURL(file);
+    importVoice={blob:file,url:url,dur:0,name:file.name,
+      label:'Voice import \u2014 '+file.name,ext:(file.name.split('.').pop()||'mp3').toLowerCase()};
+    measureDuration(url).then(function(d){
+      importVoice.dur=d;
+      $('importInfo').textContent=file.name+(d?' \u00B7 '+fmtSec(d)+' detik':'')+' \u2014 siap dipakai.';
+      updateVoiceUI();
+    });
+  });
+  $('btnPlayVoice').addEventListener('click',playVoice);
+  $('btnDownloadVoice').addEventListener('click',downloadVoice);
+  $('btnPickRec').addEventListener('click',function(){$('recFile').click();});
+  $('recFile').addEventListener('change',function(){setRecFile(this.files&&this.files[0]);});
+  var drop=$('recDrop');
+  ['dragenter','dragover'].forEach(function(ev){
+    drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('over');});
+  });
+  ['dragleave','drop'].forEach(function(ev){
+    drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('over');});
+  });
+  drop.addEventListener('drop',function(e){
+    var file=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+    setRecFile(file);
+  });
+  $('bsSel').addEventListener('change',function(){
+    if(this.value==='upload')$('bsFile').click();
+    $('bsInfo').textContent=this.value==='upload'
+      ?(bsUploadFile?bsUploadFile.name:'Pilih file backsound dari perangkatmu.')
+      :(this.value==='none'?'Video hanya berisi voice.':'Backsound bawaan dibuat otomatis saat render, tanpa file.');
+  });
+  $('bsFile').addEventListener('change',function(){
+    bsUploadFile=this.files&&this.files[0]||null;
+    $('bsInfo').textContent=bsUploadFile?bsUploadFile.name+' \u2014 siap dipakai.':'Belum ada file backsound.';
+  });
+  $('bsVol').addEventListener('input',function(){$('bsVolVal').textContent=this.value+'%';});
+  $('btnRender').addEventListener('click',renderVideo);
+  $('btnCancelRender').addEventListener('click',function(){cancelRender=true;});
+}
+init();
+</script>
+<a href="../" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#0f172a;color:#fff;padding:8px 14px;border-radius:999px;font:600 13px system-ui;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.25)">← Tools Candil</a></body>
+</html>

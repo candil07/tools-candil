@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Panel Tracker Sendiri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1f6; --surface:#ffffff; --surface2:#f4f7fb; --ink:#12203a; --muted:#5d6f8c;
+    --line:#dde5f0; --navy:#0a1830; --navy2:#10254a; --green:#16a34a; --pitch:#1d7a3f;
+    --red:#e11d2e; --amber:#f59e0b; --accent:#2563eb; --chip:#e8eef8;
+    --shadow:0 10px 30px rgba(10,24,48,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#070f1f; --surface:#0d1a33; --surface2:#102140; --ink:#e8eef9; --muted:#93a5c4;
+      --line:#1d3055; --chip:#16294d; --shadow:0 10px 30px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input{font:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:1180px;margin:0 auto;padding:14px 14px 28px}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .datenav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .datenav button,.datenav input[type="date"]{
+    min-height:40px;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:10px;padding:0 12px;font-weight:600;
+  }
+  .datenav input[type="date"]{color-scheme:light dark}
+  .datenav .today{background:var(--navy);color:#fff;border-color:var(--navy)}
+  @media (prefers-color-scheme: dark){.datenav .today{background:var(--accent);border-color:var(--accent)}}
+  .statusline{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.9rem;flex-wrap:wrap}
+  .livechip{
+    display:inline-flex;align-items:center;gap:7px;background:var(--red);color:#fff;
+    font-weight:700;border-radius:999px;padding:5px 12px;font-size:.85rem;letter-spacing:.04em;
+  }
+  .livechip .dot{width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1.2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  .refreshbtn{
+    min-height:40px;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:10px;padding:0 14px;font-weight:600;display:inline-flex;align-items:center;gap:7px;
+  }
+  .refreshbtn.spinning .ricon{display:inline-block;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+  @media (min-width:920px){
+    .layout{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+    .tracker-col{position:sticky;top:14px}
+  }
+
+  /* ---------- tracker panel ---------- */
+  .tracker{
+    background:linear-gradient(160deg,var(--navy2),var(--navy) 60%);
+    color:#fff;border-radius:20px;overflow:hidden;box-shadow:var(--shadow);
+  }
+  .tracker-head{
+    display:flex;align-items:center;gap:10px;padding:14px 18px 10px;flex-wrap:wrap;
+  }
+  .tracker-head .comp-logo{width:30px;height:30px;object-fit:contain;background:#fff;border-radius:8px;padding:3px}
+  .tracker-head .comp-name{font-weight:700;font-size:1.02rem;line-height:1.2}
+  .tracker-head .kickoff{color:#a9bde0;font-size:.88rem}
+  .badge{
+    margin-left:auto;font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.08em;
+    border-radius:8px;padding:4px 12px;font-size:1rem;background:#22365e;color:#cfe0ff;white-space:nowrap;
+  }
+  .badge.live{background:var(--red);color:#fff}
+  .badge.ht{background:var(--amber);color:#231600}
+  .badge.ft{background:#334155;color:#e2e8f0}
+
+  .pitch{
+    position:relative;margin:6px 14px 0;border-radius:16px;overflow:hidden;
+    background:
+      repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 56px,transparent 56px 112px),
+      linear-gradient(180deg,#23824a,#176b39 55%,#125c30);
+    padding:26px 12px 22px;
+  }
+  .pitch::before{ /* halfway line */
+    content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;background:rgba(255,255,255,.35);
+  }
+  .pitch::after{ /* centre circle */
+    content:"";position:absolute;top:50%;left:50%;width:150px;height:150px;
+    border:2px solid rgba(255,255,255,.35);border-radius:50%;transform:translate(-50%,-50%);
+  }
+  .pitch-grid{
+    position:relative;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;
+    align-items:center;gap:8px;text-align:center;
+  }
+  .team{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
+  .team .crest{
+    width:84px;height:84px;border-radius:50%;background:#fff;display:grid;place-items:center;
+    box-shadow:0 6px 18px rgba(0,0,0,.35);overflow:hidden;flex:none;
+  }
+  .team .crest img{width:68px;height:68px;object-fit:contain}
+  .team .crest .initials{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:1.7rem;color:var(--navy)}
+  .team .tname{font-weight:700;font-size:1.05rem;line-height:1.2;text-shadow:0 1px 4px rgba(0,0,0,.45);overflow-wrap:anywhere}
+  .scorebox{min-width:118px}
+  .score{
+    font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:4.6rem;line-height:1;
+    letter-spacing:.02em;text-shadow:0 3px 14px rgba(0,0,0,.5);white-space:nowrap;
+  }
+  .score.flash{animation:goalflash 1.1s ease}
+  @keyframes goalflash{0%{transform:scale(1)}30%{transform:scale(1.18);color:#fde047}100%{transform:scale(1)}}
+  .score-sub{color:#d7f5e0;font-weight:600;font-size:.92rem;margin-top:4px}
+  @media (max-width:480px){
+    .team .crest{width:64px;height:64px}
+    .team .crest img{width:52px;height:52px}
+    .score{font-size:3.4rem}
+    .scorebox{min-width:92px}
+    .team .tname{font-size:.95rem}
+  }
+
+  .minutebar{padding:16px 18px 4px}
+  .minutebar .track{position:relative;height:8px;border-radius:99px;background:#22365e;overflow:visible}
+  .minutebar .fill{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(90deg,#22c55e,#a3e635);transition:width .8s ease}
+  .minutebar .ball{
+    position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:#fff;
+    border:2px solid #14532d;transform:translate(-50%,-50%);transition:left .8s ease;
+    background-image:radial-gradient(circle at 35% 35%,#334155 0 3px,transparent 4px),radial-gradient(circle at 70% 65%,#334155 0 3px,transparent 4px);
+  }
+  .minutebar .marks{display:flex;justify-content:space-between;color:#8fa8cf;font-size:.78rem;margin-top:6px;font-weight:600}
+
+  .stats{padding:12px 18px 6px;display:grid;gap:12px}
+  .stat-row{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:10px}
+  .stat-row .val{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:1.35rem;text-align:center}
+  .stat-row .mid{text-align:center}
+  .stat-row .label{color:#a9bde0;font-size:.85rem;font-weight:600;margin-bottom:5px}
+  .stat-bar{display:flex;gap:4px;height:7px}
+  .stat-bar .side{flex:1;background:#22365e;border-radius:99px;position:relative;overflow:hidden}
+  .stat-bar .side i{position:absolute;top:0;bottom:0;background:#38bdf8;border-radius:99px;transition:width .8s ease}
+  .stat-bar .side.left i{right:0}
+  .stat-bar .side.right i{left:0;background:#fbbf24}
+  .cards-row{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;padding:2px 18px 4px}
+  .cardstat{display:flex;align-items:center;gap:8px;color:#cfe0ff;font-size:.92rem;font-weight:600}
+  .cardstat .nums{font-family:"Barlow Condensed",sans-serif;font-size:1.25rem;font-weight:700;color:#fff}
+  .ycard,.rcard{display:inline-block;width:13px;height:18px;border-radius:3px;vertical-align:-3px}
+  .ycard{background:#facc15}.rcard{background:#ef4444}
+  .tracker-foot{
+    display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    padding:12px 18px 16px;color:#8fa8cf;font-size:.85rem;
+  }
+  .disclaimer{padding:0 18px 16px;color:#7d94bd;font-size:.82rem;line-height:1.45}
+
+  /* ---------- list ---------- */
+  .list-tools{display:grid;gap:10px;margin-bottom:12px}
+  .search{
+    width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;
+    background:var(--surface);color:var(--ink);padding:0 14px;font-size:1rem;
+  }
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tabs button{
+    min-height:40px;border:1px solid var(--line);background:var(--surface);color:var(--muted);
+    border-radius:999px;padding:0 16px;font-weight:700;
+  }
+  .tabs button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+  @media (prefers-color-scheme: dark){.tabs button.active{background:var(--accent);border-color:var(--accent)}}
+  .tabs .count{opacity:.75;font-weight:600;margin-left:4px}
+
+  .day-heading{
+    display:flex;align-items:center;gap:9px;font-family:"Barlow Condensed",sans-serif;
+    font-size:1.25rem;font-weight:700;letter-spacing:.03em;margin:18px 2px 8px;
+  }
+  .day-heading:first-child{margin-top:2px}
+  .day-heading::after{content:"";flex:1;height:1px;background:var(--line)}
+  .league-group{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:10px;box-shadow:var(--shadow)}
+  .league-head{
+    display:flex;align-items:center;gap:9px;padding:10px 14px;background:var(--surface2);
+    border-bottom:1px solid var(--line);font-weight:700;font-size:.95rem;
+  }
+  .league-head img{width:22px;height:22px;object-fit:contain}
+  .league-head .ltime{margin-left:auto;color:var(--muted);font-weight:600;font-size:.87rem;white-space:nowrap}
+  .match-row{
+    display:grid;grid-template-columns:58px 1fr auto;gap:10px;align-items:center;width:100%;
+    text-align:left;background:none;border:0;border-bottom:1px solid var(--line);
+    padding:11px 14px;color:var(--ink);min-height:56px;
+  }
+  .match-row:last-child{border-bottom:0}
+  .match-row:hover{background:var(--surface2)}
+  .match-row.selected{background:var(--chip);box-shadow:inset 3px 0 0 var(--accent)}
+  .match-row .when{font-weight:700;color:var(--muted);font-size:.92rem;text-align:center;line-height:1.25}
+  .match-row .when.live{color:var(--red)}
+  .match-row .when .min{display:block;font-size:.8rem}
+  .match-row .teams{display:grid;gap:5px;min-width:0}
+  .match-row .tline{display:flex;align-items:center;gap:8px;min-width:0}
+  .match-row .tline img{width:20px;height:20px;object-fit:contain;flex:none}
+  .match-row .tline .mini-initials{
+    width:20px;height:20px;flex:none;border-radius:50%;background:var(--chip);color:var(--muted);
+    display:grid;place-items:center;font-size:.6rem;font-weight:700;
+  }
+  .match-row .tline span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+  .match-row .mscore{
+    font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:1.45rem;
+    display:grid;gap:1px;text-align:right;line-height:1.15;min-width:26px;
+  }
+  .match-row .mscore.vs{color:var(--muted);font-size:1.05rem;align-self:center}
+  .empty,.loading,.errorbox{
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:26px 18px;text-align:center;color:var(--muted);line-height:1.55;
+  }
+  .errorbox button{
+    margin-top:12px;min-height:42px;border:0;border-radius:10px;padding:0 18px;
+    background:var(--accent);color:#fff;font-weight:700;
+  }
+  .skeleton{height:120px;border-radius:14px;background:linear-gradient(100deg,var(--surface) 40%,var(--surface2) 50%,var(--surface) 60%);background-size:200% 100%;animation:shimmer 1.2s infinite;margin-bottom:10px}
+  @keyframes shimmer{to{background-position:-200% 0}}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    html{scroll-behavior:auto}
+  }
+</style>
+<meta name="description" content="Panel tracker pertandingan: skor, menit, logo, status, refresh otomatis."><link rel="canonical" href="https://tools.candil.eu.org/tracker/"><meta property="og:title" content="Panel Tracker Sendiri"><meta property="og:description" content="Panel tracker pertandingan: skor, menit, logo, status, refresh otomatis."><meta property="og:url" content="https://tools.candil.eu.org/tracker/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><style>html,body{overflow-x:hidden}img{max-width:100%}*{box-sizing:border-box}</style></head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="datenav">
+      <button type="button" id="prev-day" aria-label="Hari sebelumnya">‹</button>
+      <input type="date" id="date-input" aria-label="Pilih tanggal">
+      <button type="button" id="next-day" aria-label="Hari berikutnya">›</button>
+      <button type="button" id="today-btn" class="today">Hari Ini</button>
+    </div>
+    <div class="statusline">
+      <span class="livechip" id="live-chip" hidden><span class="dot"></span><span id="live-count">0 LIVE</span></span>
+      <span id="updated-label">Memuat data…</span>
+      <button type="button" class="refreshbtn" id="refresh-btn"><span class="ricon">↻</span> Refresh</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="tracker-col">
+      <section class="tracker" id="tracker" aria-live="polite">
+        <div class="tracker-head">
+          <span id="t-comp-logo"></span>
+          <div>
+            <div class="comp-name" id="t-comp">Memuat pertandingan…</div>
+            <div class="kickoff" id="t-kickoff"></div>
+          </div>
+          <span class="badge" id="t-badge">—</span>
+        </div>
+
+        <div class="pitch">
+          <div class="pitch-grid">
+            <div class="team">
+              <div class="crest" id="t-home-crest"></div>
+              <div class="tname" id="t-home-name">—</div>
+            </div>
+            <div class="scorebox">
+              <div class="score" id="t-score">VS</div>
+              <div class="score-sub" id="t-score-sub"></div>
+            </div>
+            <div class="team">
+              <div class="crest" id="t-away-crest"></div>
+              <div class="tname" id="t-away-name">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="minutebar" id="t-minutebar" hidden>
+          <div class="track">
+            <div class="fill" id="t-min-fill"></div>
+            <div class="ball" id="t-min-ball"></div>
+          </div>
+          <div class="marks"><span>0'</span><span>45'</span><span>90'</span></div>
+        </div>
+
+        <div class="stats" id="t-stats"></div>
+        <div class="cards-row" id="t-cards"></div>
+
+        <div class="tracker-foot">
+          <span id="t-updated"></span>
+          <span id="t-countdown"></span>
+        </div>
+        <p class="disclaimer">Panel tracker ini menampilkan skor, menit, kartu, dan sepak pojok pertandingan. Ini bukan siaran langsung dan tidak menyediakan tayangan video.</p>
+      </section>
+    </div>
+
+    <div class="list-col">
+      <div class="list-tools">
+        <input class="search" id="search" type="search" placeholder="Cari tim atau kompetisi…" aria-label="Cari tim atau kompetisi">
+        <div class="tabs" id="tabs" role="tablist">
+          <button type="button" data-filter="all" class="active">Semua<span class="count" id="c-all"></span></button>
+          <button type="button" data-filter="live">Live<span class="count" id="c-live"></span></button>
+          <button type="button" data-filter="scheduled">Jadwal<span class="count" id="c-scheduled"></span></button>
+          <button type="button" data-filter="finished">Selesai<span class="count" id="c-finished"></span></button>
+        </div>
+      </div>
+      <div id="match-list">
+        <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var API_URL = 'https://api.colatv88xd.cc/api/matches?date=';
+  var REFRESH_MS = 60000;
+
+  var listEl = document.getElementById('match-list');
+  var dateInput = document.getElementById('date-input');
+  var searchInput = document.getElementById('search');
+  var updatedLabel = document.getElementById('updated-label');
+  var refreshBtn = document.getElementById('refresh-btn');
+
+  var matches = [];
+  var selectedId = null;
+  var filter = 'all';
+  var query = '';
+  var isLoading = false;
+  var lastScoreKey = '';
+  var nextRefreshAt = Date.now() + REFRESH_MS;
+
+  /* ---------- helpers ---------- */
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+  }
+  function safeLogo(url) {
+    if (!url || typeof url !== 'string') return '';
+    try {
+      var p = new URL(url.trim());
+      return p.protocol === 'https:' ? p.href : '';
+    } catch (e) { return ''; }
+  }
+  function initials(name) {
+    var words = String(name || '?').trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return '?';
+    return (words[0][0] + (words.length > 1 ? words[1][0] : '')).toUpperCase();
+  }
+  function wibDateKey(ts) {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).format(new Date(ts));
+  }
+  function todayWIB() { return wibDateKey(Date.now()); }
+  function fmtDayLabel(ts) {
+    return new Intl.DateTimeFormat('id-ID', {
+      timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    }).format(new Date(ts));
+  }
+  function fmtTimeDot(ts) {
+    var t = new Intl.DateTimeFormat('id-ID', {
+      timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hour12: false
+    }).format(new Date(ts));
+    return t.replace(':', '.');
+  }
+  function fmtClock(ts) {
+    return new Intl.DateTimeFormat('id-ID', {
+      timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+    }).format(new Date(ts)).replace(/:/g, '.');
+  }
+
+  /* Whitelist: hanya field ini yang diambil dari API. */
+  function sanitize(raw) {
+    if (!raw || !raw.matchId) return null;
+    function scoreArr(v) {
+      if (Array.isArray(v)) return v.map(function (n) { return Number(n) || 0; });
+      var n = Number(v);
+      return [isNaN(n) ? 0 : n];
+    }
+    var ts = Number(raw.matchTime) || 0;
+    if (ts && ts < 100000000000) ts *= 1000;
+    return {
+      matchId: String(raw.matchId),
+      competitionName: String(raw.competitionName || 'Kompetisi'),
+      competitionLogo: safeLogo(raw.competitionLogo),
+      homeTeamName: String(raw.homeTeamName || 'Tuan Rumah'),
+      homeTeamLogo: safeLogo(raw.homeTeamLogo),
+      awayTeamName: String(raw.awayTeamName || 'Tamu'),
+      awayTeamLogo: safeLogo(raw.awayTeamLogo),
+      homeScore: scoreArr(raw.homeScore),
+      awayScore: scoreArr(raw.awayScore),
+      matchTime: ts,
+      matchStatus: Number(raw.matchStatus) || 0
+    };
+  }
+
+  function statusOf(m) {
+    var code = m.matchStatus;
+    if (code === 2) return 'live';
+    if (code === 4) return 'ht';
+    if (code === 3 || code === 8 || code === 9) return 'finished';
+    return 'scheduled';
+  }
+  function minuteOf(m) {
+    if (!m.matchTime) return 0;
+    var elapsed = Math.floor((Date.now() - m.matchTime) / 60000) + 1;
+    if (elapsed < 1) elapsed = 1;
+    if (elapsed > 90) elapsed = 90;
+    return elapsed;
+  }
+  function statusLabel(m) {
+    var s = statusOf(m);
+    if (s === 'live') return "LIVE " + minuteOf(m) + "'";
+    if (s === 'ht') return 'HT';
+    if (s === 'finished') return 'FT';
+    return fmtTimeDot(m.matchTime) + ' WIB';
+  }
+
+  /* homeScore/awayScore: [gol, gol babak 1, kartu merah, kartu kuning, sepak pojok, ...] */
+  function stat(m, idx) {
+    return {
+      home: m.homeScore[idx] || 0,
+      away: m.awayScore[idx] || 0
+    };
+  }
+
+  /* ---------- tracker panel ---------- */
+  function crestHTML(name, logo) {
+    if (logo) {
+      return '<img src="' + esc(logo) + '" alt="Logo ' + esc(name) + '" referrerpolicy="no-referrer" ' +
+        'onerror="this.outerHTML=\'<span class=&quot;initials&quot;>' + esc(initials(name)) + '</span>\'">';
+    }
+    return '<span class="initials">' + esc(initials(name)) + '</span>';
+  }
+
+  function renderTracker(m, isError) {
+    var comp = document.getElementById('t-comp');
+    var kick = document.getElementById('t-kickoff');
+    var badge = document.getElementById('t-badge');
+    var scoreEl = document.getElementById('t-score');
+    var subEl = document.getElementById('t-score-sub');
+
+    if (!m) {
+      comp.textContent = isError ? 'Gagal memuat data' : 'Tidak ada pertandingan';
+      kick.textContent = isError
+        ? 'Koneksi ke server data bermasalah. Mencoba lagi otomatis…'
+        : 'Pilih tanggal lain atau coba refresh.';
+      badge.textContent = '—'; badge.className = 'badge';
+      scoreEl.textContent = 'VS'; subEl.textContent = '';
+      document.getElementById('t-home-name').textContent = '—';
+      document.getElementById('t-away-name').textContent = '—';
+      document.getElementById('t-home-crest').innerHTML = '<span class="initials">?</span>';
+      document.getElementById('t-away-crest').innerHTML = '<span class="initials">?</span>';
+      document.getElementById('t-comp-logo').innerHTML = '';
+      document.getElementById('t-minutebar').hidden = true;
+      document.getElementById('t-stats').innerHTML = '';
+      document.getElementById('t-cards').innerHTML = '';
+      return;
+    }
+
+    var s = statusOf(m);
+    var goals = stat(m, 0), htGoals = stat(m, 1), red = stat(m, 2), yellow = stat(m, 3), corners = stat(m, 4);
+
+    document.getElementById('t-comp-logo').innerHTML = m.competitionLogo
+      ? '<img class="comp-logo" src="' + esc(m.competitionLogo) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">'
+      : '';
+    comp.textContent = m.competitionName;
+    kick.textContent = fmtDayLabel(m.matchTime) + ' · Kick-off ' + fmtTimeDot(m.matchTime) + ' WIB';
+
+    badge.textContent = statusLabel(m);
+    badge.className = 'badge' + (s === 'live' ? ' live' : s === 'ht' ? ' ht' : s === 'finished' ? ' ft' : '');
+
+    document.getElementById('t-home-crest').innerHTML = crestHTML(m.homeTeamName, m.homeTeamLogo);
+    document.getElementById('t-away-crest').innerHTML = crestHTML(m.awayTeamName, m.awayTeamLogo);
+    document.getElementById('t-home-name').textContent = m.homeTeamName;
+    document.getElementById('t-away-name').textContent = m.awayTeamName;
+
+    if (s === 'scheduled') {
+      scoreEl.textContent = 'VS';
+      subEl.textContent = 'Kick-off ' + fmtTimeDot(m.matchTime) + ' WIB';
+      lastScoreKey = '';
+    } else {
+      var key = m.matchId + ':' + goals.home + '-' + goals.away;
+      scoreEl.textContent = goals.home + ' - ' + goals.away;
+      if (lastScoreKey && lastScoreKey !== key && lastScoreKey.split(':')[0] === m.matchId) {
+        scoreEl.classList.remove('flash');
+        void scoreEl.offsetWidth;
+        scoreEl.classList.add('flash');
+      }
+      lastScoreKey = key;
+      subEl.textContent = s === 'live' ? "Menit " + minuteOf(m) + "'"
+        : s === 'ht' ? 'Jeda babak pertama'
+        : 'Skor akhir';
+    }
+
+    var mbar = document.getElementById('t-minutebar');
+    if (s === 'live' || s === 'ht' || s === 'finished') {
+      mbar.hidden = false;
+      var pct = s === 'finished' ? 100 : s === 'ht' ? 50 : Math.min(100, minuteOf(m) / 90 * 100);
+      document.getElementById('t-min-fill').style.width = pct + '%';
+      document.getElementById('t-min-ball').style.left = pct + '%';
+    } else {
+      mbar.hidden = true;
+    }
+
+    var statsEl = document.getElementById('t-stats');
+    var cardsEl = document.getElementById('t-cards');
+    if (s === 'scheduled') {
+      statsEl.innerHTML = '';
+      cardsEl.innerHTML = '';
+    } else {
+      function barRow(label, v) {
+        var total = v.home + v.away;
+        var hp = total ? Math.round(v.home / total * 100) : 50;
+        var ap = total ? 100 - hp : 50;
+        return '<div class="stat-row">' +
+          '<div class="val">' + v.home + '</div>' +
+          '<div class="mid"><div class="label">' + label + '</div>' +
+          '<div class="stat-bar"><div class="side left"><i style="width:' + hp + '%"></i></div>' +
+          '<div class="side right"><i style="width:' + ap + '%"></i></div></div></div>' +
+          '<div class="val">' + v.away + '</div></div>';
+      }
+      statsEl.innerHTML =
+        barRow('Sepak Pojok', corners) +
+        barRow('Skor Babak Pertama', htGoals);
+      cardsEl.innerHTML =
+        '<span class="cardstat"><span class="ycard"></span> Kartu Kuning <span class="nums">' +
+          yellow.home + ' - ' + yellow.away + '</span></span>' +
+        '<span class="cardstat"><span class="rcard"></span> Kartu Merah <span class="nums">' +
+          red.home + ' - ' + red.away + '</span></span>';
+    }
+  }
+
+  /* ---------- match list ---------- */
+  function miniLogo(name, logo) {
+    if (logo) {
+      return '<img src="' + esc(logo) + '" alt="" loading="lazy" referrerpolicy="no-referrer" ' +
+        'onerror="this.outerHTML=\'<span class=&quot;mini-initials&quot;>' + esc(initials(name)) + '</span>\'">';
+    }
+    return '<span class="mini-initials">' + esc(initials(name)) + '</span>';
+  }
+
+  function visibleMatches() {
+    return matches.filter(function (m) {
+      var s = statusOf(m);
+      if (filter === 'live' && s !== 'live' && s !== 'ht') return false;
+      if (filter === 'scheduled' && s !== 'scheduled') return false;
+      if (filter === 'finished' && s !== 'finished') return false;
+      if (query) {
+        var hay = (m.homeTeamName + ' ' + m.awayTeamName + ' ' + m.competitionName).toLowerCase();
+        if (hay.indexOf(query) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderCounts() {
+    var live = 0, sched = 0, fin = 0;
+    matches.forEach(function (m) {
+      var s = statusOf(m);
+      if (s === 'live' || s === 'ht') live++;
+      else if (s === 'finished') fin++;
+      else sched++;
+    });
+    document.getElementById('c-all').textContent = matches.length ? '(' + matches.length + ')' : '';
+    document.getElementById('c-live').textContent = live ? '(' + live + ')' : '';
+    document.getElementById('c-scheduled').textContent = sched ? '(' + sched + ')' : '';
+    document.getElementById('c-finished').textContent = fin ? '(' + fin + ')' : '';
+    var chip = document.getElementById('live-chip');
+    chip.hidden = live === 0;
+    document.getElementById('live-count').textContent = live + ' LIVE';
+  }
+
+  function renderList() {
+    renderCounts();
+    var list = visibleMatches();
+    if (!list.length) {
+      listEl.innerHTML = '<div class="empty">' +
+        (matches.length
+          ? 'Tidak ada pertandingan yang cocok dengan filter atau pencarian ini.'
+          : 'Tidak ada pertandingan pada tanggal ini.') +
+        '</div>';
+      return;
+    }
+
+    /* Grup: tanggal > liga > jam */
+    var days = new Map();
+    list.forEach(function (m) {
+      var dk = wibDateKey(m.matchTime);
+      if (!days.has(dk)) days.set(dk, { label: fmtDayLabel(m.matchTime), groups: new Map() });
+      var gk = m.competitionName + '|' + fmtTimeDot(m.matchTime);
+      var day = days.get(dk);
+      if (!day.groups.has(gk)) {
+        day.groups.set(gk, {
+          league: m.competitionName, logo: m.competitionLogo,
+          time: fmtTimeDot(m.matchTime), items: []
+        });
+      }
+      day.groups.get(gk).items.push(m);
+    });
+
+    var html = '';
+    days.forEach(function (day) {
+      html += '<div class="day-heading">' + esc(day.label) + '</div>';
+      day.groups.forEach(function (g) {
+        html += '<section class="league-group"><div class="league-head">' +
+          (g.logo ? '<img src="' + esc(g.logo) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
+          '<span>' + esc(g.league) + '</span>' +
+          '<span class="ltime">' + esc(g.time) + ' WIB</span></div>';
+
+        g.items.forEach(function (m) {
+          var s = statusOf(m);
+          var goals = stat(m, 0);
+          var when = s === 'live'
+            ? '<span>LIVE</span><span class="min">' + minuteOf(m) + "'</span>"
+            : s === 'ht' ? 'HT'
+            : s === 'finished' ? 'FT'
+            : esc(fmtTimeDot(m.matchTime));
+          var score = s === 'scheduled'
+            ? '<div class="mscore vs">VS</div>'
+            : '<div class="mscore"><span>' + goals.home + '</span><span>' + goals.away + '</span></div>';
+
+          html += '<button type="button" class="match-row' + (m.matchId === selectedId ? ' selected' : '') +
+            '" data-id="' + esc(m.matchId) + '" aria-label="' + esc(m.homeTeamName) + ' vs ' + esc(m.awayTeamName) + '">' +
+            '<span class="when' + (s === 'live' || s === 'ht' ? ' live' : '') + '">' + when + '</span>' +
+            '<span class="teams">' +
+              '<span class="tline">' + miniLogo(m.homeTeamName, m.homeTeamLogo) + '<span>' + esc(m.homeTeamName) + '</span></span>' +
+              '<span class="tline">' + miniLogo(m.awayTeamName, m.awayTeamLogo) + '<span>' + esc(m.awayTeamName) + '</span></span>' +
+            '</span>' + score + '</button>';
+        });
+        html += '</section>';
+      });
+    });
+    listEl.innerHTML = html;
+  }
+
+  function selectedMatch() {
+    for (var i = 0; i < matches.length; i++) {
+      if (matches[i].matchId === selectedId) return matches[i];
+    }
+    return null;
+  }
+
+  function selectMatch(id, scroll) {
+    selectedId = id;
+    renderTracker(selectedMatch());
+    renderList();
+    if (scroll && window.innerWidth < 920) {
+      document.getElementById('tracker').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  /* ---------- data ---------- */
+  function loadMatches() {
+    if (isLoading) return;
+    isLoading = true;
+    refreshBtn.classList.add('spinning');
+    var date = dateInput.value || todayWIB();
+
+    fetch(API_URL + encodeURIComponent(date), { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (result) {
+        var raw = result && result.data ? Object.values(result.data) : [];
+        matches = raw.map(sanitize).filter(Boolean)
+          .sort(function (a, b) { return a.matchTime - b.matchTime; });
+
+        if (!selectedMatch()) {
+          var firstLive = matches.filter(function (m) {
+            var s = statusOf(m); return s === 'live' || s === 'ht';
+          })[0];
+          var firstNext = matches.filter(function (m) { return statusOf(m) === 'scheduled'; })[0];
+          var pick = firstLive || firstNext || matches[0];
+          selectedId = pick ? pick.matchId : null;
+          lastScoreKey = '';
+        }
+
+        renderTracker(selectedMatch());
+        renderList();
+        var now = Date.now();
+        updatedLabel.textContent = 'Terakhir diperbarui ' + fmtClock(now) + ' WIB';
+        document.getElementById('t-updated').textContent = 'Diperbarui ' + fmtClock(now) + ' WIB';
+        nextRefreshAt = now + REFRESH_MS;
+      })
+      .catch(function () {
+        if (!matches.length) {
+          listEl.innerHTML = '<div class="errorbox">Gagal memuat data pertandingan.<br>' +
+            'Periksa koneksi internet, lalu coba lagi.<br>' +
+            '<button type="button" id="retry-btn">Coba Lagi</button></div>';
+          var rb = document.getElementById('retry-btn');
+          if (rb) rb.addEventListener('click', loadMatches);
+          renderTracker(null, true);
+        }
+        updatedLabel.textContent = 'Gagal memperbarui, mencoba lagi otomatis…';
+        nextRefreshAt = Date.now() + REFRESH_MS;
+      })
+      .then(function () {
+        isLoading = false;
+        refreshBtn.classList.remove('spinning');
+      });
+  }
+
+  /* ---------- events ---------- */
+  listEl.addEventListener('click', function (e) {
+    var row = e.target.closest('.match-row');
+    if (row) selectMatch(row.dataset.id, true);
+  });
+
+  document.getElementById('tabs').addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-filter]');
+    if (!btn) return;
+    filter = btn.dataset.filter;
+    document.querySelectorAll('#tabs button').forEach(function (b) {
+      b.classList.toggle('active', b === btn);
+    });
+    renderList();
+  });
+
+  searchInput.addEventListener('input', function () {
+    query = searchInput.value.trim().toLowerCase();
+    renderList();
+  });
+
+  function shiftDate(days) {
+    var base = dateInput.value || todayWIB();
+    var d = new Date(base + 'T12:00:00+07:00');
+    d.setDate(d.getDate() + days);
+    dateInput.value = wibDateKey(d.getTime());
+    selectedId = null;
+    loadMatches();
+  }
+  document.getElementById('prev-day').addEventListener('click', function () { shiftDate(-1); });
+  document.getElementById('next-day').addEventListener('click', function () { shiftDate(1); });
+  document.getElementById('today-btn').addEventListener('click', function () {
+    dateInput.value = todayWIB();
+    selectedId = null;
+    loadMatches();
+  });
+  dateInput.addEventListener('change', function () {
+    selectedId = null;
+    loadMatches();
+  });
+  refreshBtn.addEventListener('click', loadMatches);
+
+  /* ---------- timers ---------- */
+  setInterval(function () {
+    var remain = Math.max(0, Math.round((nextRefreshAt - Date.now()) / 1000));
+    document.getElementById('t-countdown').textContent =
+      'Refresh otomatis dalam ' + remain + ' detik';
+    if (remain <= 0) loadMatches();
+  }, 1000);
+
+  /* Menit berjalan tanpa menunggu refresh data */
+  setInterval(function () {
+    var m = selectedMatch();
+    if (m && statusOf(m) === 'live') renderTracker(m);
+  }, 30000);
+
+  dateInput.value = todayWIB();
+  loadMatches();
+})();
+</script>
+<a href="../" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#0f172a;color:#fff;padding:8px 14px;border-radius:999px;font:600 13px system-ui;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.25)">← Tools Candil</a></body>
+</html>

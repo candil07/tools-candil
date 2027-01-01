@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Affiliator Karakter Konsisten — Tools Candil</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f8fafc;color:#0f172a}main{max-width:820px;margin:0 auto;padding:24px 16px 60px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:18px;margin-bottom:14px}label{font-weight:600;font-size:14px;display:block;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px}button{background:#16a34a;color:#fff;border:0;padding:13px 20px;border-radius:12px;font-weight:700;cursor:pointer;width:100%}
+pre{white-space:pre-wrap;background:#f1f5f9;padding:14px;border-radius:12px;font-size:14px}img{max-width:160px;border-radius:12px;display:none;margin-top:8px}</style><meta name="description" content="Tools affiliator karakter konsisten: prompt gambar, video, naskah, caption siap copy."><link rel="canonical" href="https://tools.candil.eu.org/affiliator/"><meta property="og:title" content="Affiliator Karakter Konsisten — Tools Candil"><meta property="og:description" content="Tools affiliator karakter konsisten: prompt gambar, video, naskah, caption siap copy."><meta property="og:url" content="https://tools.candil.eu.org/affiliator/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230f766e%27/%3E%3Ctext x=%2732%27 y=%2742%27 font-size=%2732%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27Arial%27 font-weight=%27bold%27%3EC%3C/text%3E%3C/svg%3E"><style>html,body{overflow-x:hidden}img{max-width:100%}*{box-sizing:border-box}</style></head><body><main>
+<h1>Affiliator Karakter Konsisten</h1><p>Karakter diisi sendiri, hasil prompt + naskah siap copy.</p>
+<div class="card"><label>Foto karakter (referensi wajah)</label><input type="file" id="foto" accept="image/*"><img id="prev" alt="">
+<label>Deskripsi karakter</label><input id="karakter" placeholder="mis. pria 30 tahun, kaos hitam, senyum ramah">
+<label>Produk</label><input id="produk" placeholder="Nama produk"><label>Link affiliate</label><input id="link" placeholder="https://…">
+<label>Platform</label><select id="platform"><option>TikTok</option><option>Shopee Video</option><option>Facebook</option><option>YouTube Shorts</option></select>
+<label>Durasi</label><select id="durasi"><option>15 detik</option><option>30 detik</option><option>60 detik</option></select>
+<p><button id="buat">Buat Paket Konten</button></p></div>
+<div class="card"><h2>Hasil siap copy</h2><pre id="hasil">Isi form lalu tekan Buat.</pre><button id="copy">Copy Hasil</button></div>
+</main><script>
+var foto=document.getElementById('foto'),prev=document.getElementById('prev');
+foto.onchange=function(){if(foto.files[0]){prev.src=URL.createObjectURL(foto.files[0]);prev.style.display='block'}};
+document.getElementById('buat').onclick=function(){
+var k=document.getElementById('karakter').value||'karakter sesuai foto referensi',
+p=document.getElementById('produk').value||'produk ini',l=document.getElementById('link').value,
+pl=document.getElementById('platform').value,d=document.getElementById('durasi').value;
+document.getElementById('hasil').textContent=
+'MASTER CHARACTER DNA\n'+k+'. Wajah sama persis dengan foto referensi di semua scene, pakaian dan gaya konsisten.\n\n'+
+'PROMPT GAMBAR 1\n'+k+', memegang '+p+', tersenyum ke kamera, cahaya natural, vertikal 9:16, fotorealistik.\n\n'+
+'PROMPT GAMBAR 2\n'+k+', memakai/menunjukkan '+p+' dari dekat, detail produk jelas, vertikal 9:16.\n\n'+
+'PROMPT VIDEO ('+d+')\nScene 1: karakter menyapa kamera sambil memegang '+p+'. Scene 2: demo singkat manfaatnya. Scene 3: ajakan cek keranjang/link. Wajah konsisten, gerakan natural.\n\n'+
+'NASKAH VOICE OVER\nAwalnya saya kira biasa saja, ternyata '+p+' ini ngebantu banget. Lihat sendiri hasilnya, linknya saya taruh di bawah ya.\n\n'+
+'CAPTION\n'+p+' yang lagi saya pakai sendiri. Cek di sini: '+l+'\n#affiliate #rekomendasi\n\nDisclosure: tautan affiliate, saya bisa dapat komisi tanpa biaya tambahan untuk kamu.';
+};
+document.getElementById('copy').onclick=function(){navigator.clipboard.writeText(document.getElementById('hasil').textContent)};
+</script>
+<a href="../" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#0f172a;color:#fff;padding:8px 14px;border-radius:999px;font:600 13px system-ui;text-decoration:none">← Tools Candil</a>
+</body></html>

@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Tools Jadwal Premiere YouTube — Candil Pro Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f1e8; --panel:#fffdf7; --ink:#17231c; --muted:#5d6b60; --line:#e2dcc9;
+  --green:#0d5c3f; --green2:#0a4630; --gold:#c99a2c; --gold2:#f0c75e; --red:#d52831;
+  --chip:#eef3ec; --shadow:0 10px 30px rgba(23,50,35,.10); --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button,select,input[type="date"],input[type="datetime-local"],input[type="search"],input[type="text"]{min-height:40px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 190px}
+.topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand .mark{width:46px;height:46px;flex:0 0 46px;border-radius:13px;background:linear-gradient(145deg,var(--green),var(--green2));
+  color:var(--gold2);display:grid;place-items:center;font-family:Rajdhani,sans-serif;font-weight:700;font-size:19px;letter-spacing:.5px;
+  box-shadow:var(--shadow)}
+.brand h1{font-size:20px;margin:0;line-height:1.15}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.clockbox{text-align:right}
+.clockbox .jam{font-family:Rajdhani,sans-serif;font-size:30px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.clockbox .tgl{color:var(--muted);font-size:12.5px;margin-top:2px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;
+  padding:10px 18px;font-weight:700;font-size:14.5px}
+.tabs button.on{background:var(--green);border-color:var(--green);color:#fff}
+.tabs .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:7px;vertical-align:2px}
+.nextbar[hidden]{display:none}
+.nextbar{background:linear-gradient(120deg,var(--green2),var(--green) 55%,#12704d);color:#fff;border-radius:var(--radius);
+  padding:16px 18px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;box-shadow:var(--shadow);margin-bottom:16px}
+.nextbar .lbl{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold2);font-weight:800}
+.nextbar .what{font-size:17px;font-weight:800;margin-top:2px}
+.nextbar .when{font-size:13.5px;opacity:.92}
+.nextbar .count{font-family:Rajdhani,sans-serif;font-size:42px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nextbar .count small{display:block;font-family:"Plus Jakarta Sans",sans-serif;font-size:11.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold2);text-align:right}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+.panel h2{margin:0 0 4px;font-size:17px}
+.panel .sub{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.55}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.controls label{display:block;font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.controls input,.controls select{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;padding:9px 11px;color:var(--ink)}
+.quickdays{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.quickdays button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px}
+.quickdays button.on{background:var(--gold);border-color:var(--gold);color:#241a02}
+.btn{border:0;border-radius:11px;padding:11px 18px;font-weight:800;font-size:14.5px;background:var(--green);color:#fff}
+.btn.gold{background:var(--gold);color:#241a02}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn.red{background:#fff;border:1px solid #f0c4c6;color:var(--red)}
+.btn.small{padding:8px 13px;font-size:13px;border-radius:9px;min-height:38px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.rowbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.statusline{font-size:13.5px;color:var(--muted);margin:10px 0 0}
+.statusline.err{color:var(--red);font-weight:700}
+.matchlist{display:flex;flex-direction:column;gap:8px;max-height:560px;overflow:auto;padding-right:2px}
+.match{display:flex;gap:12px;align-items:center;border:1px solid var(--line);background:#fff;border-radius:13px;padding:11px 13px}
+.match.sel{border-color:var(--green);background:#f0f7f1}
+.match label.pick{display:flex;align-items:center;gap:0;padding:8px 4px;cursor:pointer}
+.match input[type="checkbox"]{width:21px;height:21px;accent-color:var(--green);cursor:pointer}
+.match .teams{flex:1;min-width:0}
+.match .vs{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;flex-wrap:wrap}
+.match .vs img{width:26px;height:26px;object-fit:contain;flex:0 0 26px}
+.match .meta{color:var(--muted);font-size:12.5px;margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800;letter-spacing:.4px;background:var(--chip);color:var(--green2)}
+.badge.live{background:var(--red);color:#fff}
+.badge.gold{background:#f7ead0;color:#7a5a08}
+.badge.done{background:#e8e8e8;color:#666}
+.match .ko{text-align:right;flex:0 0 auto}
+.match .ko .t{font-family:Rajdhani,sans-serif;font-size:21px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.match .ko .d{font-size:11.5px;color:var(--muted);margin-top:2px}
+.stickybar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,253,247,.96);backdrop-filter:blur(8px);
+  border-top:1px solid var(--line);padding:12px 16px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.stickybar .inner{max-width:1180px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.stickybar .info{font-weight:800;font-size:14.5px}
+.queue{display:flex;flex-direction:column;gap:12px}
+.qcard{border:1px solid var(--line);background:#fff;border-radius:14px;padding:15px}
+.qcard.live-now{border-color:var(--red);box-shadow:0 0 0 2px rgba(213,40,49,.25)}
+.qhead{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.qtitle{font-weight:800;font-size:16.5px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.qtitle img{width:30px;height:30px;object-fit:contain}
+.qleague{color:var(--muted);font-size:13px;margin-top:3px}
+.times{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin:13px 0}
+.tbox{background:var(--chip);border-radius:11px;padding:10px 12px}
+.tbox .k{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.tbox .v{font-family:Rajdhani,sans-serif;font-size:26px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.tbox .s{font-size:12px;color:var(--muted)}
+.tbox.hot{background:#fdecec}
+.tbox.hot .v{color:var(--red)}
+.tbox input[type="datetime-local"]{width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;font-size:13px;margin-top:4px}
+.countline{font-weight:800;font-size:14px}
+.countline span{color:var(--green)}
+.pack{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px;display:none}
+.pack.open{display:block}
+.pack .field{margin-bottom:11px}
+.pack .field .fh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:5px}
+.pack .field .fh b{font-size:13px}
+.pack textarea,.pack .ro{width:100%;border:1px solid var(--line);border-radius:10px;background:#fffef9;padding:10px 12px;
+  font-size:13.5px;line-height:1.55;color:var(--ink);resize:vertical}
+.pack .ro{white-space:pre-wrap;word-break:break-word}
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:26px 18px;text-align:center;color:var(--muted);font-size:14.5px;line-height:1.6}
+.manual{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.manual label{display:block;font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.manual input{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;padding:9px 11px}
+details.guide{margin-top:4px}
+.guide ol{margin:8px 0;padding-left:22px;line-height:1.75;font-size:14.5px}
+.guide code{background:var(--chip);border-radius:6px;padding:1px 7px;font-size:13px}
+.note{background:#fdf6e0;border:1px solid #ecd9a0;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.65;margin:12px 0}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(16px);z-index:80;background:var(--ink);color:#fff;
+  border-radius:999px;padding:11px 20px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+/* ===== Scene OBS ===== */
+.scene-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.scene-tools select{border:1px solid var(--line);border-radius:10px;background:#fff;padding:9px 11px;max-width:100%}
+.stage{position:relative;width:100%;aspect-ratio:16/9;background:#07130d;border-radius:14px;overflow:hidden;color:#fff;
+  font-family:"Plus Jakarta Sans",sans-serif;box-shadow:var(--shadow)}
+.stage:fullscreen{border-radius:0}
+.stage .bg{position:absolute;inset:0;background:
+  radial-gradient(ellipse 90% 55% at 50% 115%,rgba(46,160,90,.55),transparent 60%),
+  radial-gradient(ellipse 60% 40% at 15% -10%,rgba(240,199,94,.28),transparent 60%),
+  radial-gradient(ellipse 60% 40% at 85% -10%,rgba(90,170,255,.22),transparent 60%),
+  linear-gradient(180deg,#0a1f33 0%,#0a2e22 55%,#0d4a2c 100%)}
+.stage .pitch{position:absolute;left:-10%;right:-10%;bottom:-32%;height:62%;border-radius:50%;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.055) 0 90px,rgba(0,0,0,.05) 90px 180px),
+  linear-gradient(180deg,#177a45,#0c522e);transform:perspective(600px) rotateX(58deg);transform-origin:bottom}
+.stage .glow{position:absolute;inset:0;background:radial-gradient(ellipse 55% 34% at 50% 8%,rgba(255,255,255,.20),transparent 65%);
+  animation:breathe 7s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.55}50%{opacity:1}}
+.stage .sweep{position:absolute;top:-20%;bottom:-20%;width:34%;left:-45%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.09),transparent);transform:skewX(-14deg);
+  animation:sweep 11s ease-in-out infinite}
+@keyframes sweep{0%,55%{left:-45%}85%,100%{left:115%}}
+@media (prefers-reduced-motion:reduce){.stage .glow,.stage .sweep{animation:none}}
+.stage .bug{position:absolute;top:4.5%;left:3.5%;display:flex;align-items:stretch;background:rgba(255,255,255,.97);
+  color:#17231c;border-radius:10px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.35);font-weight:800}
+.stage .bug .bt{display:flex;align-items:center;padding:0 .7em;color:var(--red);font-family:Rajdhani,sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+.stage .bug .bteam{display:flex;align-items:center;gap:.45em;padding:.42em .7em;background:#eef3ec}
+.stage .bug .bteam img{width:1.5em;height:1.5em;object-fit:contain}
+.stage .bug .bsc{display:flex;align-items:center;padding:0 .55em;background:var(--green);color:#fff;font-family:Rajdhani,sans-serif;font-weight:700}
+.stage .livebadge{position:absolute;top:4.5%;right:3.5%;display:flex;align-items:center;gap:.5em;background:rgba(255,255,255,.97);
+  border-radius:10px;padding:.34em .8em;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.stage .livebadge i{width:.72em;height:.72em;border-radius:50%;background:var(--red);animation:pulse 1.2s infinite}
+.stage .livebadge span{font-family:Rajdhani,sans-serif;font-weight:700;letter-spacing:1px;color:var(--red);line-height:1}
+.stage .livebadge.wait span{color:var(--green2)}
+.stage .livebadge.wait i{background:var(--gold);animation:none}
+@keyframes pulse{0%,100%{opacity:.45;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+.stage .wallclock{position:absolute;top:13%;right:3.5%;text-align:right;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.stage .wallclock .wc{font-family:Rajdhani,sans-serif;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.stage .wallclock .wd{opacity:.9;font-weight:600}
+.stage .infoleft{position:absolute;left:3.5%;bottom:27%;max-width:34%;background:rgba(7,19,13,.62);border:1px solid rgba(255,255,255,.22);
+  border-radius:12px;padding:.7em .95em;backdrop-filter:blur(4px)}
+.stage .infoleft .ik{font-size:.62em;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold2)}
+.stage .infoleft .iv{font-weight:800;line-height:1.3;margin-top:.15em}
+.stage .lower{position:absolute;left:50%;transform:translateX(-50%);bottom:5.5%;width:min(88%,1500px);
+  display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}
+.stage .compstrip{display:flex;align-items:center;gap:.6em;margin-bottom:.45em;text-shadow:0 2px 10px rgba(0,0,0,.75);font-weight:800;letter-spacing:.6px;text-transform:uppercase}
+.stage .compstrip img{width:1.9em;height:1.9em;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.stage .datestrip{margin-bottom:.55em;font-weight:700;text-shadow:0 2px 10px rgba(0,0,0,.75);opacity:.96}
+.stage .bar{display:flex;align-items:stretch;width:100%;border-radius:13px;overflow:hidden;border:1px solid rgba(255,255,255,.28)}
+.stage .side{flex:1;min-width:0;display:flex;align-items:center;gap:.8em;padding:.65em 1.1em;
+  background:linear-gradient(180deg,rgba(18,112,77,.96),rgba(10,70,48,.96))}
+.stage .side.away{justify-content:flex-end}
+.stage .side img{width:2.9em;height:2.9em;flex:0 0 auto;object-fit:contain;background:rgba(255,255,255,.96);border-radius:50%;padding:.28em}
+.stage .side .nm{font-weight:800;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.stage .side.away .nm{text-align:right}
+.stage .mid{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  background:linear-gradient(180deg,#1a2420,#0a120e);padding:.3em 1.2em;border-left:1px solid rgba(255,255,255,.25);border-right:1px solid rgba(255,255,255,.25)}
+.stage .mid .sc{font-family:Rajdhani,sans-serif;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.stage .mid .mn{font-family:Rajdhani,sans-serif;font-weight:700;color:var(--gold2);line-height:1.15;font-variant-numeric:tabular-nums}
+.stage .brandline{position:absolute;left:50%;top:6%;transform:translateX(-50%);font-weight:800;letter-spacing:2.5px;
+  text-transform:uppercase;color:rgba(255,255,255,.85);text-shadow:0 2px 10px rgba(0,0,0,.6);white-space:nowrap}
+.stage .countbig{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;text-shadow:0 3px 16px rgba(0,0,0,.7)}
+.stage .countbig .ck{font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gold2)}
+.stage .countbig .cv{font-family:Rajdhani,sans-serif;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+body.scene-only .wrap{max-width:none;padding:0}
+body.scene-only .topbar,body.scene-only .tabs,body.scene-only .nextbar,body.scene-only .stickybar,
+body.scene-only #tabJadwal,body.scene-only #tabPanduan,body.scene-only .scene-tools,body.scene-only .scene-note{display:none!important}
+body.scene-only .panel{border:0;border-radius:0;box-shadow:none;padding:0;margin:0;background:#07130d}
+body.scene-only .stage{border-radius:0;height:100vh;aspect-ratio:auto}
+@media (max-width:640px){
+  .brand h1{font-size:17px}.clockbox .jam{font-size:24px}
+  .match .ko .t{font-size:18px}.match .vs{font-size:14px}
+  .nextbar .count{font-size:34px}
+  .stage .infoleft,.stage .wallclock,.stage .brandline{display:none}
+}
+</style>
+<meta name="description" content="Tools jadwal Premiere YouTube Candil Pro Studio: antrean, paket copy, jam tayang."><link rel="canonical" href="https://tools.candil.eu.org/jadwal-live/"><meta property="og:title" content="Tools Jadwal Premiere YouTube — Candil Pro Studio"><meta property="og:description" content="Tools jadwal Premiere YouTube Candil Pro Studio: antrean, paket copy, jam tayang."><meta property="og:url" content="https://tools.candil.eu.org/jadwal-live/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><style>html,body{overflow-x:hidden}img{max-width:100%}*{box-sizing:border-box}</style></head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark">CPS</div>
+      <div>
+        <h1>Jadwal Premiere YouTube</h1>
+        <p>Candil Pro Studio — tayang otomatis seperti live, tanpa PC menyala</p>
+      </div>
+    </div>
+    <div class="clockbox">
+      <div class="jam" id="wallJam">--:--:--</div>
+      <div class="tgl" id="wallTgl">WIB</div>
+    </div>
+  </div>
+
+  <div class="nextbar" id="nextBar" hidden>
+    <div>
+      <div class="lbl" id="nextLbl">Berikutnya</div>
+      <div class="what" id="nextWhat">—</div>
+      <div class="when" id="nextWhen">—</div>
+    </div>
+    <div class="count"><span id="nextCount">--:--</span><small>hitung mundur</small></div>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button id="btnTabJadwal" class="on" type="button">Jadwal &amp; Antrean</button>
+    <button id="btnTabScene" type="button"><span class="dot"></span>Pratinjau Scene</button>
+    <button id="btnTabPanduan" type="button">Panduan Premiere</button>
+  </nav>
+
+  <!-- ============ TAB JADWAL ============ -->
+  <section id="tabJadwal">
+    <div class="panel">
+      <h2>1. Pilih pertandingan</h2>
+      <p class="sub">Data jadwal langsung dari API biasa Jalur (score/schedules). Centang beberapa pertandingan sekaligus, lalu tambahkan ke antrean. Liga urut A–Z, pertandingan urut jadwal terdekat.</p>
+      <div class="quickdays" id="quickDays">
+        <button type="button" data-off="0" class="on">Hari ini</button>
+        <button type="button" data-off="1">Besok</button>
+        <button type="button" data-off="2">+2 hari</button>
+        <button type="button" data-off="3">+3 hari</button>
+      </div>
+      <div class="controls">
+        <div><label for="dateStart">Mulai tanggal (WIB)</label><input type="date" id="dateStart"></div>
+        <div><label for="dayCount">Rentang hari</label>
+          <select id="dayCount"><option value="1">1 hari</option><option value="2">2 hari</option><option value="3" selected>3 hari</option><option value="5">5 hari</option><option value="7">7 hari</option></select></div>
+        <div><label for="leagueSel">Kompetisi (A–Z)</label><select id="leagueSel"><option value="">Semua kompetisi</option></select></div>
+        <div><label for="searchBox">Cari tim / liga</label><input type="search" id="searchBox" placeholder="Contoh: Persib, Liga 1, Arsenal"></div>
+        <div><label for="modeSel">Mode konten</label>
+          <select id="modeSel"><option value="preview">Preview profesional</option><option value="simulasi">Live simulasi PES 2021</option></select></div>
+        <div><label for="langSel">Bahasa judul</label>
+          <select id="langSel"><option value="id">Bahasa Indonesia</option><option value="en">English</option></select></div>
+      </div>
+      <div class="rowbtns">
+        <button class="btn gold" id="btnLoad" type="button">Muat Jadwal</button>
+        <label style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:8px 4px;cursor:pointer">
+          <input type="checkbox" id="onlyUpcoming" checked style="width:20px;height:20px;accent-color:var(--green)"> Hanya belum mulai + sedang live
+        </label>
+      </div>
+      <p class="statusline" id="loadStatus">Memuat jadwal…</p>
+      <div class="matchlist" id="matchList" style="margin-top:12px"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Tambah manual</h2>
+      <p class="sub">Kalau pertandingan tidak ada di API, isi sendiri — tetap masuk antrean dengan hitungan jam yang sama.</p>
+      <div class="manual">
+        <div><label for="mHome">Tim kandang</label><input type="text" id="mHome" placeholder="Persib Bandung"></div>
+        <div><label for="mAway">Tim tandang</label><input type="text" id="mAway" placeholder="Persija Jakarta"></div>
+        <div><label for="mLeague">Kompetisi</label><input type="text" id="mLeague" placeholder="Indonesia: Liga 1"></div>
+        <div><label for="mKick">Kick-off (WIB)</label><input type="datetime-local" id="mKick"></div>
+      </div>
+      <div class="rowbtns" style="margin-top:12px"><button class="btn ghost" id="btnManual" type="button">Tambah ke Antrean</button></div>
+    </div>
+
+    <div class="panel" id="queuePanel">
+      <h2>2. Antrean jadwal</h2>
+      <p class="sub">Tersimpan otomatis di browser ini. <b>Jam Premiere default 20 menit sebelum kick-off</b> (kick-off sama dibedakan 18, 16, 14 menit…) dan bebas diubah per pertandingan. Alurnya: upload video jadi ke YouTube Studio → <b>Jadwalkan → Premiere</b> → atur tanggal &amp; jam yang sama → <b>Publish</b>. YouTube menayangkannya sendiri tepat waktu, <b>PC boleh mati</b>. Jujur: Premiere bukan live realtime — skor di video tidak berubah, tapi ada live chat seperti live.</p>
+      <div class="rowbtns" style="margin-bottom:12px">
+        <button class="btn small ghost" id="btnNotif" type="button">Izinkan Notifikasi</button>
+        <label style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:6px 4px;cursor:pointer">
+          <input type="checkbox" id="soundOn" checked style="width:20px;height:20px;accent-color:var(--green)"> Bunyi saat Premiere mulai
+        </label>
+        <button class="btn small ghost" id="btnCopyAll" type="button">Salin Jadwal (Teks)</button>
+        <button class="btn small ghost" id="btnCsv" type="button">Unduh CSV</button>
+        <button class="btn small ghost" id="btnIcs" type="button">Unduh Kalender .ics</button>
+        <button class="btn small red" id="btnClear" type="button">Hapus Semua</button>
+      </div>
+      <div class="queue" id="queueList"></div>
+    </div>
+  </section>
+
+  <!-- ============ TAB SCENE ============ -->
+  <section id="tabScene" hidden>
+    <div class="panel">
+      <div class="scene-tools">
+        <select id="sceneSel" aria-label="Pilih pertandingan untuk scene"></select>
+        <button class="btn gold" id="btnFull" type="button">Fullscreen Scene</button>
+        <button class="btn ghost" id="btnSceneRefresh" type="button">Refresh Skor</button>
+      </div>
+      <div class="stage" id="stage">
+        <div class="bg"></div><div class="pitch"></div><div class="glow"></div><div class="sweep"></div>
+        <div class="brandline" id="scBrand">Candil Pro Studio</div>
+        <div class="bug" id="scBug">
+          <div class="bt" id="scBugTime">--:--</div>
+          <div class="bteam"><img id="scBugHomeLogo" alt="" referrerpolicy="origin"><span id="scBugHome">HOME</span></div>
+          <div class="bsc" id="scBugHomeScore">-</div>
+          <div class="bsc" id="scBugAwayScore">-</div>
+          <div class="bteam"><span id="scBugAway">AWAY</span><img id="scBugAwayLogo" alt="" referrerpolicy="origin"></div>
+        </div>
+        <div class="livebadge wait" id="scLiveBadge"><i></i><span id="scLiveText">JADWAL</span></div>
+        <div class="wallclock"><div class="wc" id="scClock">--:--:--</div><div class="wd" id="scClockDate">WIB</div></div>
+        <div class="countbig" id="scCountWrap">
+          <div class="ck" id="scCountLbl">Premiere tayang dalam</div>
+          <div class="cv" id="scCount">--:--:--</div>
+        </div>
+        <div class="infoleft">
+          <div class="ik" id="scInfoK">Jadwal</div>
+          <div class="iv" id="scInfoV">Pilih pertandingan dari antrean</div>
+        </div>
+        <div class="lower">
+          <div class="compstrip"><img id="scCompLogo" alt="" referrerpolicy="origin"><span id="scComp">Candil Pro Studio</span></div>
+          <div class="datestrip" id="scDate">—</div>
+          <div class="bar">
+            <div class="side"><img id="scHomeLogo" alt="" referrerpolicy="origin"><div class="nm" id="scHome">Tim Kandang</div></div>
+            <div class="mid"><div class="sc" id="scScore">VS</div><div class="mn" id="scMinute">--:--</div></div>
+            <div class="side away"><div class="nm" id="scAway">Tim Tandang</div><img id="scAwayLogo" alt="" referrerpolicy="origin"></div>
+          </div>
+        </div>
+      </div>
+      <p class="sub scene-note" style="margin-top:12px">Pratinjau scoreboard 16:9 pendukung — Premiere tetap jalur utama tanpa PC. Scene ini juga siap dijadikan <b>Browser Source</b> di OBS (1920×1080) bila suatu saat PC menyala. Tambahkan <code>?scene=1</code> di akhir URL halaman ini supaya hanya scene yang tampil tanpa panel. Saat jam Premiere tiba, pratinjau pertandingan itu aktif otomatis dan mencoba fullscreen — bila browser menolak fullscreen otomatis, tekan tombol <b>Fullscreen Scene</b>.</p>
+    </div>
+  </section>
+
+  <!-- ============ TAB PANDUAN ============ -->
+  <section id="tabPanduan" hidden>
+    <div class="panel">
+      <h2>Live otomatis tanpa PC menyala</h2>
+      <p class="sub">PC tidak perlu nyala terus. Ada tiga cara supaya tayangan mulai sendiri di jam yang Jalur atur di antrean:</p>
+      <ol class="guide">
+        <li><b>YouTube Premiere — gratis, resmi, paling disarankan.</b> Video yang sudah jadi (misalnya dari Karyawan Konten Bola) di-upload ke YouTube, lalu diatur sebagai Premiere pada jam live di antrean. YouTube menayangkannya otomatis seperti live lengkap dengan live chat, walau PC mati. Kekurangannya: bukan live sungguhan, skor di video tidak berubah realtime — cocok untuk video preview/simulasi yang memang sudah jadi.</li>
+        <li><b>Layanan cloud berbayar</b> (misalnya LiveReacting atau StreamYard): upload video, atur jadwal, server mereka yang mengirim live ke YouTube walau PC mati. Cek harga terbaru di situs layanannya sebelum berlangganan, dan hubungkan channel hanya lewat login resmi layanan itu — jangan masukkan stream key ke website lain.</li>
+        <li><b>Server cloud sendiri</b> menjalankan OBS/ffmpeg 24 jam: paling bebas, tapi berbayar bulanan dan lebih ribet mengurusnya.</li>
+      </ol>
+      <h2 style="margin-top:20px">Alur Premiere memakai antrean ini</h2>
+      <ol class="guide">
+        <li>Pilih pertandingan dan masukkan ke antrean, atur <b>jam Premiere</b> sesuai keinginan (default 20 menit sebelum kick-off).</li>
+        <li>Upload video jadi ke YouTube Studio, isi judul/deskripsi/tags dari <b>Paket Copy</b> di kartu antrean.</li>
+        <li>Pada langkah visibilitas pilih <b>Jadwalkan → Premiere</b>, isi tanggal dan jam sama dengan jam Premiere antrean (tombol <b>Copy Jam Premiere</b> menyalin jamnya saja, format HH:MM).</li>
+        <li>Selesai — YouTube menayangkan sendiri tepat waktu, PC boleh mati. Ingatkan penonton lewat tab Komunitas bila perlu.</li>
+      </ol>
+      <div class="rowbtns" style="margin:10px 0 4px"><a class="btn gold" style="text-decoration:none;display:inline-block" href="https://studio.youtube.com/" target="_blank" rel="noopener">Buka YouTube Studio</a></div>
+      <h2 style="margin-top:22px">Kalau PC menyala: menghubungkan OBS + YouTube</h2>
+      <div class="note"><b>Jujur dulu:</b> website ini <b>tidak bisa menekan tombol Go Live</b> di YouTube atau Start Streaming di OBS dari browser — itu memang tidak diizinkan browser demi keamanan, dan halaman ini <b>tidak pernah meminta atau menyimpan stream key</b>. Yang otomatis di sini: hitung mundur, scene aktif tepat di jam live pilihan Jalur, bunyi + notifikasi pengingat, dan paket judul/deskripsi siap salin. Tombol Start Streaming tetap ditekan sekali di OBS.</div>
+      <ol class="guide">
+        <li><b>Jadwalkan stream di YouTube Studio</b> — buka YouTube Studio → Buat → Go Live → Jadwalkan, isi judul dari paket salin di antrean, atur jam mulai sama dengan jam live di antrean. <div class="rowbtns" style="margin:8px 0"><a class="btn gold" style="text-decoration:none;display:inline-block" href="https://studio.youtube.com/" target="_blank" rel="noopener">Buka YouTube Studio</a></div></li>
+        <li><b>Siapkan scene di OBS</b> — tambah sumber <b>Browser</b> (Browser Source), isi URL halaman ini ditambah <code>?scene=1</code> di akhirnya, lebar <b>1920</b>, tinggi <b>1080</b>. Scene scoreboard langsung tampil penuh.</li>
+        <li><b>Hubungkan OBS ke YouTube</b> — di OBS: Pengaturan → Stream → YouTube, masuk dengan akun channel Candil Pro Studio (stream key hanya dimasukkan di OBS, jangan pernah di website mana pun).</li>
+        <li><b>Atur jam Premiere di antrean</b> — default 20 menit sebelum kick-off, bebas diubah per pertandingan.</li>
+        <li><b>Saat jam tiba</b> — scene pertandingan itu aktif otomatis, badge berubah LIVE, bunyi + notifikasi muncul. Jalur tinggal menekan <b>Start Streaming</b> di OBS, lalu Go Live di YouTube Studio bila stream terjadwal belum mulai sendiri.</li>
+        <li><b>Upload video preview</b> — pakai jam upload di kartu antrean (20 menit sebelum kick-off, dibedakan menit bila bersamaan) dan tombol Copy Jam untuk mengisi jam jadwal publikasi YouTube.</li>
+      </ol>
+      <p class="sub">Mode <b>Preview profesional</b>: judul tanpa kata Live Streaming / Full Match / Highlights. Mode <b>Live simulasi PES 2021</b>: judul menyebut simulasi gameplay dengan disclaimer bukan siaran resmi dan bukan pertandingan nyata. Jangan campur kedua mode dalam satu output.</p>
+    </div>
+  </section>
+</div>
+
+<div class="stickybar" id="stickyBar" style="display:none">
+  <div class="inner">
+    <div class="info" id="selInfo">Belum ada pertandingan dicentang</div>
+    <div class="rowbtns">
+      <button class="btn ghost" id="btnClearSel" type="button">Batal Centang</button>
+      <button class="btn" id="btnAddQueue" type="button" disabled>Tambah ke Antrean</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ===== API biasa Jalur: score/schedules MessagePack, date wajib pertama ===== */
+var API = "https://dapiab.aifvfjuf56juh.cfd/api/score/schedules";
+var CHANNEL = "https://www.youtube.com/channel/UC9ys_plQC5pZYPDDQJgYRDg";
+var QKEY = "candilJadwalLiveQueueV1";
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function fixLogo(u){ if(!u) return ""; return String(u).replace(/^https?:\/\/zq\.(win007|titan007)\.com\//,"https://cfcdn.aifvfjuf56juh.cfd/zqwin007/"); }
+function shortName(n){ var w=String(n||"").replace(/[^a-zA-Z0-9 ]/g,"").trim().split(/\s+/).filter(Boolean);
+  return w.length<=1 ? (w[0]||"?").slice(0,3).toUpperCase() : w.slice(0,3).map(function(x){return x[0];}).join("").toUpperCase(); }
+function logoChain(u){ if(!u) return []; var o=String(u);
+  return [fixLogo(o), o.replace(/^http:/,"https:"), o].filter(function(v,i,a){return a.indexOf(v)===i;}); }
+function setImg(el,url,label){ if(!el) return; var chain=logoChain(url), idx=0;
+  function badge(){ el.onerror=null;
+    el.src="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><circle cx="50" cy="50" r="47" fill="#0d5c3f"/><circle cx="50" cy="50" r="47" fill="none" stroke="#f0c75e" stroke-width="4"/><text x="50" y="61" font-family="Arial" font-size="29" font-weight="900" fill="#fff" text-anchor="middle">'+(label||"?")+"</text></svg>"); }
+  if(!chain.length){ badge(); return; }
+  el.onerror=function(){ idx++; if(idx<chain.length) el.src=chain[idx]; else badge(); };
+  if(el.dataset.chain!==chain.join("|")){ el.dataset.chain=chain.join("|"); el.src=chain[0]; } }
+
+/* decoder MessagePack ringkas */
+function unpackMsg(buf){ var d=new DataView(buf), u=new Uint8Array(buf), i=0, dec=new TextDecoder();
+  function str(n){ var s=dec.decode(u.subarray(i,i+n)); i+=n; return s; }
+  function val(){ var b=u[i++]; if(b<=0x7f) return b; if(b>=0xe0) return b-256;
+    if(b>=0x80&&b<=0x8f){ var o={},k,key; for(k=0;k<(b&15);k++){ key=val(); o[key]=val(); } return o; }
+    if(b>=0x90&&b<=0x9f){ var a=[],j; for(j=0;j<(b&15);j++) a.push(val()); return a; }
+    if(b>=0xa0&&b<=0xbf) return str(b&31);
+    switch(b){ case 0xc0:return null; case 0xc2:return false; case 0xc3:return true;
+      case 0xc4:{var n1=u[i++];i+=n1;return null;} case 0xc5:{var n2=d.getUint16(i);i+=2+n2;return null;}
+      case 0xca:{var v1=d.getFloat32(i);i+=4;return v1;} case 0xcb:{var v2=d.getFloat64(i);i+=8;return v2;}
+      case 0xcc:return u[i++]; case 0xcd:{var v3=d.getUint16(i);i+=2;return v3;}
+      case 0xce:{var v4=d.getUint32(i);i+=4;return v4;}
+      case 0xcf:{var v5=Number(d.getBigUint64(i));i+=8;return v5;}
+      case 0xd0:{var v6=d.getInt8(i);i+=1;return v6;} case 0xd1:{var v7=d.getInt16(i);i+=2;return v7;}
+      case 0xd2:{var v8=d.getInt32(i);i+=4;return v8;}
+      case 0xd3:{var v9=Number(d.getBigInt64(i));i+=8;return v9;}
+      case 0xd9:{var n3=u[i++];return str(n3);} case 0xda:{var n4=d.getUint16(i);i+=2;return str(n4);}
+      case 0xdb:{var n5=d.getUint32(i);i+=4;return str(n5);}
+      case 0xdc:{var n6=d.getUint16(i);i+=2;var a2=[];for(var j2=0;j2<n6;j2++)a2.push(val());return a2;}
+      case 0xdd:{var n7=d.getUint32(i);i+=4;var a3=[];for(var j3=0;j3<n7;j3++)a3.push(val());return a3;}
+      case 0xde:{var n8=d.getUint16(i);i+=2;var o2={};for(var j4=0;j4<n8;j4++){var k2=val();o2[k2]=val();}return o2;}
+      case 0xdf:{var n9=d.getUint32(i);i+=4;var o3={};for(var j5=0;j5<n9;j5++){var k3=val();o3[k3]=val();}return o3;}
+      default:return null; } }
+  return val(); }
+
+/* ===== waktu WIB ===== */
+var fmtDay = new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",weekday:"long"});
+var fmtDate = new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",day:"numeric",month:"long",year:"numeric"});
+var fmtDateEn = new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Jakarta",month:"short",day:"numeric",year:"numeric"});
+var fmtTime = new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit",hour12:false});
+var fmtTimeS = new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+function jamWIB(ts){ return fmtTime.format(new Date(ts)).replace(".",":"); }
+function jamDetikWIB(ts){ return fmtTimeS.format(new Date(ts)).replace(/\./g,":"); }
+function tanggalWIB(ts){ return fmtDay.format(new Date(ts))+", "+fmtDate.format(new Date(ts)); }
+function wibDateStr(offset){ var t=new Date(Date.now()+offset*864e5+7*36e5); return t.toISOString().slice(0,10); }
+function addDaysStr(ds,n){ var p=ds.split("-"), d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n)); return d.toISOString().slice(0,10); }
+function inputWIB(ts){ var p=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date(ts));
+  var m={}; p.forEach(function(x){m[x.type]=x.value;});
+  return m.year+"-"+m.month+"-"+m.day+"T"+(m.hour==="24"?"00":m.hour)+":"+m.minute; }
+function parseWIB(v){ if(!v) return NaN; return Date.parse(v.length===16 ? v+":00+07:00" : v+"+07:00"); }
+function durText(ms){ if(ms<0) ms=0; var s=Math.floor(ms/1000), d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60), ss=s%60;
+  function p2(n){return String(n).padStart(2,"0");}
+  return (d>0? d+" hari " : "") + p2(h)+":"+p2(m)+":"+p2(ss); }
+function durShort(ms){ var s=Math.max(0,Math.floor(ms/1000)), d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60);
+  if(d>0) return d+" hari "+h+" jam"; if(h>0) return h+" jam "+m+" menit"; if(m>0) return m+" menit "+(s%60)+" detik"; return s+" detik"; }
+
+/* ===== state ===== */
+var allMatches=[], selected={}, queue=[], sceneId=null, activated={}, audioCtx=null;
+try{ queue=JSON.parse(localStorage.getItem(QKEY)||"[]"); if(!Array.isArray(queue)) queue=[]; }catch(e){ queue=[]; }
+queue.forEach(function(it){ if(!it.premiere){ it.liveAt=it.kickoff-20*60000; it.premiere=1; } });
+function saveQueue(){ try{ localStorage.setItem(QKEY,JSON.stringify(queue)); }catch(e){} }
+function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("on");
+  clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove("on");},2600); }
+function copyText(txt,msg){
+  function done(){ toast(msg||"Tersalin"); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done,function(){fallback();}); }
+  else fallback();
+  function fallback(){ var ta=document.createElement("textarea"); ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");}catch(e){}
+    document.body.removeChild(ta); done(); } }
+
+/* ===== muat jadwal ===== */
+function fetchDay(day){ return fetch(API+"?date="+day+"&lang=4&timezone=7&_t="+Date.now(),{cache:"no-store"})
+  .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.arrayBuffer(); })
+  .then(function(buf){ var data=unpackMsg(buf); return (data&&data.matchList)||[]; }); }
+function stateInfo(m){ var st=Number(m.state||0);
+  if(st===1||st===3) return {k:"live",label:"LIVE"};
+  if(st===2) return {k:"live",label:"HT"};
+  if(st===-1) return {k:"done",label:"Selesai"};
+  if(st<0) return {k:"done",label:"Ditunda"};
+  return {k:"up",label:"Belum mulai"}; }
+function loadSchedule(){
+  var start=$("dateStart").value||wibDateStr(0), n=parseInt($("dayCount").value,10)||1, days=[];
+  for(var i=0;i<n;i++) days.push(addDaysStr(start,i));
+  $("loadStatus").className="statusline"; $("loadStatus").textContent="Memuat jadwal "+days[0]+(n>1?" s/d "+days[n-1]:"")+" …";
+  $("btnLoad").disabled=true;
+  Promise.all(days.map(function(d){ return fetchDay(d).catch(function(){ return []; }); }))
+  .then(function(lists){
+    var seen={}, rows=[];
+    lists.forEach(function(l){ l.forEach(function(m){ if(m&&m.matchId!=null&&!seen[m.matchId]){ seen[m.matchId]=1; rows.push(m); } }); });
+    allMatches=rows; $("btnLoad").disabled=false;
+    if(!rows.length){ $("loadStatus").className="statusline err";
+      $("loadStatus").textContent="Jadwal kosong / API tidak menjawab. Coba Muat Jadwal lagi, atau pakai Tambah Manual di bawah."; }
+    else $("loadStatus").textContent=rows.length+" pertandingan dimuat ("+days.length+" hari). Centang yang mau dijadwalkan.";
+    buildLeagueOptions(); renderMatches();
+  }).catch(function(e){ $("btnLoad").disabled=false;
+    $("loadStatus").className="statusline err";
+    $("loadStatus").textContent="Gagal memuat API ("+e.message+"). Coba lagi, atau pakai Tambah Manual."; });
+}
+function buildLeagueOptions(){
+  var cur=$("leagueSel").value, set={};
+  allMatches.forEach(function(m){ if(m.leagueEn) set[m.leagueEn]=1; });
+  var leagues=Object.keys(set).sort(function(a,b){ return a.localeCompare(b,"id"); });
+  $("leagueSel").innerHTML='<option value="">Semua kompetisi ('+leagues.length+')</option>'+
+    leagues.map(function(l){ return '<option value="'+esc(l)+'">'+esc(l)+"</option>"; }).join("");
+  if(cur&&set[cur]) $("leagueSel").value=cur;
+}
+function visibleMatches(){
+  var q=$("searchBox").value.trim().toLowerCase(), lg=$("leagueSel").value, onlyUp=$("onlyUpcoming").checked;
+  var rows=allMatches.filter(function(m){
+    var si=stateInfo(m);
+    if(onlyUp && si.k==="done") return false;
+    if(lg && m.leagueEn!==lg) return false;
+    if(q && (String(m.homeName)+" "+String(m.awayName)+" "+String(m.leagueEn)).toLowerCase().indexOf(q)<0) return false;
+    return true; });
+  rows.sort(function(a,b){
+    var la=stateInfo(a).k==="live"?0:1, lb=stateInfo(b).k==="live"?0:1;
+    return la-lb || (a.matchTime_t-b.matchTime_t); });
+  return rows;
+}
+function renderMatches(){
+  var rows=visibleMatches(), box=$("matchList");
+  if(!rows.length){ box.innerHTML='<div class="empty">Tidak ada pertandingan yang cocok.<br>Ubah tanggal, kompetisi, atau kata pencarian.</div>'; updateSelInfo(); return; }
+  box.innerHTML=rows.slice(0,300).map(function(m){
+    var si=stateInfo(m), id=String(m.matchId), sel=!!selected[id];
+    var score=(si.k==="up") ? "vs" : (m.homeScore==null?0:m.homeScore)+" - "+(m.awayScore==null?0:m.awayScore);
+    return '<div class="match'+(sel?" sel":"")+'" data-id="'+id+'">'+
+      '<label class="pick" aria-label="Pilih '+esc(m.homeName)+' vs '+esc(m.awayName)+'"><input type="checkbox" class="pickbox" data-id="'+id+'"'+(sel?" checked":"")+'></label>'+
+      '<div class="teams"><div class="vs"><img alt="" referrerpolicy="origin" data-logo="'+esc(m.homeLogoUrl||"")+'" data-label="'+esc(shortName(m.homeName))+'">'+
+      "<span>"+esc(m.homeName)+'</span><span style="color:var(--muted)">'+score+'</span><span>'+esc(m.awayName)+'</span>'+
+      '<img alt="" referrerpolicy="origin" data-logo="'+esc(m.awayLogoUrl||"")+'" data-label="'+esc(shortName(m.awayName))+'"></div>'+
+      '<div class="meta"><span class="badge'+(si.k==="live"?" live":si.k==="done"?" done":"")+'">'+si.label+'</span><span>'+esc(m.leagueEn||"")+"</span></div></div>"+
+      '<div class="ko"><div class="t">'+jamWIB(m.matchTime_t)+' <small style="font-size:12px">WIB</small></div><div class="d">'+esc(tanggalWIB(m.matchTime_t))+"</div></div></div>";
+  }).join("") + (rows.length>300 ? '<p class="statusline">Menampilkan 300 pertama dari '+rows.length+'. Persempit dengan pencarian / kompetisi.</p>' : "");
+  box.querySelectorAll("img[data-logo]").forEach(function(img){ setImg(img,img.dataset.logo,img.dataset.label); });
+  box.querySelectorAll(".pickbox").forEach(function(cb){ cb.addEventListener("change",function(){
+    var m=allMatches.find(function(x){return String(x.matchId)===cb.dataset.id;});
+    if(cb.checked&&m) selected[cb.dataset.id]=m; else delete selected[cb.dataset.id];
+    cb.closest(".match").classList.toggle("sel",cb.checked); updateSelInfo(); }); });
+  updateSelInfo();
+}
+function updateSelInfo(){
+  var n=Object.keys(selected).length;
+  $("selInfo").textContent=n? n+" pertandingan dicentang" : "Belum ada pertandingan dicentang";
+  $("btnAddQueue").disabled=!n;
+  $("stickyBar").style.display=(n && !$("tabJadwal").hidden) ? "" : "none";
+}
+
+/* ===== antrean ===== */
+function queueSorted(){ return queue.slice().sort(function(a,b){ return a.kickoff-b.kickoff || a.addedAt-b.addedAt; }); }
+function uploadTimes(){ /* 20 mnt sebelum kick-off, kick-off sama dibedakan 18/16/14… */
+  var map={}, groups={};
+  queueSorted().forEach(function(it){
+    var key=Math.floor(it.kickoff/60000), idx=groups[key]||0; groups[key]=idx+1;
+    var off=Math.max(6,20-2*idx);
+    map[it.id]={at:it.kickoff-off*60000, off:off}; });
+  return map; }
+function itemStatus(it,now){
+  if(now>=it.kickoff+2*3600e3) return {k:"done",label:"Selesai"};
+  if(now>=it.liveAt) return {k:"live",label:"PREMIERE TAYANG"};
+  if(now>=it.liveAt-30*60000) return {k:"ready",label:"Segera Premiere"};
+  return {k:"up",label:"Mendatang"}; }
+function addToQueue(items){
+  var added=0, skipped=0;
+  items.forEach(function(it){
+    if(queue.some(function(q){return q.id===it.id;})){ skipped++; return; }
+    var same=queue.filter(function(q){return Math.floor(q.kickoff/60000)===Math.floor(it.kickoff/60000);}).length;
+    if(same) it.liveAt=it.kickoff-Math.max(6,20-2*same)*60000;
+    it.addedAt=Date.now()+added; queue.push(it); added++; });
+  saveQueue(); renderQueue(); renderSceneOptions();
+  toast(added? added+" pertandingan masuk antrean"+(skipped?" ("+skipped+" sudah ada)":"") : "Semua sudah ada di antrean");
+  if(added) $("queuePanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function matchToItem(m){
+  return { id:"m"+m.matchId, matchId:m.matchId, home:m.homeName||"", away:m.awayName||"",
+    league:m.leagueEn||"", homeLogo:m.homeLogoUrl||"", awayLogo:m.awayLogoUrl||"", leagueLogo:m.leagueLogo||"",
+    kickoff:Number(m.matchTime_t), liveAt:Number(m.matchTime_t)-20*60000, premiere:1,
+    mode:$("modeSel").value, lang:$("langSel").value,
+    state:Number(m.state||0), homeScore:m.homeScore, awayScore:m.awayScore, startTime:Number(m.startTime_t||0) };
+}
+
+/* ===== paket copy ===== */
+function buildPackage(it,up){
+  var ko=it.kickoff, jam=jamWIB(ko), tgl=tanggalWIB(ko), tglEn=fmtDateEn.format(new Date(ko));
+  var title,desc,tags,hash;
+  if(it.mode==="simulasi"){
+    title = it.lang==="en"
+      ? it.home+" vs "+it.away+" | "+it.league+" PES 2021 Gameplay Simulation "+tglEn+", Kick-off "+jam+" WIB"
+      : it.home+" vs "+it.away+" | Simulasi Gameplay PES 2021 "+it.league+" "+tgl+" Kick-off "+jam+" WIB";
+    desc = (it.lang==="en"
+      ? "PES 2021 gameplay simulation of "+it.home+" vs "+it.away+" ("+it.league+"), scheduled "+tglEn+" at "+jam+" WIB.\n\nThis is a game simulation only — not an official broadcast and not the real match. Watch the simulated line-up battle, key moments and final score, then share your prediction in the comments.\n\nSubscribe Candil Pro Studio: "+CHANNEL
+      : "Simulasi gameplay PES 2021 "+it.home+" vs "+it.away+" ("+it.league+"), "+tgl+" pukul "+jam+" WIB.\n\nIni hanya simulasi game — bukan siaran resmi dan bukan pertandingan nyata. Saksikan duel susunan pemain, momen kunci, dan skor akhir versi simulasi, lalu tulis prediksi Jalur di komentar.\n\nSubscribe Candil Pro Studio: "+CHANNEL);
+  } else {
+    title = it.lang==="en"
+      ? it.home+" vs "+it.away+" | "+it.league+" Fixture "+tglEn+", Kick-off "+jam+" WIB, Score Prediction"
+      : it.home+" vs "+it.away+" | Jadwal & Preview "+it.league+" "+tgl+" Kick-off "+jam+" WIB";
+    desc = (it.lang==="en"
+      ? it.home+" take on "+it.away+" in the "+it.league+" on "+tglEn+" at "+jam+" WIB.\n\nIn this preview we look at the fixture, the key battles, and a score prediction saved until the very end. Share your prediction in the comments.\n\nThis video is a schedule preview and discussion only — not a live broadcast. Subscribe Candil Pro Studio: "+CHANNEL
+      : it.home+" menghadapi "+it.away+" di "+it.league+" pada "+tgl+" pukul "+jam+" WIB.\n\nDi video preview ini kita bahas jadwal pertandingan, duel kunci, dan prediksi skor yang disimpan sampai akhir. Tulis prediksi Jalur di komentar.\n\nVideo ini hanya preview jadwal dan diskusi — bukan siaran langsung. Subscribe Candil Pro Studio: "+CHANNEL);
+  }
+  if(title.length>100) title=title.slice(0,100).trim();
+  var base=[it.home+" vs "+it.away, it.home, it.away, it.league,
+    it.mode==="simulasi" ? "simulasi pes 2021" : "jadwal bola",
+    it.mode==="simulasi" ? "gameplay simulation" : "preview pertandingan",
+    "prediksi skor","candil pro studio","jadwal "+it.league];
+  tags=base.join(", ");
+  function tag(s){ return "#"+String(s).replace(/[^a-zA-Z0-9 ]/g,"").trim().split(/\s+/).map(function(w){return w.charAt(0).toUpperCase()+w.slice(1);}).join(""); }
+  hash=[tag(it.home),tag(it.away),tag(it.league.replace(/^[^:]+:\s*/,"")),"#CandilProStudio",
+        it.mode==="simulasi"?"#SimulasiPES2021":"#JadwalBola"].join(" ");
+  return {title:title,desc:desc,tags:tags,hash:hash,copyJam:jamWIB(up.at),copyJamLive:jamWIB(it.liveAt)};
+}
+
+function renderQueue(){
+  var box=$("queueList"), items=queueSorted(), ups=uploadTimes(), now=Date.now();
+  if(!items.length){ box.innerHTML='<div class="empty">Antrean masih kosong.<br>Centang pertandingan di atas lalu tekan <b>Tambah ke Antrean</b>.</div>'; updateNextBar(); return; }
+  box.innerHTML=items.map(function(it){
+    var up=ups[it.id], st=itemStatus(it,now), pkg=buildPackage(it,up);
+    var nextAt = now<up.at && up.at!==it.liveAt ? {k:"Jam Premiere",at:up.at}
+               : now<it.liveAt ? {k:"Premiere tayang otomatis",at:it.liveAt}
+               : now<it.kickoff ? {k:"Kick-off",at:it.kickoff} : null;
+    return '<div class="qcard'+(st.k==="live"?" live-now":"")+'" data-id="'+it.id+'">'+
+      '<div class="qhead"><div><div class="qtitle"><img alt="" referrerpolicy="origin" data-logo="'+esc(it.homeLogo)+'" data-label="'+esc(shortName(it.home))+'">'+
+      "<span>"+esc(it.home)+" vs "+esc(it.away)+'</span><img alt="" referrerpolicy="origin" data-logo="'+esc(it.awayLogo)+'" data-label="'+esc(shortName(it.away))+'">'+
+      '<span class="badge'+(st.k==="live"?" live":st.k==="done"?" done":st.k==="ready"?" gold":"")+'">'+st.label+"</span></div>"+
+      '<div class="qleague">'+esc(it.league)+" • Kick-off "+esc(tanggalWIB(it.kickoff))+" pukul "+jamWIB(it.kickoff)+" WIB</div></div>"+
+      '<div class="rowbtns"><button class="btn small gold act-scene" type="button">Pratinjau Scene</button>'+
+      '<button class="btn small ghost act-pack" type="button">Paket Copy</button>'+
+      '<button class="btn small red act-del" type="button">Hapus</button></div></div>'+
+      '<div class="times">'+
+        '<div class="tbox"><div class="k">Jam Premiere (−'+up.off+' mnt)</div><div class="v">'+jamWIB(up.at)+' <small style="font-size:13px">WIB</small></div><div class="s">'+esc(tanggalWIB(up.at))+'</div></div>'+
+        '<div class="tbox'+(st.k==="live"?" hot":"")+'"><div class="k">Premiere tayang (bisa diubah)</div><div class="v">'+jamWIB(it.liveAt)+' <small style="font-size:13px">WIB</small></div>'+
+          '<input type="datetime-local" class="liveat" value="'+inputWIB(it.liveAt)+'" aria-label="Jam Premiere tayang"></div>'+
+        '<div class="tbox"><div class="k">Kick-off</div><div class="v">'+jamWIB(it.kickoff)+' <small style="font-size:13px">WIB</small></div><div class="s">'+esc(tanggalWIB(it.kickoff))+"</div></div>"+
+      "</div>"+
+      (nextAt ? '<div class="countline" data-count="'+nextAt.at+'" data-label="'+esc(nextAt.k)+'">'+esc(nextAt.k)+' dalam <span>'+durShort(nextAt.at-now)+"</span></div>"
+              : '<div class="countline">'+(st.k==="done"?"Jadwal selesai.":"Premiere sedang tayang — pantau live chat, Jalur!")+"</div>")+
+      '<div class="pack" id="pack-'+it.id+'">'+
+        '<div class="rowbtns" style="margin-bottom:11px">'+
+          '<select class="pkg-mode" aria-label="Mode konten"><option value="preview"'+(it.mode==="preview"?" selected":"")+'>Preview profesional</option><option value="simulasi"'+(it.mode==="simulasi"?" selected":"")+'>Live simulasi PES 2021</option></select>'+
+          '<select class="pkg-lang" aria-label="Bahasa judul"><option value="id"'+(it.lang==="id"?" selected":"")+'>Bahasa Indonesia</option><option value="en"'+(it.lang==="en"?" selected":"")+'>English</option></select>'+
+          '<button class="btn small gold act-copyjamlive" type="button">Copy Jam Premiere '+pkg.copyJamLive+'</button>'+
+          '<a class="btn small ghost" style="text-decoration:none;display:inline-block" href="https://studio.youtube.com/" target="_blank" rel="noopener">Buka YouTube Studio</a>'+
+          '<button class="btn small ghost act-copyall" type="button">Salin Semua Paket</button></div>'+
+        '<div class="note" style="margin:0 0 11px"><b>Langkah Premiere:</b> Upload video jadi → <b>Jadwalkan</b> → pilih <b>Premiere</b> → atur <b>'+esc(tanggalWIB(it.liveAt))+' pukul '+jamWIB(it.liveAt)+' WIB</b> → <b>Publish</b>. Setelah itu YouTube menayangkan sendiri, PC boleh mati.</div>'+
+        packField("Judul YouTube ("+pkg.title.length+" karakter)",pkg.title)+
+        packField("Deskripsi",pkg.desc)+
+        packField("Tags",pkg.tags)+
+        packField("Hashtag",pkg.hash)+
+      "</div></div>";
+  }).join("");
+  box.querySelectorAll("img[data-logo]").forEach(function(img){ setImg(img,img.dataset.logo,img.dataset.label); });
+  box.querySelectorAll(".qcard").forEach(function(card){
+    var id=card.dataset.id, it=queue.find(function(q){return q.id===id;});
+    card.querySelector(".act-del").onclick=function(){ queue=queue.filter(function(q){return q.id!==id;});
+      if(sceneId===id) sceneId=null; saveQueue(); renderQueue(); renderSceneOptions(); toast("Dihapus dari antrean"); };
+    card.querySelector(".act-scene").onclick=function(){ activateScene(id,false); switchTab("scene"); };
+    card.querySelector(".act-pack").onclick=function(){ $("pack-"+id).classList.toggle("open"); };
+    card.querySelector(".liveat").onchange=function(e){ var v=parseWIB(e.target.value);
+      if(!isNaN(v)){ it.liveAt=v; delete activated[id]; saveQueue(); renderQueue(); toast("Jam Premiere diatur "+jamWIB(v)+" WIB"); } };
+    var pm=card.querySelector(".pkg-mode"), pl=card.querySelector(".pkg-lang");
+    pm.onchange=function(){ it.mode=pm.value; saveQueue(); renderQueue(); $("pack-"+id).classList.add("open"); };
+    pl.onchange=function(){ it.lang=pl.value; saveQueue(); renderQueue(); $("pack-"+id).classList.add("open"); };
+    var up=uploadTimes()[id], pkg=buildPackage(it,up);
+    var cj=card.querySelector(".act-copyjam"); if(cj) cj.onclick=function(){ copyText(pkg.copyJam,"Jam tersalin: "+pkg.copyJam); };
+    card.querySelector(".act-copyjamlive").onclick=function(){ copyText(pkg.copyJamLive,"Jam Premiere tersalin: "+pkg.copyJamLive); };
+    card.querySelector(".act-copyall").onclick=function(){
+      copyText("JUDUL:\n"+pkg.title+"\n\nDESKRIPSI:\n"+pkg.desc+"\n\nTAGS:\n"+pkg.tags+"\n\nHASHTAG:\n"+pkg.hash+
+        "\n\nJAM PREMIERE (WIB): "+pkg.copyJamLive+" ("+tanggalWIB(it.liveAt)+")"+"\nKICK-OFF: "+tanggalWIB(it.kickoff)+" "+jamWIB(it.kickoff)+" WIB",
+        "Paket lengkap tersalin"); };
+    card.querySelectorAll(".act-copyfield").forEach(function(b){ b.onclick=function(){ copyText(b.dataset.text,"Tersalin"); }; });
+  });
+  updateNextBar();
+}
+function packField(label,text){
+  return '<div class="field"><div class="fh"><b>'+esc(label)+'</b><button class="btn small ghost act-copyfield" type="button" data-text="'+esc(text)+'">Salin</button></div>'+
+    '<div class="ro">'+esc(text)+"</div></div>";
+}
+
+/* ===== berikutnya + otomatis live ===== */
+function nextEvent(){
+  var now=Date.now(), ups=uploadTimes(), best=null;
+  queue.forEach(function(it){
+    [["Premiere tayang otomatis",it.liveAt],["Kick-off",it.kickoff]].forEach(function(ev){
+      if(ev[1]>now && (!best||ev[1]<best.at)) best={label:ev[0],at:ev[1],it:it}; }); });
+  return best;
+}
+function updateNextBar(){
+  var ev=nextEvent(), bar=$("nextBar");
+  if(!ev){ bar.hidden=true; return; }
+  bar.hidden=false;
+  $("nextLbl").textContent="Berikutnya — "+ev.label;
+  $("nextWhat").textContent=ev.it.home+" vs "+ev.it.away;
+  $("nextWhen").textContent=tanggalWIB(ev.at)+" pukul "+jamWIB(ev.at)+" WIB • "+ev.it.league;
+  $("nextCount").textContent=durText(ev.at-Date.now());
+}
+function beep(){
+  if(!$("soundOn").checked) return;
+  try{ audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    [0,0.35,0.7].forEach(function(off,i){ var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type="sine"; o.frequency.value=i===2?1320:880; g.gain.setValueAtTime(0.22,audioCtx.currentTime+off);
+      g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+off+0.32);
+      o.connect(g); g.connect(audioCtx.destination); o.start(audioCtx.currentTime+off); o.stop(audioCtx.currentTime+off+0.35); });
+  }catch(e){}
+}
+function notify(title,body){
+  if("Notification" in window && Notification.permission==="granted"){
+    try{ new Notification(title,{body:body}); }catch(e){} }
+}
+var pageLoadAt=Date.now();
+function checkAutoLive(){
+  var now=Date.now();
+  queue.forEach(function(it){
+    if(!activated[it.id] && now>=it.liveAt && now<it.kickoff+2*3600e3){
+      activated[it.id]=1;
+      if(it.liveAt<pageLoadAt-5000){ sceneId=it.id; renderSceneOptions(); return; }
+      activateScene(it.id,true); switchTab("scene"); beep();
+      notify("Premiere mulai tayang — Candil Pro Studio", it.home+" vs "+it.away+" • Kick-off "+jamWIB(it.kickoff)+" WIB.");
+      toast("Premiere mulai tayang: "+it.home+" vs "+it.away);
+      renderQueue();
+    } });
+}
+
+/* ===== scene OBS ===== */
+function sceneItem(){ return queue.find(function(q){return q.id===sceneId;}) || queueSorted()[0] || null; }
+function renderSceneOptions(){
+  var sel=$("sceneSel"), items=queueSorted();
+  sel.innerHTML=items.length
+    ? items.map(function(it){ return '<option value="'+it.id+'">'+esc(it.home+" vs "+it.away+" — "+jamWIB(it.kickoff)+" WIB")+"</option>"; }).join("")
+    : '<option value="">Antrean kosong — tambah pertandingan dulu</option>';
+  var cur=sceneItem(); if(cur){ sceneId=cur.id; sel.value=cur.id; }
+  renderScene();
+}
+function activateScene(id,auto){
+  sceneId=id; renderSceneOptions();
+  if(auto){ var st=$("stage");
+    if(st.requestFullscreen) st.requestFullscreen().catch(function(){ toast("Scene aktif — tekan Fullscreen Scene bila perlu"); }); }
+}
+function matchMinute(it){
+  var st=Number(it.state||0);
+  if(st===2) return "HT"; if(st===-1) return "FT";
+  if(st===1||st===3){ if(!it.startTime) return st===1?"1ST":"2ND";
+    var sec=Math.max(0,Math.floor((Date.now()-it.startTime)/1000)); if(st===3) sec+=45*60;
+    return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0"); }
+  return jamWIB(it.kickoff)+" WIB";
+}
+var infoIdx=0;
+function renderScene(){
+  var it=sceneItem(), now=Date.now();
+  $("scClock").textContent=jamDetikWIB(now);
+  $("scClockDate").textContent=tanggalWIB(now)+" WIB";
+  if(!it){
+    $("scHome").textContent="Tim Kandang"; $("scAway").textContent="Tim Tandang";
+    $("scComp").textContent="Candil Pro Studio"; $("scDate").textContent="Tambah pertandingan ke antrean untuk mulai";
+    $("scScore").textContent="VS"; $("scMinute").textContent="--:--";
+    $("scCountWrap").style.display="none"; $("scInfoV").textContent="Pilih pertandingan dari antrean";
+    return; }
+  var st=itemStatus(it,now), ups=uploadTimes(), up=ups[it.id];
+  $("scHome").textContent=it.home; $("scAway").textContent=it.away;
+  $("scBugHome").textContent=shortName(it.home); $("scBugAway").textContent=shortName(it.away);
+  setImg($("scHomeLogo"),it.homeLogo,shortName(it.home)); setImg($("scAwayLogo"),it.awayLogo,shortName(it.away));
+  setImg($("scBugHomeLogo"),it.homeLogo,shortName(it.home)); setImg($("scBugAwayLogo"),it.awayLogo,shortName(it.away));
+  setImg($("scCompLogo"),it.leagueLogo,"⚽");
+  $("scComp").textContent=it.league||"Candil Pro Studio";
+  $("scDate").textContent=tanggalWIB(it.kickoff)+" • Kick-off "+jamWIB(it.kickoff)+" WIB";
+  var started=Number(it.state||0)!==0;
+  $("scScore").textContent=started? (it.homeScore==null?0:it.homeScore)+" - "+(it.awayScore==null?0:it.awayScore) : "VS";
+  $("scBugHomeScore").textContent=started? (it.homeScore==null?0:it.homeScore) : "-";
+  $("scBugAwayScore").textContent=started? (it.awayScore==null?0:it.awayScore) : "-";
+  var mn=matchMinute(it);
+  $("scMinute").textContent=mn; $("scBugTime").textContent=mn;
+  var badge=$("scLiveBadge");
+  if(st.k==="live"){ badge.classList.remove("wait"); $("scLiveText").textContent="PREMIERE"; }
+  else if(st.k==="done"){ badge.classList.add("wait"); $("scLiveText").textContent="SELESAI"; }
+  else { badge.classList.add("wait"); $("scLiveText").textContent=st.k==="ready"?"SEGERA PREMIERE":"JADWAL"; }
+  if(now<it.liveAt){ $("scCountWrap").style.display=""; $("scCountLbl").textContent="Premiere tayang dalam";
+    $("scCount").textContent=durText(it.liveAt-now); }
+  else if(now<it.kickoff){ $("scCountWrap").style.display=""; $("scCountLbl").textContent="Kick-off dalam";
+    $("scCount").textContent=durText(it.kickoff-now); }
+  else $("scCountWrap").style.display="none";
+  var infos=[["Jadwal",tanggalWIB(it.kickoff)+" • "+jamWIB(it.kickoff)+" WIB"],
+             ["Jam Premiere",jamWIB(it.liveAt)+" WIB"],
+             ["Kick-off",jamWIB(it.kickoff)+" WIB"],
+             ["Kompetisi",it.league||"—"]];
+  var inf=infos[infoIdx%infos.length];
+  $("scInfoK").textContent=inf[0]; $("scInfoV").textContent=inf[1];
+  fitStage();
+}
+function fitStage(){
+  var st=$("stage"), w=st.clientWidth||960;
+  st.style.fontSize=Math.min(30,Math.max(5.5,w/64))+"px";
+  $("scBrand").style.fontSize="1.05em";
+  $("scBug").style.fontSize="1.25em";
+  $("scLiveBadge").style.fontSize="1.5em";
+  $("scClock").style.fontSize="1.9em"; $("scClockDate").style.fontSize="0.85em";
+  $("scCountLbl").style.fontSize="1em"; $("scCount").style.fontSize="3.6em";
+  $("scInfoV").style.fontSize="1.15em";
+  document.querySelector(".stage .compstrip").style.fontSize="1.25em";
+  $("scDate").style.fontSize="1.1em";
+  document.querySelectorAll(".stage .side .nm").forEach(function(n){ n.style.fontSize="1.55em"; });
+  $("scScore").style.fontSize="3.1em"; $("scMinute").style.fontSize="1.25em";
+}
+function refreshSceneScore(){
+  var it=sceneItem(); if(!it||!it.matchId) return;
+  var day=inputWIB(it.kickoff).slice(0,10);
+  fetchDay(day).then(function(rows){
+    var m=rows.find(function(x){return String(x.matchId)===String(it.matchId);});
+    if(m){ it.state=Number(m.state||0); it.homeScore=m.homeScore; it.awayScore=m.awayScore;
+      it.startTime=Number(m.startTime_t||0); saveQueue(); renderScene(); }
+  }).catch(function(){});
+}
+
+/* ===== ekspor ===== */
+function download(name,content,type){
+  var blob=new Blob([content],{type:type||"text/plain;charset=utf-8"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },400);
+}
+function scheduleText(){
+  var ups=uploadTimes();
+  return "JADWAL PREMIERE — CANDIL PRO STUDIO\n"+
+    queueSorted().map(function(it,i){ var up=ups[it.id];
+      return (i+1)+". "+it.home+" vs "+it.away+" ("+it.league+")\n"+
+        "   Kick-off : "+tanggalWIB(it.kickoff)+" "+jamWIB(it.kickoff)+" WIB\n"+
+        "   Premiere : "+tanggalWIB(it.liveAt)+" "+jamWIB(it.liveAt)+" WIB"; }).join("\n\n");
+}
+function exportCsv(){
+  var ups=uploadTimes();
+  function q(s){ return '"'+String(s).replace(/"/g,'""')+'"'; }
+  var rows=[["Pertandingan","Kompetisi","Kick-off (WIB)","Jam Premiere (WIB)","Tanggal Premiere","Mode","Judul"].join(",")];
+  queueSorted().forEach(function(it){ var up=ups[it.id], pkg=buildPackage(it,up);
+    rows.push([q(it.home+" vs "+it.away),q(it.league),q(tanggalWIB(it.kickoff)+" "+jamWIB(it.kickoff)),
+      q(jamWIB(it.liveAt)),q(tanggalWIB(it.liveAt)),q(it.mode),q(pkg.title)].join(",")); });
+  download("jadwal-premiere-candil-pro-studio.csv","\ufeff"+rows.join("\r\n"),"text/csv;charset=utf-8");
+  toast("CSV diunduh");
+}
+function icsDate(ts){ return new Date(ts).toISOString().replace(/[-:]/g,"").split(".")[0]+"Z"; }
+function exportIcs(){
+  var ups=uploadTimes(), lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Candil Pro Studio//Jadwal Live//ID"];
+  queueSorted().forEach(function(it){ var up=ups[it.id];
+    [["Premiere tayang: "+it.home+" vs "+it.away,it.liveAt,30],
+     ["Kick-off: "+it.home+" vs "+it.away+" ("+it.league+")",it.kickoff,120]].forEach(function(ev,j){
+      lines.push("BEGIN:VEVENT","UID:"+it.id+"-"+j+"@candil-pro-studio","DTSTAMP:"+icsDate(Date.now()),
+        "DTSTART:"+icsDate(ev[1]),"DTEND:"+icsDate(ev[1]+ev[2]*60000),
+        "SUMMARY:"+ev[0].replace(/,/g,"\\,"),
+        "DESCRIPTION:Kick-off "+tanggalWIB(it.kickoff)+" "+jamWIB(it.kickoff)+" WIB. Premiere "+jamWIB(it.liveAt)+" WIB.",
+        "BEGIN:VALARM","TRIGGER:-PT10M","ACTION:DISPLAY","DESCRIPTION:"+ev[0].replace(/,/g,"\\,"),"END:VALARM","END:VEVENT"); }); });
+  lines.push("END:VCALENDAR");
+  download("jadwal-premiere-candil-pro-studio.ics",lines.join("\r\n"),"text/calendar;charset=utf-8");
+  toast("Kalender .ics diunduh");
+}
+
+/* ===== tab & event ===== */
+function switchTab(name){
+  ["Jadwal","Scene","Panduan"].forEach(function(t){
+    $("tab"+t).hidden = t.toLowerCase()!==name;
+    $("btnTab"+t).classList.toggle("on",t.toLowerCase()===name); });
+  if(name!=="jadwal") $("stickyBar").style.display="none"; else updateSelInfo();
+  if(name==="scene"){ renderSceneOptions(); fitStage(); }
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+$("btnTabJadwal").onclick=function(){switchTab("jadwal");};
+$("btnTabScene").onclick=function(){switchTab("scene");};
+$("btnTabPanduan").onclick=function(){switchTab("panduan");};
+$("btnLoad").onclick=loadSchedule;
+$("leagueSel").onchange=renderMatches;
+$("searchBox").addEventListener("input",renderMatches);
+$("onlyUpcoming").onchange=renderMatches;
+$("dateStart").onchange=function(){ document.querySelectorAll("#quickDays button").forEach(function(b){b.classList.remove("on");}); };
+document.querySelectorAll("#quickDays button").forEach(function(b){ b.onclick=function(){
+  document.querySelectorAll("#quickDays button").forEach(function(x){x.classList.remove("on");});
+  b.classList.add("on"); $("dateStart").value=wibDateStr(parseInt(b.dataset.off,10)); loadSchedule(); }; });
+$("btnClearSel").onclick=function(){ selected={}; renderMatches(); };
+$("btnAddQueue").onclick=function(){
+  var items=Object.keys(selected).map(function(id){ return matchToItem(selected[id]); })
+    .sort(function(a,b){return a.kickoff-b.kickoff;});
+  selected={}; renderMatches(); addToQueue(items); };
+$("btnManual").onclick=function(){
+  var home=$("mHome").value.trim(), away=$("mAway").value.trim(), ko=parseWIB($("mKick").value);
+  if(!home||!away||isNaN(ko)){ toast("Isi tim kandang, tim tandang, dan kick-off dulu"); return; }
+  addToQueue([{ id:"manual"+Date.now(), matchId:null, home:home, away:away,
+    league:$("mLeague").value.trim()||"Pertandingan", homeLogo:"", awayLogo:"", leagueLogo:"",
+    kickoff:ko, liveAt:ko-20*60000, premiere:1, mode:$("modeSel").value, lang:$("langSel").value,
+    state:0, homeScore:null, awayScore:null, startTime:0 }]);
+  $("mHome").value=""; $("mAway").value=""; };
+$("btnClear").onclick=function(){ if(!queue.length) return;
+  queue=[]; sceneId=null; activated={}; saveQueue(); renderQueue(); renderSceneOptions(); toast("Antrean dikosongkan"); };
+$("btnCopyAll").onclick=function(){ if(!queue.length){toast("Antrean kosong");return;} copyText(scheduleText(),"Jadwal teks tersalin"); };
+$("btnCsv").onclick=function(){ if(!queue.length){toast("Antrean kosong");return;} exportCsv(); };
+$("btnIcs").onclick=function(){ if(!queue.length){toast("Antrean kosong");return;} exportIcs(); };
+$("btnNotif").onclick=function(){
+  if(!("Notification" in window)){ toast("Browser ini tidak mendukung notifikasi"); return; }
+  Notification.requestPermission().then(function(p){
+    toast(p==="granted" ? "Notifikasi aktif — pengingat live akan muncul" : "Notifikasi belum diizinkan, bunyi tetap jalan"); }); };
+$("sceneSel").onchange=function(e){ sceneId=e.target.value; renderScene(); };
+$("btnFull").onclick=function(){ var st=$("stage");
+  if(document.fullscreenElement) document.exitFullscreen();
+  else if(st.requestFullscreen) st.requestFullscreen().catch(function(){ toast("Fullscreen ditolak browser"); }); };
+$("btnSceneRefresh").onclick=function(){ refreshSceneScore(); toast("Skor scene diperbarui"); };
+document.addEventListener("keydown",function(e){
+  if(e.key.toLowerCase()==="h" && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){
+    document.body.classList.toggle("scene-only"); fitStage(); } });
+window.addEventListener("resize",fitStage);
+
+/* ===== mulai ===== */
+var params=new URLSearchParams(location.search);
+$("dateStart").value=wibDateStr(0);
+renderQueue(); renderSceneOptions(); loadSchedule();
+$("wallJam").textContent=jamDetikWIB(Date.now())+" WIB"; $("wallTgl").textContent=tanggalWIB(Date.now());
+if(params.get("scene")==="1"){ document.body.classList.add("scene-only"); switchTab("scene"); }
+setInterval(function(){
+  var now=Date.now();
+  $("wallJam").textContent=jamDetikWIB(now)+" WIB";
+  $("wallTgl").textContent=tanggalWIB(now);
+  updateNextBar(); checkAutoLive();
+  document.querySelectorAll("[data-count]").forEach(function(el){
+    var at=+el.dataset.count;
+    el.innerHTML=esc(el.dataset.label)+' dalam <span>'+durShort(at-now)+"</span>"; });
+  if(!$("tabScene").hidden || document.body.classList.contains("scene-only")) renderScene();
+},1000);
+setInterval(function(){ infoIdx++; },6000);
+setInterval(refreshSceneScore,30000);
+setInterval(function(){ renderQueue(); },60000);
+</script>
+<a href="../" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#0f172a;color:#fff;padding:8px 14px;border-radius:999px;font:600 13px system-ui;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.25)">← Tools Candil</a></body>
+</html>
