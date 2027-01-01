@@ -52,6 +52,11 @@ button:disabled{opacity:.55;cursor:wait}
 
 .tab.kompetisi[aria-selected="true"]{background:linear-gradient(135deg,#6d28d9,#0ea5e9);box-shadow:0 10px 26px rgba(109,40,217,.3)}
 .tab.klasemen[aria-selected="true"]{background:linear-gradient(135deg,#047857,#22c55e);box-shadow:0 10px 26px rgba(34,197,94,.3)}
+.src-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.src-tab{border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--muted);font:inherit;font-weight:800;padding:11px 8px;cursor:pointer}
+.src-tab[aria-selected="true"]{background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff;border-color:transparent;box-shadow:0 8px 22px rgba(245,158,11,.3)}
+.badge.utama{background:#fef3c7;color:#92400e}
+body.mode-klasemen .src-tabs{display:none}
 .kompetisi-only,.klasemen-only{display:none}
 body.mode-kompetisi .kompetisi-only{display:block}
 body.mode-klasemen .klasemen-only{display:block}
@@ -339,6 +344,10 @@ footer{text-align:center;color:#7c8aa0;font-size:12px;margin-top:28px;letter-spa
           <p class="hint" id="standStatus" role="status" aria-live="polite">Memuat klasemen…</p>
           <p class="hint"><strong><span class="flag" aria-hidden="true"><span class="flag-code">ID</span><img src="https://flagcdn.com/w40/id.png" srcset="https://flagcdn.com/w80/id.png 2x" alt="" loading="lazy" onerror="this.remove()"></span>Indonesia: Liga 1 ada di urutan pertama</strong> pada barisan ikon liga di atas dan langsung dimuat otomatis saat tab Klasemen dibuka. Daftar kompetisi urut A–Z dengan bendera negara. Kesulitan mencari liga? Ketik negara atau nama liganya di kolom <strong>Cari Kompetisi</strong> (mis. Indonesia, Inggris, Premier), pilihan langsung tersaring, lalu tekan Enter untuk memilih hasil pertama — tidak perlu memuat daftar pertandingan dulu. Liga besar diambil dari API klasemen resmi. Liga 1 dan liga lain dirakit dari data klasemen tiap tim di API pertandingan (laga sepekan terakhir diambil langsung oleh tab ini), peringkatnya diurutkan dari poin, selisih gol, dan gol memasukkan, lalu divalidasi (poin dan selisih gol harus konsisten) — tabel yang tidak konsisten tidak ditampilkan. Untuk tabel lengkap, ukuran Portrait / Story paling lega; ukuran YouTube tampil dua kolom.</p>
         </div>
+        <div class="src-tabs" role="tablist" aria-label="Sumber data pertandingan">
+          <button class="src-tab" id="srcUtama" role="tab" aria-selected="true" type="button">★ Utama <span id="srcUtamaCount"></span></button>
+          <button class="src-tab" id="srcSemua" role="tab" aria-selected="false" type="button">Semua Jadwal <span id="srcSemuaCount"></span></button>
+        </div>
         <div class="search-wrap single-only" id="searchWrap">
           <div class="field"><label for="leagueFilter">Kompetisi (A–Z + Bendera Negara)</label>
             <select id="leagueFilter"><option value="">Semua kompetisi</option></select>
@@ -348,7 +357,7 @@ footer{text-align:center;color:#7c8aa0;font-size:12px;margin-top:28px;letter-spa
           <input id="searchInput" type="search" autocomplete="off" placeholder="Ketik tim, negara, atau liga… mis. Persebaya, Indonesia, Inggris">
         </div>
         <div class="match-list single-only" id="matchList" aria-live="polite"></div>
-        <p class="hint single-only">Daftar mengikuti tab aktif: tab <strong>Jadwal</strong> hanya laga belum mulai (10 hari ke depan), tab <strong>Hasil</strong> hanya laga selesai (3 hari terakhir). Saring dulu lewat <strong>Kompetisi (A–Z + bendera negara)</strong> atau ketik negara/nama liga di kolom cari, lalu klik pertandingan untuk mengisi form, logo, skor, pencetak gol, statistik, dan data penting lainnya otomatis. Semua kolom di bawah tetap bisa diedit manual.</p>
+        <p class="hint single-only">Tab <strong>★ Utama</strong> = laga pilihan dari data merge (diutamakan, tampil duluan), tab <strong>Semua Jadwal</strong> = semua laga tetap ada dengan laga ★ utama paling atas. Daftar mengikuti tab aktif: tab <strong>Jadwal</strong> laga belum mulai/live (10 hari ke depan), tab <strong>Hasil</strong> hanya laga selesai (3 hari terakhir). Saring dulu lewat <strong>Kompetisi (A–Z + bendera negara)</strong> atau ketik negara/nama liga di kolom cari, lalu klik pertandingan untuk mengisi form, logo, skor, pencetak gol, statistik, dan data penting lainnya otomatis. Semua kolom di bawah tetap bisa diedit manual.</p>
       </section>
 
       <section class="card single-only" aria-label="Data pertandingan">
@@ -833,6 +842,7 @@ var state = {
   detailError: "",       // pesan bila detail gagal dimuat (ditampilkan, tidak diam)
   currentMatch: null,    // laga terakhir yang diterapkan dari API
   leagueFilter: "",      // filter kompetisi tab Jadwal/Hasil ("" = semua)
+  source: "utama",       // utama = merge/schedules saja | semua = semua jadwal
   leagueFilterSig: "",   // tanda tangan opsi filter agar tidak dibangun ulang terus
   compType: "jadwal",    // jenis gambar per kompetisi: jadwal | hasil
   compLeague: "",
@@ -2966,6 +2976,7 @@ $("matchId").addEventListener("keydown", function(e){
 
 /* --- match list --- */
 var allMatches = [];
+var priorityIds = {}; /* id laga ★ utama dari merge/schedules?d=idn.score808pro.st */
 function fmtListTime(ms){
   if(!ms) return "";
   var d = new Date(ms);
@@ -2980,16 +2991,30 @@ function fmtListTime(ms){
 function matchesForMode(mode){
   var now = Date.now();
   var list = allMatches.filter(function(m){
+    if(state.source === "utama" && !priorityIds[m.id]) return false;
     return mode === "hasil"
       ? m.state === -1
-      : (m.state === 0 && m.timeMs > now);
+      : ((m.state === 0 && m.timeMs > now) || m.state > 0);
   });
   list.sort(function(a, b){
+    /* Di Semua Jadwal, laga ★ utama tetap paling atas. */
+    if(state.source !== "utama"){
+      var pa = priorityIds[a.id] ? 0 : 1, pb = priorityIds[b.id] ? 0 : 1;
+      if(pa !== pb) return pa - pb;
+    }
     return mode === "hasil"
       ? (b.timeMs || 0) - (a.timeMs || 0)
       : (a.timeMs || 0) - (b.timeMs || 0);
   });
   return list;
+}
+function setSource(src){
+  state.source = src;
+  state.leagueFilter = ""; state.leagueFilterSig = "";
+  $("srcUtama").setAttribute("aria-selected", src === "utama" ? "true" : "false");
+  $("srcSemua").setAttribute("aria-selected", src === "semua" ? "true" : "false");
+  if(allMatches.length) renderList();
+  if(state.mode === "kompetisi") populateCompControls(true);
 }
 /* Opsi filter kompetisi tab Jadwal/Hasil: urut A-Z dengan bendera
    negara, Indonesia di paling atas, lengkap jumlah laganya. */
@@ -3021,6 +3046,9 @@ function renderList(){
   var jadwal = matchesForMode("jadwal"), hasil = matchesForMode("hasil");
   $("tabJadwalCount").textContent = allMatches.length ? "(" + jadwal.length + ")" : "";
   $("tabHasilCount").textContent = allMatches.length ? "(" + hasil.length + ")" : "";
+  var utamaCount = allMatches.filter(function(m){ return priorityIds[m.id]; }).length;
+  $("srcUtamaCount").textContent = allMatches.length ? "(" + utamaCount + ")" : "";
+  $("srcSemuaCount").textContent = allMatches.length ? "(" + allMatches.length + ")" : "";
   if(state.mode === "kompetisi" || state.mode === "klasemen") return;
   var modeList = state.mode === "hasil" ? hasil : jadwal;
   populateLeagueFilter(modeList);
@@ -3036,20 +3064,20 @@ function renderList(){
   var shown = filtered.slice(0, 300);
   var modeLabel = state.mode === "hasil" ? "HASIL" : "JADWAL";
   var html = '<div class="match-list-head">' +
-    modeLabel + " (" + modeList.length + ") · Jadwal (" + jadwal.length + ") · Hasil (" + hasil.length + ")" +
+    (state.source === "utama" ? "★ UTAMA · " : "SEMUA JADWAL · ") + modeLabel + " (" + modeList.length + ") · Jadwal (" + jadwal.length + ") · Hasil (" + hasil.length + ")" +
     (state.leagueFilter ? " · " + leagueLabelHtml(state.leagueFilter) : "") +
     (q ? " — " + filtered.length + " cocok untuk “" + escapeHtml(q) + "”" : "") +
     " — KLIK UNTUK PAKAI" + (filtered.length > shown.length ? " (menampilkan " + shown.length + " pertama, pakai search untuk mempersempit)" : "") + "</div>";
   if(!shown.length)
     html += '<div class="match-list-head" style="border:0">' +
       (q || state.leagueFilter ? "Tidak ada pertandingan " + modeLabel.toLowerCase() + " yang cocok. Coba kata kunci / kompetisi lain, pilih Semua kompetisi, atau ganti tab Jadwal/Hasil."
-         : "Belum ada pertandingan " + modeLabel.toLowerCase() + " di daftar ini. Coba ganti tab Jadwal/Hasil atau muat ulang daftar.") +
+         : "Belum ada pertandingan " + modeLabel.toLowerCase() + " di daftar ini." + (state.source === "utama" ? " Coba tab Semua Jadwal — semua laga tetap ada di sana." : " Coba ganti tab Jadwal/Hasil atau muat ulang daftar.")) +
       "</div>";
   html += '<div class="match-scroll">';
   shown.forEach(function(m){
     var idx = allMatches.indexOf(m);
-    var badge = m.state === -1 ? '<span class="badge ft">SELESAI</span>'
-      : (m.state > 0 ? '<span class="badge live">LIVE</span>' : '<span class="badge next">JADWAL</span>');
+    var badge = (priorityIds[m.id] ? '<span class="badge utama">★ UTAMA</span>' : '') + (m.state === -1 ? '<span class="badge ft">SELESAI</span>'
+      : (m.state > 0 ? '<span class="badge live">LIVE</span>' : '<span class="badge next">JADWAL</span>'));
     var score = (m.state !== 0 && m.homeScore != null && m.awayScore != null)
       ? '<span class="score">' + m.homeScore + " - " + m.awayScore + "</span>" : "";
     html += '<button type="button" class="match-item" data-idx="' + idx + '" data-id="' + escapeHtml(m.id) + '">' +
@@ -3078,6 +3106,8 @@ $("leagueFilter").addEventListener("change", function(){
   state.leagueFilter = this.value;
   renderList();
 });
+$("srcUtama").addEventListener("click", function(){ setSource("utama"); });
+$("srcSemua").addEventListener("click", function(){ setSource("semua"); });
 
 var listLoading = false;
 function loadList(){
@@ -3087,10 +3117,17 @@ function loadList(){
   btn.disabled = true; btn.textContent = "Memuat daftar pertandingan…";
   setStatus("loading", "Mengambil daftar pertandingan dari API (hasil 3 hari terakhir + jadwal 10 hari ke depan)…");
   var jobs = [];
-  // merge/schedules (JSON)
-  jobs.push(apiFetch(API_BASE + "/merge/schedules?d=idn.tigoals246.com&lang=4", false)
-    .then(function(json){ var out = []; collectMatches(json, out, 0); return out; })
-    .catch(function(){ return []; }));
+  // ★ Utama: merge/schedules (JSON) — d wajib idn.score808pro.st.
+  // Hanya field jadwal/skor/logo yang diambil normalizeMatch;
+  // field video/server/stream tidak pernah dibawa.
+  jobs.push(apiFetch(API_BASE + "/merge/schedules?d=idn.score808pro.st&lang=4", false)
+    .then(function(json){
+      var out = []; collectMatches(json, out, 0);
+      priorityIds = {};
+      out.forEach(function(m){ if(m.id) priorityIds[m.id] = true; });
+      return out;
+    })
+    .catch(function(){ priorityIds = {}; return []; }));
   // score/schedules per day (MessagePack) — date MUST be the first param
   for(var off = -3; off <= 10; off++) jobs.push(fetchDayMatches(off));
   Promise.all(jobs).then(function(results){
@@ -3128,9 +3165,11 @@ function loadList(){
     renderList();
     if(state.mode === "kompetisi"){ populateCompControls(true); refresh(); }
     if(state.mode === "klasemen"){ populateStandControls(); ensureStandings(false); refresh(); }
-    setStatus("ok", "✅ Daftar dimuat: Jadwal (" + matchesForMode("jadwal").length +
-      ") laga belum mulai 10 hari ke depan · Hasil (" + matchesForMode("hasil").length +
-      ") laga selesai. Daftar mengikuti tab aktif — cari tim/kompetisi di kolom search, lalu klik laganya.");
+    if(!Object.keys(priorityIds).length && state.source === "utama") setSource("semua");
+    setStatus("ok", "✅ Daftar dimuat: ★ Utama (" +
+      allMatches.filter(function(m){ return priorityIds[m.id]; }).length +
+      ") laga merge diutamakan · Semua Jadwal (" + allMatches.length +
+      ") laga tetap ada. Daftar mengikuti tab aktif — cari tim/kompetisi di kolom search, lalu klik laganya.");
   });
 }
 $("listBtn").addEventListener("click", loadList);
@@ -4120,6 +4159,7 @@ $("standReload").addEventListener("click", function(){
 
 /* ================= INIT ================= */
 refresh();
+loadList(); /* ★ Utama (merge) langsung tampil, Semua Jadwal tetap ada */
 syncLogos();
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ draw(); });
 </script>
