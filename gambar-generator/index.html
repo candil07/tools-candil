@@ -263,7 +263,7 @@ body.obs-only .tc-nav,body.scene-only .tc-nav{display:none!important}@media prin
   <div class="tabs" role="tablist" aria-label="Mode generator">
     <button class="tab" id="tabJadwal" role="tab" aria-selected="true" type="button">📅 Jadwal <span id="tabJadwalCount"></span> <small>sebelum pertandingan</small></button>
     <button class="tab hasil" id="tabHasil" role="tab" aria-selected="false" type="button">🏆 Hasil <span id="tabHasilCount"></span> <small>skor akhir / full time</small></button>
-    <button class="tab kompetisi" id="tabKompetisi" role="tab" aria-selected="false" type="button">🏟️ Kompetisi <small>semua laga satu liga</small></button>
+    <button class="tab kompetisi" id="tabKompetisi" role="tab" aria-selected="false" type="button">🏟️ Kompetisi <small>satu liga / beda liga</small></button>
     <button class="tab klasemen" id="tabKlasemen" role="tab" aria-selected="false" type="button">📊 Klasemen <small>tabel sementara liga</small></button>
   </div>
 
@@ -307,8 +307,9 @@ body.obs-only .tc-nav,body.scene-only .tc-nav{display:none!important}@media prin
               <option value="10">10 laga — untuk portrait / story</option>
               <option value="12">12 laga — padat</option>
             </select></div>
+          <label class="toggle-row" for="compMulti"><input type="checkbox" id="compMulti"><span>☑️ Tandai match beda liga — campur laga dari beberapa kompetisi dalam satu gambar</span></label>
           <div class="comp-check" id="compCheck"></div>
-          <p class="hint">Centang laga yang mau ditampilkan. Gambar dan caption memakai laga yang sama, urut jam kick-off (jadwal) atau terbaru dulu (hasil). Semua jam WIB.</p>
+          <p class="hint" id="compHint">Centang laga yang mau ditampilkan. Gambar dan caption memakai laga yang sama, urut jam kick-off (jadwal) atau terbaru dulu (hasil). Semua jam WIB. Nyalakan <strong>Tandai match beda liga</strong> untuk mencentang laga dari liga lain juga: ketik nama liga/tim di kolom cari di atas, centang laganya, lalu cari liga berikutnya — centangan sebelumnya tetap tersimpan.</p>
         </div>
         <div class="klasemen-only" id="standPanel">
           <div class="field stand-search"><label for="standSearch">Cari Kompetisi — Negara / Nama Liga</label>
@@ -857,6 +858,7 @@ var state = {
   compDate: "",
   compLimit: 8,
   compSelected: {},      // key laga -> true/false untuk gambar kompetisi
+  compMulti: false,      // true = tandai match beda liga (campuran)
   standKey: "agg:1122",  // kompetisi klasemen terpilih: agg:<leagueId> | api:<leagueId>
   standLimit: 0,         // 0 = semua tim
   standData: null,       // {key, leagueName, rows, source, loading, error}
@@ -1328,18 +1330,59 @@ function jakartaClock(ms){
     hour:"2-digit", minute:"2-digit" }).format(new Date(ms)).replace(":", ".");
 }
 function compKey(m){ return m.id || (m.home + "|" + m.away + "|" + m.timeMs); }
-function compFilteredMatches(){
-  if(typeof allMatches === "undefined" || !allMatches.length || !state.compLeague) return [];
+/* Semua laga yang boleh ditandai: satu kompetisi terpilih, atau —
+   bila "Tandai match beda liga" menyala — semua kompetisi. */
+function compBaseMatches(){
+  if(typeof allMatches === "undefined" || !allMatches.length) return [];
+  if(!state.compMulti && !state.compLeague) return [];
   return matchesForMode(state.compType).filter(function(m){
-    if(m.league !== state.compLeague) return false;
+    if(!state.compMulti && m.league !== state.compLeague) return false;
     if(state.compDate && jakartaKey(m.timeMs) !== state.compDate) return false;
     return true;
   });
 }
+/* Daftar centang: mode campuran disaring kolom cari (liga/tim) dan
+   dikelompokkan per liga A-Z agar mudah menandai liga lain. */
+function compFilteredMatches(){
+  var base = compBaseMatches();
+  if(!state.compMulti) return base;
+  var q = compSearchQuery().toLowerCase();
+  var list = q ? base.filter(function(m){
+    return matchesLeagueQuery(m.league, q) ||
+      (m.home + " " + m.away).toLowerCase().indexOf(q) !== -1;
+  }) : base;
+  return list.slice().sort(function(a, b){
+    var c = compareLeagueAZ({ league: a.league }, { league: b.league });
+    if(c) return c;
+    return state.compType === "hasil"
+      ? (b.timeMs || 0) - (a.timeMs || 0) : (a.timeMs || 0) - (b.timeMs || 0);
+  });
+}
 function compSelectedMatches(){
-  return compFilteredMatches().filter(function(m){
-    return state.compSelected[compKey(m)] !== false;
+  /* Mode campuran: hanya centangan eksplisit yang dihitung, supaya
+     laga liga lain yang belum pernah disentuh tidak ikut tampil.
+     Urutan gambar/caption selalu kronologis. */
+  return compBaseMatches().filter(function(m){
+    return state.compMulti
+      ? state.compSelected[compKey(m)] === true
+      : state.compSelected[compKey(m)] !== false;
+  }).sort(function(a, b){
+    return state.compType === "hasil"
+      ? (b.timeMs || 0) - (a.timeMs || 0) : (a.timeMs || 0) - (b.timeMs || 0);
   }).slice(0, state.compLimit);
+}
+function compDistinctLeagues(matches){
+  var seen = {}, out = [];
+  (matches || []).forEach(function(m){
+    if(m.league && !seen[m.league]){ seen[m.league] = true; out.push(m.league); }
+  });
+  return out;
+}
+function compTitleLeague(matches){
+  var leagues = compDistinctLeagues(matches);
+  if(leagues.length > 1)
+    return state.lang === "id" ? "Pilihan Laga Beda Liga" : "Selected Matches";
+  return leagues[0] || state.compLeague || clean($("league").value) || "Football";
 }
 /* Rentang tanggal ringkas untuk pill header: "Jumat, 26 Desember 2026",
    "25-26 Desember 2026", atau "30 Des 2026 - 2 Jan 2027". */
@@ -1423,7 +1466,8 @@ function drawCompetition(){
   var c = ctx;
   var hasil = state.compType === "hasil";
   var matches = compSelectedMatches();
-  var league = state.compLeague || clean($("league").value) || "Football";
+  var league = compTitleLeague(matches);
+  var compMixed = compDistinctLeagues(matches).length > 1;
   c.clearRect(0, 0, W, H);
   c.textAlign = "center"; c.textBaseline = "middle";
   drawBackground(c, W, H, th, v);
@@ -1437,7 +1481,8 @@ function drawCompetition(){
   roundRect(c, margin, topY - 16 * v, 6 * v, 32 * v, 3 * v); c.fill();
   c.font = "800 " + 27 * v + "px " + SANS;
   c.fillStyle = "rgba(255,255,255,.92)";
-  var topLabel = state.lang === "id" ? "PER KOMPETISI" : "BY COMPETITION";
+  var topLabel = compMixed ? (state.lang === "id" ? "PILIHAN LAGA" : "SELECTED MATCHES")
+    : (state.lang === "id" ? "PER KOMPETISI" : "BY COMPETITION");
   drawSpacedTextLeft(c, topLabel, margin + 22 * v, topY + 1 * v, 4 * v);
 
   var modeLabel = hasil ? "FULL TIME" : (state.lang === "id" ? "JADWAL" : "FIXTURES");
@@ -1606,6 +1651,13 @@ function drawCompetition(){
       awayNameLeft = visualCenter + centerW / 2 + 14 * v;
       nameW = Math.max(90 * v, homeNameRight - (homeLogoX + logoR + 12 * v));
 
+      if(compMixed){
+        c.font = "800 " + Math.min(20 * v, rowH * 0.20) + "px " + SANS;
+        c.fillStyle = th.accent;
+        c.textAlign = "center";
+        c.fillText(truncateText(c, m.league.toUpperCase(), rowW - timeW - 60 * v),
+          visualCenter, y + Math.max(15 * v, rowH * 0.16));
+      }
       drawLogo(c, getCompLogo(m.homeLogo), m.home, homeLogoX, cy, logoR, th);
       drawLogo(c, getCompLogo(m.awayLogo), m.away, awayLogoX, cy, logoR, th);
 
@@ -1733,7 +1785,7 @@ function updateFileName(d){
   if(state.mode === "klasemen"){
     name = "klasemen-" + fileSlug(standLeagueName()) + ".png";
   } else if(state.mode === "kompetisi"){
-    var league = state.compLeague || d.league;
+    var league = compTitleLeague(compSelectedMatches());
     name = (state.compType === "hasil" ? "hasil" : "jadwal") +
       "-kompetisi-" + fileSlug(league) +
       (state.compDate ? "-" + state.compDate : "") + ".png";
@@ -2062,8 +2114,9 @@ function captions(){
    gambar, satu laga satu baris, tanpa pengulangan nama kompetisi. */
 function compCaptions(){
   var lang = state.lang, hasil = state.compType === "hasil";
-  var league = state.compLeague || clean($("league").value) || "Football";
   var matches = compSelectedMatches();
+  var league = compTitleLeague(matches);
+  var compMixed = compDistinctLeagues(matches).length > 1;
   var modeLabel = hasil ? "Mode Kompetisi — Hasil" : "Mode Kompetisi — Jadwal";
   if(!matches.length){
     var empty = lang === "id"
@@ -2078,10 +2131,11 @@ function compCaptions(){
   var multiDate = Object.keys(keys).length > 1;
   var lines = matches.map(function(m){
     var prefix = multiDate ? shortDateLabel(m.timeMs, lang) + ", " : "";
+    var leagueSuffix = compMixed ? " (" + m.league + ")" : "";
     return hasil
       ? prefix + m.home + " " + (m.homeScore != null ? m.homeScore : "-") +
-        "-" + (m.awayScore != null ? m.awayScore : "-") + " " + m.away
-      : prefix + jakartaClock(m.timeMs) + " WIB — " + m.home + " vs " + m.away;
+        "-" + (m.awayScore != null ? m.awayScore : "-") + " " + m.away + leagueSuffix
+      : prefix + jakartaClock(m.timeMs) + " WIB — " + m.home + " vs " + m.away + leagueSuffix;
   });
   var seed = league + "|" + state.compType + "|" + (matches[0] ? compKey(matches[0]) : "");
   var title = hasil
@@ -2104,11 +2158,12 @@ function compCaptions(){
     ? (lang === "id" ? "#hasilbola" : "#results")
     : (lang === "id" ? "#jadwalbola" : "#fixtures");
   var sportTag = brandCfg().tag;
-  var tagsFb = hashtagsFor([modeTag, leagueTag(league), sportTag], 3);
-  var tagsIg = hashtagsFor([modeTag, leagueTag(league), sportTag,
+  var compTag = compMixed ? "#ligabola" : leagueTag(league);
+  var tagsFb = hashtagsFor([modeTag, compTag, sportTag], 3);
+  var tagsIg = hashtagsFor([modeTag, compTag, sportTag,
     lang === "id" ? "#jadwalpertandingan" : "#matchday"], 5);
-  var tagsX = hashtagsFor([leagueTag(league), modeTag], 2);
-  var tagsYt = hashtagsFor([modeTag, leagueTag(league), sportTag], 3);
+  var tagsX = hashtagsFor([compTag, modeTag], 2);
+  var tagsYt = hashtagsFor([modeTag, compTag, sportTag], 3);
   var listText = lines.join("\n");
   var head = title + (dateLabel ? "\n" + dateLabel : "");
 
@@ -3229,7 +3284,11 @@ function compLeagueOptions(query){
 }
 function resetCompSelection(){
   state.compSelected = {};
-  compFilteredMatches().forEach(function(m, i){
+  var base = compBaseMatches().slice().sort(function(a, b){
+    return state.compType === "hasil"
+      ? (b.timeMs || 0) - (a.timeMs || 0) : (a.timeMs || 0) - (b.timeMs || 0);
+  });
+  base.forEach(function(m, i){
     state.compSelected[compKey(m)] = i < state.compLimit;
   });
 }
@@ -3277,7 +3336,7 @@ function populateCompControls(resetSelection){
 
   var dates = [];
   matchesForMode(state.compType).forEach(function(m){
-    if(m.league !== state.compLeague) return;
+    if(!state.compMulti && m.league !== state.compLeague) return;
     var k = jakartaKey(m.timeMs);
     if(k && dates.indexOf(k) === -1) dates.push(k);
   });
@@ -3289,7 +3348,7 @@ function populateCompControls(resetSelection){
       escapeHtml(dateParts(k, "id").full) + "</option>";
   }).join("");
 
-  var hasSelection = compFilteredMatches().some(function(m){
+  var hasSelection = compBaseMatches().some(function(m){
     return Object.prototype.hasOwnProperty.call(state.compSelected, compKey(m));
   });
   if(resetSelection || !hasSelection) resetCompSelection();
@@ -3300,25 +3359,40 @@ function renderCompChecklist(){
   if(!box) return;
   var filtered = compFilteredMatches();
   var selected = compSelectedMatches();
-  if(!state.compLeague || !filtered.length){
+  var tickedTotal = compBaseMatches().filter(function(m){
+    return state.compMulti ? state.compSelected[compKey(m)] === true
+      : state.compSelected[compKey(m)] !== false;
+  }).length;
+  if((!state.compMulti && !state.compLeague) || !filtered.length){
     box.innerHTML = '<div class="comp-check-head"><span>' +
-      (state.compLeague
+      (state.compLeague || state.compMulti
         ? "Tidak ada laga " + (state.compType === "hasil" ? "hasil" : "jadwal") +
-          " untuk kompetisi/tanggal ini. Coba tanggal lain atau ganti jenis gambar."
+          " untuk kompetisi/tanggal/pencarian ini. Coba tanggal atau kata cari lain."
         : "Daftar laga kompetisi akan muncul di sini setelah daftar pertandingan dimuat.") +
       "</span></div>";
     return;
   }
-  var shown = filtered.slice(0, 60);
-  var html = '<div class="comp-check-head"><span>' +
-    leagueLabelHtml(state.compLeague) + " — " +
-    selected.length + " dari " + filtered.length + " laga tampil di gambar &amp; caption</span>" +
+  var shown = filtered.slice(0, state.compMulti ? 150 : 60);
+  var headLabel = state.compMulti
+    ? "☑️ Beda liga — " + compDistinctLeagues(selected).length + " liga terpilih"
+    : leagueLabelHtml(state.compLeague);
+  var html = '<div class="comp-check-head"><span>' + headLabel + " — " +
+    selected.length + " laga tampil di gambar &amp; caption" +
+    (tickedTotal > selected.length
+      ? " (" + tickedTotal + " ditandai, maksimal " + state.compLimit + " tampil — naikkan Maksimal Laga)"
+      : "") + "</span>" +
     '<span><button type="button" id="compAll">Pilih awal</button> ' +
     '<button type="button" id="compNone">Kosongkan</button></span></div>' +
     '<div class="comp-scroll">';
+  var lastLeague = "";
   shown.forEach(function(m){
+    if(state.compMulti && m.league !== lastLeague){
+      lastLeague = m.league;
+      html += '<div class="comp-check-head"><span>' + leagueLabelHtml(m.league) + "</span></div>";
+    }
     var key = compKey(m);
-    var checked = state.compSelected[key] !== false;
+    var checked = state.compMulti ? state.compSelected[key] === true
+      : state.compSelected[key] !== false;
     var meta = fmtListTime(m.timeMs) +
       (state.compType === "hasil" && m.homeScore != null
         ? " · Skor " + m.homeScore + "-" + m.awayScore : "");
@@ -3331,7 +3405,7 @@ function renderCompChecklist(){
   html += "</div>";
   if(filtered.length > shown.length)
     html += '<div class="comp-check-head"><span>Menampilkan ' + shown.length +
-      " pertama — persempit lewat pilihan tanggal.</span></div>";
+      " pertama — persempit lewat kolom cari liga/tim atau pilihan tanggal. Centangan tetap tersimpan.</span></div>";
   box.innerHTML = html;
   box.querySelectorAll("[data-comp-key]").forEach(function(input){
     input.addEventListener("change", function(){
@@ -3345,7 +3419,7 @@ function renderCompChecklist(){
     resetCompSelection(); renderCompChecklist(); refresh();
   });
   if(noneBtn) noneBtn.addEventListener("click", function(){
-    compFilteredMatches().forEach(function(m){
+    compBaseMatches().forEach(function(m){
       state.compSelected[compKey(m)] = false;
     });
     renderCompChecklist(); refresh();
@@ -3360,9 +3434,26 @@ $("compType").addEventListener("change", function(){
 $("compLeague").addEventListener("change", function(){
   if(!this.value) return;
   state.compLeague = this.value;
-  state.compDate = "";
-  populateCompControls(true);
+  if(!state.compMulti) state.compDate = "";
+  populateCompControls(!state.compMulti);
   refresh();
+});
+$("compMulti").addEventListener("change", function(){
+  state.compMulti = this.checked;
+  if(state.compMulti){
+    /* Bekukan centangan liga sekarang jadi eksplisit; laga liga lain
+       mulai dari tidak tercentang, tinggal ditandai satu-satu. */
+    var keep = {};
+    compSelectedMatches().forEach(function(m){ keep[compKey(m)] = true; });
+    state.compSelected = keep;
+  } else {
+    resetCompSelection();
+  }
+  populateCompControls(false);
+  refresh();
+  toast(state.compMulti
+    ? "Mode beda liga nyala — cari liga lain lalu centang laganya ☑️"
+    : "Mode satu kompetisi lagi");
 });
 $("compSearch").addEventListener("input", function(){
   populateCompControls(false);
@@ -3373,18 +3464,18 @@ $("compSearch").addEventListener("keydown", function(e){
   var first = compLeagueOptions(compSearchQuery())[0];
   if(!first) return;
   state.compLeague = first.league;
-  state.compDate = "";
-  populateCompControls(true);
+  if(!state.compMulti) state.compDate = "";
+  populateCompControls(!state.compMulti);
   refresh();
 });
 $("compDate").addEventListener("change", function(){
   state.compDate = this.value;
-  populateCompControls(true);
+  populateCompControls(!state.compMulti);
   refresh();
 });
 $("compLimit").addEventListener("change", function(){
   state.compLimit = parseInt(this.value, 10) || 8;
-  resetCompSelection();
+  if(!state.compMulti) resetCompSelection();
   renderCompChecklist();
   refresh();
 });
