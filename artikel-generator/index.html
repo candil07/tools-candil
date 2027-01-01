@@ -63,6 +63,11 @@ small.note{color:#5b6779;line-height:1.5;display:block}
 .candil-artikel .candil-info-row{gap:10px;}
 }
 
+.kkb-flag{display:inline-flex;align-items:center;vertical-align:-3px;margin-right:6px;flex:0 0 auto}
+.kkb-flag img{width:22px;height:16px;object-fit:cover;border-radius:3px;border:1px solid rgba(16,35,63,.28);background:#fff;box-shadow:0 1px 2px rgba(16,35,63,.18)}
+.kkb-flag-fallback{display:none;align-items:center;justify-content:center;min-width:24px;height:16px;padding:0 4px;border-radius:3px;background:#0a2a5e;color:#fff;font-size:9.5px;font-weight:900;line-height:1}
+.kkb-flag.noimg img{display:none}.kkb-flag.noimg .kkb-flag-fallback{display:inline-flex}
+.match small{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
 </style><link rel="canonical" href="https://tools.tigoals.my.id/artikel-generator/"><meta property="og:title" content="Candil Artikel Generator — Artikel Blogspot Siap Copas"><meta property="og:description" content="Generator artikel jadwal dan hasil pertandingan siap copas ke Blogspot, lengkap dengan gambar, judul dan deskripsi SEO."><meta property="og:url" content="https://tools.tigoals.my.id/artikel-generator/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230f766e%27/%3E%3Ctext x=%2732%27 y=%2742%27 font-size=%2732%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27Arial%27 font-weight=%27bold%27%3EC%3C/text%3E%3C/svg%3E"><style>html,body{overflow-x:hidden}img{max-width:100%}*{box-sizing:border-box}</style></head><body>
 <header><h1>⚽ Candil Artikel Generator</h1><p>Artikel Blogspot siap copas untuk tigoals.candil.eu.org — target global English (utama) &amp; Indonesia, schema di template Blogger (artikel copas tanpa schema), FAQ tampil, aman AdSense, human friendly (satu benang cerita dari fakta API), statistik pertandingan di atas, format jam titik 18.18. CSS cukup dipasang sekali di template.</p></header>
 <div class="wrap"><div class="grid">
@@ -112,6 +117,384 @@ small.note{color:#5b6779;line-height:1.5;display:block}
 <div class="row"><button id="btnCopyHtml">Copy HTML Artikel</button><button id="btnCopyAll" class="alt">Copy Semua</button><span id="wordInfo" class="len"></span></div></div>
 <div class="card"><h2>PRATINJAU ARTIKEL</h2><div id="preview"><small>Pilih pertandingan dulu.</small></div></div>
 </div></div></div>
+<script>
+/* Bendera negara gambar flagcdn (bukan emoji, tampil di PC Windows) */
+window.KKB_LEAGUE=(function(){
+"use strict";
+function norm(s){
+  var t=String(s==null?"":s);
+  try{t=t.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch(e){}
+  return t.toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g," ").replace(/\s+/g," ").trim();
+}
+function escHtml(s){
+  return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+/* kode flagcdn: "ID" -> id, "GB-ENG" -> gb-eng, "EU" -> eu */
+function flagUrl(code){
+  if(!code)return"";
+  return "https://flagcdn.com/w40/"+String(code).toLowerCase()+".png";
+}
+/* badge teks cadangan: GB-ENG -> ENG, wilayah tanpa bendera -> singkatan */
+var REGION_BADGE={"Asia":"ASIA","Asia Tenggara":"ASEAN","Afrika":"CAF",
+  "Amerika":"AMR","Amerika Selatan":"AMS","Amerika Utara":"AMU",
+  "Oseania":"OFC","Dunia":"FIFA","Lainnya":"GLB"};
+function badgeText(code,country){
+  if(code)return String(code).split("-").pop().toUpperCase();
+  if(REGION_BADGE[country])return REGION_BADGE[country];
+  var ini=String(country||"").split(/\s+/).map(function(w){return w.charAt(0)}).join("").toUpperCase();
+  return ini.slice(0,3)||"GLB";
+}
+function flagHTMLFor(code,country){
+  var badge=escHtml(badgeText(code,country));
+  if(!code){
+    return '<span class="kkb-flag noimg" title="'+escHtml(country)+'"><span class="kkb-flag-fallback">'+badge+"</span></span>";
+  }
+  return '<span class="kkb-flag"><img src="'+flagUrl(code)+'" alt="Bendera '+escHtml(country)+
+    '" width="22" height="16" loading="lazy" onerror="this.parentNode.classList.add(\'noimg\')">'+
+    '<span class="kkb-flag-fallback">'+badge+"</span></span>";
+}
+/* kunci: nama negara ternormalisasi (ID + EN) -> [kode bendera, nama tampil] */
+var C={};
+function add(code,display,names){
+  names.split("|").forEach(function(n){C[norm(n)]=[code,display]});
+}
+add("ID","Indonesia","Indonesia|Indonesian");
+add("GB-ENG","Inggris","Inggris|England|English");
+add("GB-SCT","Skotlandia","Skotlandia|Scotland|Scottish");
+add("GB-WLS","Wales","Wales|Welsh");
+add("GB-NIR","Irlandia Utara","Irlandia Utara|Northern Ireland");
+add("GB","Britania Raya","Britania Raya|Inggris Raya|United Kingdom|Great Britain|UK");
+add("IE","Irlandia","Irlandia|Ireland|Republic of Ireland");
+add("ES","Spanyol","Spanyol|Spain|Spanish");
+add("IT","Italia","Italia|Italy|Italian");
+add("DE","Jerman","Jerman|Germany|German");
+add("FR","Prancis","Prancis|Perancis|France|French");
+add("NL","Belanda","Belanda|Netherlands|Holland|Dutch");
+add("PT","Portugal","Portugal|Portuguese");
+add("BE","Belgia","Belgia|Belgium|Belgian");
+add("TR","Turki","Turki|Turkey|Turkiye|Turkish");
+add("GR","Yunani","Yunani|Greece|Greek");
+add("RU","Rusia","Rusia|Russia|Russian");
+add("UA","Ukraina","Ukraina|Ukraine|Ukrainian");
+add("PL","Polandia","Polandia|Poland|Polish");
+add("CZ","Ceko","Ceko|Czechia|Czech Republic|Czech");
+add("SK","Slowakia","Slowakia|Slovakia|Slovak");
+add("HU","Hungaria","Hungaria|Hungary|Hungarian");
+add("RO","Rumania","Rumania|Romania|Romanian");
+add("BG","Bulgaria","Bulgaria|Bulgarian");
+add("HR","Kroasia","Kroasia|Croatia|Croatian");
+add("RS","Serbia","Serbia|Serbian");
+add("BA","Bosnia dan Herzegovina","Bosnia dan Herzegovina|Bosnia|Bosnia Herzegovina");
+add("SI","Slovenia","Slovenia|Slovenian");
+add("AT","Austria","Austria|Austrian");
+add("CH","Swiss","Swiss|Switzerland|Swiss");
+add("DK","Denmark","Denmark|Danish");
+add("SE","Swedia","Swedia|Sweden|Swedish");
+add("NO","Norwegia","Norwegia|Norway|Norwegian");
+add("FI","Finlandia","Finlandia|Finland|Finnish");
+add("IS","Islandia","Islandia|Iceland|Icelandic");
+add("EE","Estonia","Estonia|Estonian");
+add("LV","Latvia","Latvia|Latvian");
+add("LT","Lituania","Lituania|Lithuania|Lithuanian");
+add("BY","Belarus","Belarus|Belarusia");
+add("GE","Georgia","Georgia|Georgian");
+add("AM","Armenia","Armenia|Armenian");
+add("AZ","Azerbaijan","Azerbaijan|Azerbaijani");
+add("KZ","Kazakhstan","Kazakhstan|Kazakh");
+add("CY","Siprus","Siprus|Cyprus|Cypriot");
+add("MT","Malta","Malta|Maltese");
+add("LU","Luksemburg","Luksemburg|Luxembourg");
+add("AL","Albania","Albania|Albanian");
+add("MK","Makedonia Utara","Makedonia Utara|North Macedonia|Macedonia|Makedonia");
+add("ME","Montenegro","Montenegro");
+add("XK","Kosovo","Kosovo");
+add("MD","Moldova","Moldova|Moldovan");
+add("FO","Kepulauan Faroe","Kepulauan Faroe|Faroe Islands|Faroe");
+add("GI","Gibraltar","Gibraltar");
+add("AD","Andorra","Andorra");
+add("LI","Liechtenstein","Liechtenstein");
+add("SM","San Marino","San Marino");
+add("JP","Jepang","Jepang|Japan|Japanese");
+add("KR","Korea Selatan","Korea Selatan|South Korea|Korea Republic|Korea");
+add("KP","Korea Utara","Korea Utara|North Korea|Korea DPR");
+add("CN","Tiongkok","Tiongkok|China|Chinese|Cina");
+add("HK","Hong Kong","Hong Kong|Hongkong");
+add("TW","Taiwan","Taiwan|Chinese Taipei");
+add("VN","Vietnam","Vietnam|Viet Nam|Vietnamese");
+add("TH","Thailand","Thailand|Thai");
+add("MY","Malaysia","Malaysia|Malaysian");
+add("SG","Singapura","Singapura|Singapore");
+add("PH","Filipina","Filipina|Philippines|Philippine");
+add("MM","Myanmar","Myanmar|Burma");
+add("KH","Kamboja","Kamboja|Cambodia|Cambodian");
+add("LA","Laos","Laos|Lao");
+add("BN","Brunei","Brunei|Brunei Darussalam");
+add("TL","Timor Leste","Timor Leste|East Timor|Timor");
+add("IN","India","India|Indian");
+add("PK","Pakistan","Pakistan|Pakistani");
+add("BD","Bangladesh","Bangladesh");
+add("LK","Sri Lanka","Sri Lanka");
+add("NP","Nepal","Nepal|Nepalese");
+add("MV","Maladewa","Maladewa|Maldives");
+add("UZ","Uzbekistan","Uzbekistan|Uzbek");
+add("TM","Turkmenistan","Turkmenistan");
+add("KG","Kirgistan","Kirgistan|Kirgizstan|Kyrgyzstan|Kyrgyz");
+add("TJ","Tajikistan","Tajikistan|Tajik");
+add("AF","Afganistan","Afganistan|Afghanistan|Afghan");
+add("IR","Iran","Iran|Iranian");
+add("IQ","Irak","Irak|Iraq|Iraqi");
+add("SA","Arab Saudi","Arab Saudi|Saudi Arabia|Saudi");
+add("AE","Uni Emirat Arab","Uni Emirat Arab|United Arab Emirates|UAE|Emirat");
+add("QA","Qatar","Qatar|Qatari");
+add("KW","Kuwait","Kuwait|Kuwaiti");
+add("BH","Bahrain","Bahrain|Bahraini");
+add("OM","Oman","Oman|Omani");
+add("JO","Yordania","Yordania|Jordan|Jordanian");
+add("LB","Lebanon","Lebanon|Lebanese");
+add("SY","Suriah","Suriah|Syria|Syrian");
+add("PS","Palestina","Palestina|Palestine|Palestinian");
+add("YE","Yaman","Yaman|Yemen|Yemeni");
+add("IL","Israel","Israel|Israeli");
+add("MN","Mongolia","Mongolia|Mongolian");
+add("BT","Bhutan","Bhutan");
+add("MO","Makau","Makau|Macau|Macao");
+add("AU","Australia","Australia|Australian");
+add("NZ","Selandia Baru","Selandia Baru|New Zealand");
+add("FJ","Fiji","Fiji");
+add("PG","Papua Nugini","Papua Nugini|Papua New Guinea");
+add("SB","Kepulauan Solomon","Kepulauan Solomon|Solomon Islands");
+add("VU","Vanuatu","Vanuatu");
+add("PF","Tahiti","Tahiti|French Polynesia");
+add("NC","Kaledonia Baru","Kaledonia Baru|New Caledonia");
+add("WS","Samoa","Samoa");
+add("TO","Tonga","Tonga");
+add("GU","Guam","Guam");
+add("US","Amerika Serikat","Amerika Serikat|United States|USA|America|Amerika");
+add("CA","Kanada","Kanada|Canada|Canadian");
+add("MX","Meksiko","Meksiko|Mexico|Mexican");
+add("BR","Brasil","Brasil|Brazil|Brazilian");
+add("AR","Argentina","Argentina|Argentinian|Argentine");
+add("UY","Uruguay","Uruguay|Uruguayan");
+add("PY","Paraguay","Paraguay|Paraguayan");
+add("CL","Chili","Chili|Chile|Chilean");
+add("CO","Kolombia","Kolombia|Colombia|Colombian");
+add("PE","Peru","Peru|Peruvian");
+add("EC","Ekuador","Ekuador|Ecuador|Ecuadorian");
+add("BO","Bolivia","Bolivia|Bolivian");
+add("VE","Venezuela","Venezuela|Venezuelan");
+add("CR","Kosta Rika","Kosta Rika|Costa Rica");
+add("PA","Panama","Panama|Panamanian");
+add("HN","Honduras","Honduras");
+add("GT","Guatemala","Guatemala");
+add("SV","El Salvador","El Salvador");
+add("NI","Nikaragua","Nikaragua|Nicaragua");
+add("JM","Jamaika","Jamaika|Jamaica|Jamaican");
+add("HT","Haiti","Haiti|Haitian");
+add("DO","Republik Dominika","Republik Dominika|Dominican Republic|Dominika");
+add("TT","Trinidad dan Tobago","Trinidad dan Tobago|Trinidad Tobago|Trinidad");
+add("CU","Kuba","Kuba|Cuba|Cuban");
+add("PR","Puerto Riko","Puerto Riko|Puerto Rico");
+add("GY","Guyana","Guyana");
+add("SR","Suriname","Suriname");
+add("BZ","Belize","Belize");
+add("CW","Curacao","Curacao|Curaçao");
+add("AW","Aruba","Aruba");
+add("MQ","Martinik","Martinik|Martinique");
+add("GP","Guadeloupe","Guadeloupe");
+add("EG","Mesir","Mesir|Egypt|Egyptian");
+add("MA","Maroko","Maroko|Morocco|Moroccan");
+add("DZ","Aljazair","Aljazair|Algeria|Algerian");
+add("TN","Tunisia","Tunisia|Tunisian");
+add("LY","Libya","Libya|Libyan");
+add("NG","Nigeria","Nigeria|Nigerian");
+add("GH","Ghana","Ghana|Ghanaian");
+add("CM","Kamerun","Kamerun|Cameroon");
+add("SN","Senegal","Senegal|Senegalese");
+add("CI","Pantai Gading","Pantai Gading|Ivory Coast|Cote d Ivoire");
+add("ML","Mali","Mali");
+add("BF","Burkina Faso","Burkina Faso");
+add("GN","Guinea","Guinea");
+add("ZA","Afrika Selatan","Afrika Selatan|South Africa");
+add("KE","Kenya","Kenya|Kenyan");
+add("TZ","Tanzania","Tanzania|Tanzanian");
+add("UG","Uganda","Uganda|Ugandan");
+add("ET","Etiopia","Etiopia|Ethiopia|Ethiopian");
+add("SD","Sudan","Sudan|Sudanese");
+add("AO","Angola","Angola|Angolan");
+add("ZM","Zambia","Zambia|Zambian");
+add("ZW","Zimbabwe","Zimbabwe");
+add("MZ","Mozambik","Mozambik|Mozambique");
+add("CD","RD Kongo","RD Kongo|DR Congo|Congo DR|Kongo");
+add("CG","Kongo","Congo");
+add("GA","Gabon","Gabon");
+add("BJ","Benin","Benin");
+add("TG","Togo","Togo|Togolese");
+add("NE","Niger","Niger");
+add("TD","Chad","Chad");
+add("MR","Mauritania","Mauritania");
+add("MG","Madagaskar","Madagaskar|Madagascar");
+add("NA","Namibia","Namibia|Namibian");
+add("BW","Botswana","Botswana");
+add("MW","Malawi","Malawi");
+add("RW","Rwanda","Rwanda|Rwandan");
+add("BI","Burundi","Burundi");
+add("SL","Sierra Leone","Sierra Leone");
+add("LR","Liberia","Liberia|Liberian");
+add("GM","Gambia","Gambia");
+add("GW","Guinea-Bissau","Guinea Bissau|Guinea-Bissau");
+add("CV","Tanjung Verde","Tanjung Verde|Cape Verde|Cabo Verde");
+add("KM","Komoro","Komoro|Comoros");
+add("MU","Mauritius","Mauritius");
+add("SC","Seychelles","Seychelles");
+add("ER","Eritrea","Eritrea");
+add("SO","Somalia","Somalia|Somali");
+add("DJ","Jibuti","Jibuti|Djibouti");
+add("LS","Lesotho","Lesotho");
+add("SZ","Eswatini","Eswatini|Swaziland");
+add("GQ","Guinea Khatulistiwa","Guinea Khatulistiwa|Equatorial Guinea");
+add("CF","Republik Afrika Tengah","Republik Afrika Tengah|Central African Republic");
+add("SS","Sudan Selatan","Sudan Selatan|South Sudan");
+add("ST","Sao Tome dan Principe","Sao Tome dan Principe|Sao Tome");
+add("EU","Eropa","Eropa|Europe|European|UEFA");
+add("","Asia","Asia|Asian|AFC");
+add("","Asia Tenggara","Asia Tenggara|Southeast Asia|ASEAN|AFF");
+add("","Afrika","Afrika|Africa|African|CAF");
+add("","Amerika","Americas|CONCACAF");
+add("","Amerika Selatan","Amerika Selatan|South America|CONMEBOL");
+add("","Amerika Utara","Amerika Utara|North America");
+add("","Oseania","Oseania|Oceania|OFC");
+add("","Dunia","Dunia|World|International|Internasional|FIFA");
+/* nama negara terpanjang dulu untuk awalan tanpa titik dua */
+var KEYS=Object.keys(C).sort(function(a,b){return b.length-a.length});
+/* tebak negara dari nama liga bila API tidak menulis negara */
+var KNOWN=[
+  [/champions league|liga champions|uefa champions/,"Eropa"],
+  [/europa league|liga europa/,"Eropa"],
+  [/conference league|liga konferensi/,"Eropa"],
+  [/afc champions|liga champions asia/,"Asia"],
+  [/caf champions|liga champions afrika/,"Afrika"],
+  [/copa libertadores|copa sudamericana/,"Amerika Selatan"],
+  [/concacaf/,"Amerika"],
+  [/world cup|piala dunia/,"Dunia"],
+  [/asian cup|piala asia/,"Asia"],
+  [/africa cup|piala afrika|afcon/,"Afrika"],
+  [/asean|aff championship|piala aff/,"Asia Tenggara"],
+  [/austrian bundesliga|austria bundesliga/,"Austria"],
+  [/swiss super league/,"Swiss"],
+  [/scottish premiership/,"Skotlandia"],
+  [/belgian pro league|jupiler/,"Belgia"],
+  [/danish superliga|superligaen/,"Denmark"],
+  [/greek super league/,"Yunani"],
+  [/saudi pro league/,"Arab Saudi"],
+  [/indian super league/,"India"],
+  [/chinese super league/,"Tiongkok"],
+  [/malaysia super league/,"Malaysia"],
+  [/singapore premier/,"Singapura"],
+  [/premier league|liga primer/,"Inggris"],
+  [/la liga|laliga/,"Spanyol"],
+  [/serie a/,"Italia"],
+  [/bundesliga/,"Jerman"],
+  [/ligue [12]/,"Prancis"],
+  [/eredivisie/,"Belanda"],
+  [/primeira liga/,"Portugal"],
+  [/super lig/,"Turki"],
+  [/allsvenskan/,"Swedia"],
+  [/eliteserien/,"Norwegia"],
+  [/ekstraklasa/,"Polandia"],
+  [/j[12] league/,"Jepang"],
+  [/k league/,"Korea Selatan"],
+  [/thai league/,"Thailand"],
+  [/v league|v\.league/,"Vietnam"],
+  [/major league soccer|\bmls\b/,"Amerika Serikat"],
+  [/liga mx/,"Meksiko"],
+  [/brasileirao/,"Brasil"],
+  [/a league/,"Australia"],
+  [/liga 1|bri super league|super league indonesia|liga 1 indonesia/,"Indonesia"]
+];
+/* padanan kata liga ID <-> EN agar pencarian dua bahasa ketemu */
+var SYN=[["liga primer","premier league"],["liga champions","champions league"],
+  ["liga europa","europa league"],["piala","cup"],["liga","league"],
+  ["super league","liga super"],["championship","kejuaraan"]];
+var cache={};
+function parse(raw){
+  var key=String(raw==null?"":raw);
+  if(cache[key])return cache[key];
+  var t=key.replace(/\s+/g," ").trim();
+  var countryRaw="",league=t;
+  var ci=t.indexOf(":");
+  if(ci>0&&ci<42){countryRaw=t.slice(0,ci).trim();league=t.slice(ci+1).trim()||t}
+  else{
+    var n=norm(t);
+    for(var i=0;i<KEYS.length;i++){
+      if(n===KEYS[i]||n.indexOf(KEYS[i]+" ")===0){
+        countryRaw=KEYS[i];
+        league=t.slice(KEYS[i].length).replace(/^[\s\-–—:]+/,"").trim()||t;
+        break;
+      }
+    }
+    if(!countryRaw){
+      var nl=norm(league);
+      for(var j=0;j<KNOWN.length;j++){
+        if(KNOWN[j][0].test(nl)){countryRaw=KNOWN[j][1];break}
+      }
+    }
+  }
+  var hit=C[norm(countryRaw)];
+  var country=hit?hit[1]:(countryRaw?countryRaw.replace(/\b\w/g,function(c){return c.toUpperCase()}):"Lainnya");
+  var code=hit?hit[0]:"";
+  if(norm(league)===norm(country))league=t;
+  var label=country+" — "+league;
+  var optionLabel="["+badgeText(code,country)+"] "+label;
+  var hay=norm(t+" "+country+" "+league+" "+countryRaw+" "+code);
+  SYN.forEach(function(pair){
+    if(hay.indexOf(pair[0])>-1)hay+=" "+pair[1];
+    if(hay.indexOf(pair[1])>-1)hay+=" "+pair[0];
+  });
+  /* alias negara dua bahasa ikut dicari */
+  KEYS.forEach(function(k){if(C[k][1]===country)hay+=" "+k});
+  var out={code:code,flag:code,country:country,league:league,label:label,optionLabel:optionLabel,haystack:hay,raw:t};
+  cache[key]=out;
+  return out;
+}
+function label(raw){return parse(raw).label}
+function optionLabel(raw){return parse(raw).optionLabel}
+function flagHTML(raw){var p=parse(raw);return flagHTMLFor(p.code,p.country)}
+function labelHTML(raw){
+  var p=parse(raw);
+  return '<span class="kkb-league-label">'+flagHTMLFor(p.code,p.country)+escHtml(p.label)+"</span>";
+}
+/* Bendera gambar pilihan terpilih di bawah dropdown native.
+   raw kosong = "Semua liga" (badge ALL + petunjuk singkat). */
+function renderSelected(elOrId,raw){
+  var el=typeof elOrId==="string"?document.getElementById(elOrId):elOrId;
+  if(!el)return;
+  if(!raw){
+    el.innerHTML='<span class="kkb-flag noimg"><span class="kkb-flag-fallback">ALL</span></span>'+
+      "<span>Semua liga</span>";
+    return;
+  }
+  el.innerHTML='<span class="kkb-selected-label">Terpilih:</span>'+labelHTML(raw);
+}
+function compare(a,b){
+  var pa=parse(a),pb=parse(b);
+  var c=pa.country.localeCompare(pb.country,"id",{numeric:true,sensitivity:"base"});
+  if(c)return c;
+  c=pa.league.localeCompare(pb.league,"id",{numeric:true,sensitivity:"base"});
+  if(c)return c;
+  return String(a).localeCompare(String(b),"id",{numeric:true,sensitivity:"base"});
+}
+function matches(raw,query){
+  var q=norm(query);
+  if(!q)return true;
+  var hay=parse(raw).haystack;
+  return q.split(" ").every(function(w){return hay.indexOf(w)>-1});
+}
+function haystack(raw){return parse(raw).haystack}
+return{parse:parse,label:label,optionLabel:optionLabel,flagHTML:flagHTML,labelHTML:labelHTML,renderSelected:renderSelected,flagUrl:flagUrl,compare:compare,matches:matches,haystack:haystack,norm:norm};
+})();
+</script>
 <script>
 'use strict';
 function ordinal(n){n=+n;const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);}
@@ -216,7 +599,7 @@ function renderList(){const now=Date.now();
 $('srcUtama').textContent='★ Utama ('+priorityIds.size+')';$('srcSemua').textContent='Semua Jadwal ('+allMatches.length+')';$('tabJadwal').textContent='Jadwal ('+allMatches.filter(m=>m.state!==-1&&m.matchTime_t>=now-3*3600e3).length+')';
 $('tabHasil').textContent='Hasil ('+allMatches.filter(m=>m.state===-1).length+')';
 const a=filtered().slice(0,300);
-$('list').innerHTML=a.length?a.map(m=>'<div class="match'+(cur&&cur.matchId===m.matchId?' sel':'')+'" data-id="'+m.matchId+'"><b>'+esc(m.homeName)+(m.state===-1?' '+m.homeScore+'-'+m.awayScore+' ':' vs ')+esc(m.awayName)+'</b><small>'+esc(m.leagueEn)+' • '+fmtTgl(m.matchTime_t)+' • '+fmtJam(m.matchTime_t)+'</small></div>').join(''):'<small class="note">Tidak ada pertandingan cocok.</small>';
+$('list').innerHTML=a.length?a.map(m=>'<div class="match'+(cur&&cur.matchId===m.matchId?' sel':'')+'" data-id="'+m.matchId+'"><b>'+esc(m.homeName)+(m.state===-1?' '+m.homeScore+'-'+m.awayScore+' ':' vs ')+esc(m.awayName)+'</b><small>'+KKB_LEAGUE.flagHTML(m.leagueEn)+esc(m.leagueEn)+' • '+fmtTgl(m.matchTime_t)+' • '+fmtJam(m.matchTime_t)+'</small></div>').join(''):'<small class="note">Tidak ada pertandingan cocok.</small>';
 document.querySelectorAll('.match').forEach(el=>el.onclick=()=>{const m=allMatches.find(x=>x.matchId==el.dataset.id);if(m)selectMatch(m);});}
 async function selectMatch(m){cur=m;detail=null;analysis=null;renderList();
 $('jenis').value=m.state===-1?'hasil':'jadwal';setStatus('Mengambil detail '+m.homeName+' vs '+m.awayName+'...');
