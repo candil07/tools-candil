@@ -15,7 +15,17 @@ input,textarea,select{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;
 textarea{min-height:90px}button{background:#12263f;color:#fff;border:0;border-radius:9px;padding:12px 18px;font-weight:bold;cursor:pointer}
 button.gold{background:#facc15;color:#12263f}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .out{white-space:pre-wrap;word-break:break-word;background:#0b1b31;color:#e5eefc;border-radius:10px;padding:14px;max-height:420px;overflow:auto;font-size:13px}
-@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.sched-tools{display:grid;grid-template-columns:180px 160px 1fr;gap:12px;align-items:end}
+.sched-status{color:#52657d;font-size:13px;margin:12px 0 8px}
+.sched-status.error{color:#b91c1c;font-weight:bold}
+.sched-list{max-height:420px;overflow:auto;border:1px solid #d7e5f7;border-radius:10px}
+.sched-item{display:flex;gap:10px;align-items:center;width:100%;box-sizing:border-box;background:#fff;color:#12263f;border:0;border-bottom:1px solid #e5eefc;border-radius:0;padding:10px 12px;text-align:left;font-weight:normal}
+.sched-item:hover{background:#eef5ff}
+.sched-item img{width:24px;height:24px;object-fit:contain;flex:0 0 auto}
+.sched-time{font-weight:bold;white-space:nowrap;min-width:92px}
+.sched-main{flex:1}.sched-league{display:block;color:#52657d;font-size:12px}
+.sched-score{font-weight:bold;white-space:nowrap}
+@media(max-width:640px){.grid{grid-template-columns:1fr}.sched-tools{grid-template-columns:1fr}.sched-time{min-width:70px}}
 </style>
 </head>
 <body>
@@ -23,6 +33,17 @@ button.gold{background:#facc15;color:#12263f}.row{display:flex;gap:10px;flex-wra
 <div class="card">
 <h1>Tigoals Article Generator</h1>
 <p class="sub">Generate SEO football articles for global visitors. Keyword: Tigoals.</p>
+<h2 style="font-size:18px;margin:0 0 10px">Jadwal Otomatis</h2>
+<div class="sched-tools">
+<div><label>Tanggal (WIB)</label><input id="schedDate" type="date"></div>
+<div><button type="button" onclick="loadSchedule()">Muat Jadwal</button></div>
+<div><label>Cari tim / liga</label><input id="schedSearch" type="search" placeholder="Contoh: Arsenal, Premier League" oninput="renderSchedule()"></div>
+</div>
+<p class="sched-status" id="schedStatus">Memuat jadwal otomatis…</p>
+<div class="sched-list" id="schedList"></div>
+<p class="sub" style="margin:10px 0 0">Klik satu laga untuk mengisi form artikel otomatis. Form manual di bawah tetap bisa dipakai bila API gagal.</p>
+</div>
+<div class="card">
 <div class="grid">
 <div><label>Home Team</label><input id="home" placeholder="Arsenal"></div>
 <div><label>Away Team</label><input id="away" placeholder="Chelsea"></div>
@@ -43,6 +64,8 @@ button.gold{background:#facc15;color:#12263f}.row{display:flex;gap:10px;flex-wra
 <div><label>Prediction (optional)</label><input id="prediction" placeholder="Arsenal 2-1 Chelsea"></div>
 <div><label>Final Score (result only)</label><input id="score" placeholder="2-1"></div>
 <div><label>Image URL (optional)</label><input id="image" placeholder="https://..."></div>
+<div><label>Home Logo URL (auto)</label><input id="homeLogo" placeholder="Terisi otomatis dari jadwal"></div>
+<div><label>Away Logo URL (auto)</label><input id="awayLogo" placeholder="Terisi otomatis dari jadwal"></div>
 </div>
 <div style="margin-top:12px"><label>Key Notes (optional, one per line)</label>
 <textarea id="notes" placeholder="Team news, key players, goalscorers, match facts"></textarea></div>
@@ -52,13 +75,15 @@ button.gold{background:#facc15;color:#12263f}.row{display:flex;gap:10px;flex-wra
 <button onclick="copyOut('descOut')">Copy Description</button>
 <button onclick="copyOut('labelOut')">Copy Labels</button>
 <button onclick="copyOut('htmlOut')">Copy Article HTML</button>
+<button onclick="copyOut('schemaOut')">Copy Schema</button>
 </div>
 </div>
 <div class="card"><label>SEO Title</label><div class="out" id="titleOut"></div></div>
 <div class="card"><label>Meta Description</label><div class="out" id="descOut"></div></div>
 <div class="card"><label>Labels</label><div class="out" id="labelOut"></div></div>
 <div class="card"><label>Permalink Slug</label><div class="out" id="slugOut"></div></div>
-<div class="card"><label>Article HTML (paste in Blogger HTML view)</label><div class="out" id="htmlOut"></div></div>
+<div class="card"><label>Article HTML — schema FAQPage OTOMATIS sudah termasuk di dalam HTML ini, tinggal copy sekali. NewsArticle + BreadcrumbList otomatis dari template Blogger v2 saat artikel terbit.</label><div class="out" id="htmlOut"></div></div>
+<div class="card"><label>Schema JSON-LD lengkap (OPSIONAL, hanya bila memakai template lain — di template v2 schema sudah otomatis: NewsArticle + BreadcrumbList dari template, FAQPage dari HTML artikel di atas; jangan tempel dobel)</label><div class="out" id="schemaOut"></div></div>
 </div>
 <script>
 const $=id=>document.getElementById(id).value.trim();
@@ -81,6 +106,8 @@ const slug=(home+" vs "+away+" "+league+" tigoals").toLowerCase().replace(/[^a-z
 const labels=[league,home,away,"Football News","Live Scores","Tigoals"].join(", ");
 let h=`<div class="candil-artikel">\n`;
 if(image)h+=`<figure class="candil-figure"><img class="candil-img" src="${esc(image)}" alt="${esc(home)} vs ${esc(away)} ${esc(league)} live score on Tigoals" loading="lazy"><figcaption class="candil-caption">${esc(home)} vs ${esc(away)} in the ${esc(league)}. Follow the live score on Tigoals.</figcaption></figure>\n`;
+const homeLogo=fixLogoUrl($("homeLogo")),awayLogo=fixLogoUrl($("awayLogo"));
+if(homeLogo||awayLogo)h+=`<figure class="candil-figure" style="text-align:center">${homeLogo?`<img src="${esc(homeLogo)}" alt="${esc(home)} logo" width="72" height="72" loading="lazy" style="object-fit:contain;vertical-align:middle">`:""} <strong style="vertical-align:middle">${esc(home)} vs ${esc(away)}</strong> ${awayLogo?`<img src="${esc(awayLogo)}" alt="${esc(away)} logo" width="72" height="72" loading="lazy" style="object-fit:contain;vertical-align:middle">`:""}<figcaption class="candil-caption">${esc(home)} vs ${esc(away)} in the ${esc(league)}. Follow the live score on Tigoals.</figcaption></figure>\n`;
 h+=`<p class="candil-p">${esc(intro)}</p>\n`;
 h+=`<h2 class="candil-h2">${esc(home)} vs ${esc(away)} Match Information</h2>\n<div class="candil-info">`;
 h+=`<div class="candil-info-row"><span class="candil-info-key">Match</span><strong class="candil-info-val">${esc(home)} vs ${esc(away)}</strong></div>`;
@@ -99,18 +126,289 @@ h+=`<p class="candil-p">League position and recent form often decide tight ${esc
 if(h2h)h+=`<h2 class="candil-h2">Head to Head Record</h2>\n<p class="candil-p">${esc(h2h)}. Past meetings give useful context, but current form, team news and match momentum on the day remain the biggest factors.</p>\n`;
 if(notes.length)h+=`<h2 class="candil-h2">Key Match Notes</h2>\n<ul class="candil-goals">`+notes.map(n=>`<li class="candil-goal">${esc(n)}</li>`).join("")+`</ul>\n`;
 if(prediction&&type!=="result")h+=`<h2 class="candil-h2">Tigoals Score Prediction</h2>\n<p class="candil-p">Our prediction for ${esc(home)} vs ${esc(away)} is <strong>${esc(prediction)}</strong>. Football can change in one moment, so follow the live score, goalscorers and match statistics on Tigoals from kick-off to full time.</p>\n`;
+const faqItems=[
+{q:`When is ${home} vs ${away}?`,a:`The ${league} match ${dateText?"is scheduled for "+dateText:"kick-off details are listed above"}${wib?", at "+wib:""}. Kick-off times for London and New York are shown in the match information box.`},
+{q:`Where can I follow ${home} vs ${away} live score?`,a:`Follow the ${home} vs ${away} live score, goalscorers, match statistics and standings updates on Tigoals Livescore.`},
+{q:`What competition is ${home} vs ${away}?`,a:`This fixture is part of the ${league}. Tigoals covers live football scores, fixtures, results and standings from leagues around the world.`}
+];
 h+=`<h2 class="candil-h2">Frequently Asked Questions</h2>\n`;
-h+=`<p class="candil-faq-q">When is ${esc(home)} vs ${esc(away)}?</p><p class="candil-p">The ${esc(league)} match ${dateText?"is scheduled for "+esc(dateText):"kick-off details are listed above"}${wib?", at "+esc(wib):""}. Kick-off times for London and New York are shown in the match information box.</p>\n`;
-h+=`<p class="candil-faq-q">Where can I follow ${esc(home)} vs ${esc(away)} live score?</p><p class="candil-p">Follow the ${esc(home)} vs ${esc(away)} live score, goalscorers, match statistics and standings updates on Tigoals Livescore.</p>\n`;
-h+=`<p class="candil-faq-q">What competition is ${esc(home)} vs ${esc(away)}?</p><p class="candil-p">This fixture is part of the ${esc(league)}. Tigoals covers live football scores, fixtures, results and standings from leagues around the world.</p>\n`;
+faqItems.forEach(f=>{h+=`<p class="candil-faq-q">${esc(f.q)}</p><p class="candil-p">${esc(f.a)}</p>\n`;});
 h+=`<div class="candil-cta"><div class="candil-cta-title">Follow Live Scores on Tigoals</div><div class="candil-cta-text">Live football scores, fixtures, results and standings for global fans.</div><a class="candil-cta-link" href="/p/livescore.html">Open Tigoals Livescore</a></div>\n</div>`;
 document.getElementById("titleOut").textContent=title;
 document.getElementById("descOut").textContent=desc;
 document.getElementById("labelOut").textContent=labels;
 document.getElementById("slugOut").textContent=slug;
 document.getElementById("htmlOut").textContent=h;
+const nowIso=new Date().toISOString();
+const schemaImages=[image,homeLogo,awayLogo].filter(Boolean);
+const schema={
+"@context":"https://schema.org",
+"@graph":[
+{
+"@type":"NewsArticle",
+"headline":title,
+"description":desc,
+...(schemaImages.length?{"image":schemaImages}:{}),
+"datePublished":nowIso,
+"dateModified":nowIso,
+"author":{"@type":"Organization","name":"Tigoals"},
+"publisher":{"@type":"Organization","name":"Tigoals"},
+"mainEntityOfPage":{"@type":"WebPage","@id":"/"+slug},
+"articleSection":league,
+"keywords":labels,
+"inLanguage":"en",
+"isAccessibleForFree":true
+},
+{
+"@type":"BreadcrumbList",
+"itemListElement":[
+{"@type":"ListItem","position":1,"name":"Tigoals","item":"/"},
+{"@type":"ListItem","position":2,"name":league,"item":"/search/label/"+encodeURIComponent(league)},
+{"@type":"ListItem","position":3,"name":title,"item":"/"+slug}
+]
+},
+{
+"@type":"FAQPage",
+"mainEntity":faqItems.map(f=>({"@type":"Question","name":f.q,"acceptedAnswer":{"@type":"Answer","text":f.a}}))
+}
+]
+};
+const faqSchema={"@context":"https://schema.org","@type":"FAQPage","mainEntity":faqItems.map(f=>({"@type":"Question","name":f.q,"acceptedAnswer":{"@type":"Answer","text":f.a}}))};
+h+='\n<script type="application/ld+json">\n'+JSON.stringify(faqSchema,null,2).replace(/<\//g,"<\\/")+'\n<\/script>';
+document.getElementById("htmlOut").textContent=h;
+document.getElementById("schemaOut").textContent='<script type="application/ld+json">\n'+JSON.stringify(schema,null,2).replace(/<\//g,"<\\/")+'\n<\/script>';
 }
 function copyOut(id){const t=document.getElementById(id).textContent;if(!t){alert("Generate the article first.");return;}navigator.clipboard.writeText(t).then(()=>alert("Copied.")).catch(()=>{const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();alert("Copied.");});}
+
+/* ===== Jadwal otomatis dari API Tigoals (sama seperti template Blogger) ===== */
+const API_BASE="https://dapiab.aifvfjuf56juh.cfd/api";
+let schedMatches=[];
+function clean(v){return String(v==null?"":v).trim().replace(/\s+/g," ");}
+function fixLogoUrl(u){
+  if(!u)return "";
+  const a=String(u).trim();
+  if(/^https:\/\/cfcdn\.aifvfjuf56juh\.cfd\//i.test(a))return a;
+  return a.replace("http//zq.win007.com","zqwin007").replace("http://zq.win007.com","zqwin007")
+    .replace("https://zq.win007.com","zqwin007").replace("http//zq.titan007.com","zqwin007")
+    .replace("http://zq.titan007.com","zqwin007").replace("https://zq.titan007.com","zqwin007")
+    .replace(/^\/?/,"https://cfcdn.aifvfjuf56juh.cfd/");
+}
+function decodeMsgpack(buffer){
+  const a=new Uint8Array(buffer);let t=0;
+  const td=typeof TextDecoder!=="undefined"?new TextDecoder("utf-8"):null;
+  function str(n){const s=a.subarray(t,t+n);t+=n;if(td)return td.decode(s);let o="";for(let i=0;i<s.length;i++)o+=String.fromCharCode(s[i]);return decodeURIComponent(escape(o));}
+  function u8(){return a[t++];}
+  function u16(){const v=(a[t]<<8)|a[t+1];t+=2;return v;}
+  function u32(){const v=a[t]*16777216+(a[t+1]<<16)+(a[t+2]<<8)+a[t+3];t+=4;return v;}
+  function i32(){const v=u32();return v>2147483647?v-4294967296:v;}
+  function u64(){return i32()*4294967296+u32();}
+  function arr(n){const r=[];for(let i=0;i<n;i++)r.push(read());return r;}
+  function map(n){const r={};for(let i=0;i<n;i++){r[read()]=read();}return r;}
+  function bin(n){const s=a.subarray(t,t+n);t+=n;return s;}
+  function ext(n){t+=1+n;return null;}
+  function read(){
+    const b=a[t++];
+    if(b<=0x7f)return b;
+    if(b>=0xe0)return b-256;
+    if(b>=0x80&&b<=0x8f)return map(b&0x0f);
+    if(b>=0x90&&b<=0x9f)return arr(b&0x0f);
+    if(b>=0xa0&&b<=0xbf)return str(b&0x1f);
+    switch(b){
+      case 0xc0:return null;
+      case 0xc2:return false;
+      case 0xc3:return true;
+      case 0xc4:return bin(u8());
+      case 0xc5:return bin(u16());
+      case 0xc6:return bin(u32());
+      case 0xc7:return ext(u8());
+      case 0xc8:return ext(u16());
+      case 0xc9:return ext(u32());
+      case 0xca:{const v=new DataView(a.buffer,a.byteOffset+t,4);t+=4;return v.getFloat32(0,false);}
+      case 0xcb:{const v=new DataView(a.buffer,a.byteOffset+t,8);t+=8;return v.getFloat64(0,false);}
+      case 0xcc:return u8();
+      case 0xcd:return u16();
+      case 0xce:return u32();
+      case 0xcf:return u64();
+      case 0xd0:{const v=a[t++];return v>127?v-256:v;}
+      case 0xd1:{const v=u16();return v>32767?v-65536:v;}
+      case 0xd2:return i32();
+      case 0xd3:return u64();
+      case 0xd4:return ext(1);
+      case 0xd5:return ext(2);
+      case 0xd6:return ext(4);
+      case 0xd7:return ext(8);
+      case 0xd8:return ext(16);
+      case 0xd9:return str(u8());
+      case 0xda:return str(u16());
+      case 0xdb:return str(u32());
+      case 0xdc:return arr(u16());
+      case 0xdd:return arr(u32());
+      case 0xde:return map(u16());
+      case 0xdf:return map(u32());
+      default:throw new Error("format data tidak dikenal");
+    }
+  }
+  return read();
+}
+function matchTimeMs(m){
+  const v=m.matchTime_t!=null?m.matchTime_t:m.matchTime;
+  if(v==null)return 0;
+  const n=Number(v);
+  if(isFinite(n)&&n>0)return n>1e12?n:n*1000;
+  const p=Date.parse(String(v).replace(" ","T"));
+  return isNaN(p)?0:p;
+}
+function normalizeMatch(m){
+  if(!m||typeof m!=="object")return null;
+  const home=clean(m.homeName),away=clean(m.awayName);
+  if(!home||!away)return null;
+  return{
+    id:String(m.matchId!=null?m.matchId:""),
+    league:clean(m.leagueEn||m.leagueName)||"Football",
+    home:home,away:away,
+    homeId:String(m.homeId!=null?m.homeId:""),awayId:String(m.awayId!=null?m.awayId:""),
+    homeLogo:fixLogoUrl(m.homeLogoUrl),awayLogo:fixLogoUrl(m.awayLogoUrl),
+    homeScore:m.homeScore!=null?Number(m.homeScore):null,
+    awayScore:m.awayScore!=null?Number(m.awayScore):null,
+    state:m.state!=null?Number(m.state):0,
+    timeMs:matchTimeMs(m),
+    stadium:clean(m.location)
+  };
+}
+function extractMatches(data){
+  const list=(data&&data.data&&data.data.matchList)||(data&&data.matchList)||[];
+  return (Array.isArray(list)?list:[]).map(normalizeMatch).filter(Boolean)
+    .sort((x,y)=>(x.timeMs||0)-(y.timeMs||0));
+}
+function jakartaToday(){
+  const p={};
+  new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"})
+    .formatToParts(new Date()).forEach(x=>p[x.type]=x.value);
+  return p.year+"-"+p.month+"-"+p.day;
+}
+function wibParts(ms){
+  const p={};
+  new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false})
+    .formatToParts(new Date(ms)).forEach(x=>p[x.type]=x.value);
+  if(p.hour==="24")p.hour="00";
+  return p;
+}
+function wibTime(ms){if(!ms)return "--.--";const p=wibParts(ms);return p.hour+"."+p.minute;}
+function wibLocalInput(ms){if(!ms)return "";const p=wibParts(ms);return p.year+"-"+p.month+"-"+p.day+"T"+p.hour+":"+p.minute;}
+function setSchedStatus(msg,isError){
+  const el=document.getElementById("schedStatus");
+  el.textContent=msg;el.className="sched-status"+(isError?" error":"");
+}
+async function fetchWithTimeout(url,opts){
+  const ctrl=typeof AbortController!=="undefined"?new AbortController():null;
+  const timer=ctrl?setTimeout(()=>ctrl.abort(),20000):null;
+  try{
+    const res=await fetch(url,Object.assign({mode:"cors",credentials:"omit",cache:"no-store"},opts||{},ctrl?{signal:ctrl.signal}:{}));
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    return res;
+  }finally{if(timer)clearTimeout(timer);}
+}
+async function loadSchedule(){
+  const date=document.getElementById("schedDate").value||jakartaToday();
+  setSchedStatus("Memuat jadwal "+date+"…",false);
+  document.getElementById("schedList").innerHTML="";
+  let matches=null,lastError=null;
+  try{
+    const res=await fetchWithTimeout(API_BASE+"/score/schedules?date="+encodeURIComponent(date)+"&lang=4&timezone=7&_t="+Date.now());
+    matches=extractMatches(decodeMsgpack(await res.arrayBuffer()));
+  }catch(e){lastError=e;}
+  if(!matches||!matches.length){
+    try{
+      const res=await fetchWithTimeout(API_BASE+"/merge/schedules?d=idn.tigoals246.com&lang=4");
+      const fallback=extractMatches(await res.json());
+      if(fallback.length)matches=fallback;
+    }catch(e){lastError=e;}
+  }
+  if(!matches||!matches.length){
+    schedMatches=[];
+    setSchedStatus("Jadwal gagal dimuat"+(lastError?" ("+(lastError.message||lastError)+")":"")+". Periksa koneksi internet, lalu klik Muat Jadwal lagi. Form manual di bawah tetap bisa dipakai.",true);
+    return;
+  }
+  schedMatches=matches;
+  setSchedStatus(matches.length+" laga termuat untuk "+date+". Klik laga untuk mengisi form otomatis.",false);
+  renderSchedule();
+}
+function renderSchedule(){
+  const q=document.getElementById("schedSearch").value.trim().toLowerCase();
+  const list=schedMatches.filter(m=>!q||(m.home+" "+m.away+" "+m.league).toLowerCase().includes(q));
+  const box=document.getElementById("schedList");
+  if(!list.length){box.innerHTML='<p class="sched-status" style="padding:0 12px">Tidak ada laga yang cocok dengan pencarian.</p>';return;}
+  box.innerHTML=list.map(m=>{
+    const i=schedMatches.indexOf(m);
+    const score=(m.state!==0&&m.homeScore!=null&&m.awayScore!=null)?m.homeScore+" - "+m.awayScore:(m.state===-1?"FT":"vs");
+    return '<button type="button" class="sched-item" onclick="pickMatch('+i+')">'
+      +'<span class="sched-time">'+esc(wibTime(m.timeMs))+' WIB</span>'
+      +(m.homeLogo?'<img src="'+esc(m.homeLogo)+'" alt="" loading="lazy" onerror="this.remove()">':"")
+      +'<span class="sched-main">'+esc(m.home)+' vs '+esc(m.away)
+      +'<span class="sched-league">'+esc(m.league)+'</span></span>'
+      +(m.awayLogo?'<img src="'+esc(m.awayLogo)+'" alt="" loading="lazy" onerror="this.remove()">':"")
+      +'<span class="sched-score">'+esc(score)+'</span></button>';
+  }).join("");
+}
+function setVal(id,v){document.getElementById(id).value=v||"";}
+function formString(rows,teamId){
+  if(!Array.isArray(rows)||!teamId)return "";
+  return rows.slice(0,5).map(r=>{
+    const hs=Number(r.homeScore),as=Number(r.awayScore);
+    if(!isFinite(hs)||!isFinite(as))return "";
+    const gf=String(r.homeId)===String(teamId)?hs:as;
+    const ga=String(r.homeId)===String(teamId)?as:hs;
+    return gf>ga?"W":gf<ga?"L":"D";
+  }).filter(Boolean).join(" ");
+}
+function h2hString(rows,m){
+  if(!Array.isArray(rows)||!rows.length)return "";
+  let hw=0,aw=0,dr=0;
+  rows.slice(0,10).forEach(r=>{
+    const hs=Number(r.homeScore),as=Number(r.awayScore);
+    if(!isFinite(hs)||!isFinite(as))return;
+    if(hs===as){dr++;return;}
+    const winnerId=hs>as?String(r.homeId):String(r.awayId);
+    if(winnerId===String(m.homeId))hw++;else if(winnerId===String(m.awayId))aw++;
+  });
+  const total=hw+aw+dr;
+  if(!total)return "";
+  return "In the last "+total+" head to head meetings, "+m.home+" won "+hw+", "+m.away+" won "+aw+", with "+dr+" draws";
+}
+async function fillAnalysis(m){
+  if(!m.id)return;
+  try{
+    const res=await fetchWithTimeout(API_BASE+"/score/analysis?lang=4&matchId="+encodeURIComponent(m.id));
+    const data=await res.json();
+    const hf=formString(data.homeLastMatches,m.homeId);
+    const af=formString(data.awayLastMatches,m.awayId);
+    const h2h=h2hString(data.headToHead,m);
+    if(hf)setVal("homeForm",hf);
+    if(af)setVal("awayForm",af);
+    if(h2h)setVal("h2h",h2h);
+  }catch(e){/* analysis gagal tidak menggagalkan auto-isi utama */}
+}
+function pickMatch(i){
+  const m=schedMatches[i];
+  if(!m)return;
+  setVal("home",m.home);setVal("away",m.away);setVal("league",m.league);
+  setVal("kickoff",wibLocalInput(m.timeMs));
+  setVal("stadium",m.stadium);
+  setVal("homeLogo",m.homeLogo);setVal("awayLogo",m.awayLogo);
+  setVal("homeForm","");setVal("awayForm","");setVal("h2h","");
+  if(m.state===-1&&m.homeScore!=null&&m.awayScore!=null){
+    setVal("type","result");setVal("score",m.homeScore+"-"+m.awayScore);
+  }else{
+    setVal("type","preview");setVal("score","");
+  }
+  setSchedStatus("Terpilih: "+m.home+" vs "+m.away+" ("+m.league+"). Form sudah terisi otomatis, tinggal klik Generate Article.",false);
+  fillAnalysis(m);
+  document.getElementById("home").scrollIntoView({behavior:"smooth",block:"center"});
+}
+document.addEventListener("DOMContentLoaded",function(){
+  document.getElementById("schedDate").value=jakartaToday();
+  loadSchedule();
+});
 </script>
 </body>
 </html>
