@@ -1032,7 +1032,7 @@ body.page-gambar .toast{bottom:calc(180px + max(env(safe-area-inset-bottom,0px),
       <div class="ball" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7l3 2.2-1.1 3.6h-3.8L9 9.2 12 7z" fill="currentColor" stroke="none"/><path d="M12 3v4M20.5 9.5L15 9.2M17 19.5l-3.1-6.7M7 19.5l3.1-6.7M3.5 9.5L9 9.2"/></svg>
       </div>
-      <div><b>Karyawan Konten Bola <span class="version-badge">v28-47</span></b><span>Candil Pro Studio • Tigoals • Score808</span></div>
+      <div><b>Karyawan Konten Bola <span class="version-badge">v28-48</span></b><span>Candil Pro Studio • Tigoals • Score808</span></div>
     </div>
     <nav class="main-nav" aria-label="Halaman utama">
       <button type="button" id="navBuat" class="active" aria-current="page">Buat Video</button>
@@ -1195,7 +1195,7 @@ window.KKB_BRAND=(function(){
     <div class="hero-tags"><span>1 · Pilih laga</span><span>2 · Buat video</span><span>3 · Video Jadi</span></div>
   </section>
 
-  <!-- Auto Generate jam 09.00 WIB (v28-44): SEMUA laga mendatang dari
+  <!-- Auto Generate jam 09.00 WIB (v28-48): SEMUA laga mendatang dari
        API merge (tanpa batas jam/hari), horizontal TV Live + Info Tengah -->
   <section class="card auto-card" id="autoCard" aria-label="Auto Generate jam 09.00 WIB">
     <div class="auto-head">
@@ -1993,7 +1993,7 @@ window.KKB_BRAND=(function(){
 <div class="img-toast" id="img-toast" role="status" aria-live="polite"></div>
 </main>
 
-<footer>Karyawan Konten Bola <span class="version-badge">v28-47</span> • Bukan siaran pertandingan.</footer>
+<footer>Karyawan Konten Bola <span class="version-badge">v28-48</span> • Bukan siaran pertandingan.</footer>
 
 <!-- modal riwayat -->
 <div class="modal-back" id="historyModal" role="dialog" aria-modal="true" aria-label="Riwayat proyek">
@@ -3968,7 +3968,7 @@ function writeScript(){
 }
 
 /* ---------- suara: utama pria/wanita (terbukti jalan) + tambahan Edge TTS ---------- */
-var APP_VERSION="v28-47";
+var APP_VERSION="v28-48";
 var MAIN_VOICES=[
   {id:"backup-en_us_006",label:"Pria — English",lang:"en-US",gender:"pria",backupVoice:"en_us_006",provider:"backup",desc:"Utama • English • global"},
   {id:"backup-en_us_001",label:"Wanita — English",lang:"en-US",gender:"wanita",backupVoice:"en_us_001",provider:"backup",desc:"Utama • English • global"}
@@ -4529,7 +4529,7 @@ function scriptWithOutro(text){
   return t?t+" "+outroText():outroText();
 }
 
-/* ---------- Voice Pria Tertanam Liga Indonesia (v28-44) ----------
+/* ---------- Voice Pria Tertanam Liga Indonesia (v28-48) ----------
    Opsional, default MATI, tersimpan. MP3 pria Indonesia sudah
    tertanam per Match ID (assets/voice/liga1-<matchId>.mp3 di Space,
    voice/liga1-<matchId>.mp3 di domain karyawan — kedua path dicoba)
@@ -10462,7 +10462,7 @@ function stopQueue(){
   if(state.vRendering)state.vCancel=true;
 }
 
-/* ---------- Auto Generate jam 09.00 WIB (v28-44) ----------
+/* ---------- Auto Generate jam 09.00 WIB (v28-48) ----------
    Sekali sehari jam 09.00 WIB (atau menyusul saat halaman dibuka
    setelah jam 09.00 di hari yang sama): ambil jadwal HANYA dari API
    merge persis https://dapiab.aifvfjuf56juh.cfd/api/merge/schedules?d=idn.score808pro.st
@@ -10538,7 +10538,8 @@ function autoFetchUpcoming(){
     ((data&&data.matchList)||[]).map(autoCleanMatch).forEach(function(m){
       if(!m.homeName||!m.awayName||!m.matchTime_t)return;
       if(+m.state!==0)return;            /* hanya yang belum mulai */
-      if(+m.matchTime_t<=now)return;      /* hanya mendatang, tanpa batas jam/hari */
+      var _t=+m.matchTime_t; if(_t<1e12)_t*=1000; m.matchTime_t=_t;
+      if(_t<=now)return; /* hanya mendatang, TANPA batas atas tanggal/jam: 01.00-05.00 besok ikut */
       var k=String(m.matchId||matchKey(m));
       if(seen[k])return;seen[k]=1;        /* dedupe Match ID */
       out.push(m);
@@ -14039,7 +14040,7 @@ function makeAllChecked(){
   });
 }
 
-/* ---------- Auto Generate jam 09.00: gambar jadwal/preview (v28-44) ----------
+/* ---------- Auto Generate jam 09.00: gambar jadwal/preview (v28-48) ----------
    Dipanggil dari kartu Auto Generate untuk SEMUA laga mendatang yang
    sama dengan video (data hanya dari API merge, sudah disaring di
    sisi pemanggil, tanpa batas jam/hari, urut kick-off). Gambar
