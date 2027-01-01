@@ -64,7 +64,7 @@ small.note{color:#5b6779;line-height:1.5;display:block}
 }
 
 </style><link rel="canonical" href="https://tools.tigoals.my.id/artikel-generator/"><meta property="og:title" content="Candil Artikel Generator — Artikel Blogspot Siap Copas"><meta property="og:description" content="Generator artikel jadwal dan hasil pertandingan siap copas ke Blogspot, lengkap dengan gambar, judul dan deskripsi SEO."><meta property="og:url" content="https://tools.tigoals.my.id/artikel-generator/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230f766e%27/%3E%3Ctext x=%2732%27 y=%2742%27 font-size=%2732%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27Arial%27 font-weight=%27bold%27%3EC%3C/text%3E%3C/svg%3E"><style>html,body{overflow-x:hidden}img{max-width:100%}*{box-sizing:border-box}</style></head><body>
-<header><h1>⚽ Candil Artikel Generator</h1><p>Artikel Blogspot siap copas untuk tigoals.candil.eu.org — target global English (utama) &amp; Indonesia, schema artikel BlogPosting + FAQ tampil, aman AdSense, human friendly (satu benang cerita dari fakta API), statistik pertandingan di atas, format jam titik 18.18. CSS cukup dipasang sekali di template.</p></header>
+<header><h1>⚽ Candil Artikel Generator</h1><p>Artikel Blogspot siap copas untuk tigoals.candil.eu.org — target global English (utama) &amp; Indonesia, schema di template Blogger (artikel copas tanpa schema), FAQ tampil, aman AdSense, human friendly (satu benang cerita dari fakta API), statistik pertandingan di atas, format jam titik 18.18. CSS cukup dipasang sekali di template.</p></header>
 <div class="wrap"><div class="grid">
 <div>
 <div class="card"><h2>1. PILIH PERTANDINGAN</h2>
@@ -93,8 +93,8 @@ small.note{color:#5b6779;line-height:1.5;display:block}
 <div class="card"><h2>3. GAMBAR FEATURED 1200×630</h2><img id="featured" alt="Gambar featured artikel" style="display:none" onload="this.style.display=''" onerror="this.style.display='none'"><div class="row" style="margin-top:8px">
 <button id="btnDl">Download Gambar</button><span id="imgInfo" class="len"></span></div>
 <small class="note">Gambar sudah tertanam di HTML artikel, sekali paste di Blogspot langsung tampil.</small>
-<label>URL gambar postingan Blogger (opsional, untuk schema image)</label><input id="schemaImg" placeholder="https://blogger.googleusercontent.com/...">
-<small class="note">Agar schema memakai gambar postingan Blogger: upload gambar featured ini di Blogger, salin alamat gambarnya (blogger.googleusercontent.com), tempel di kolom ini, lalu copy ulang HTML artikelnya. Bila kosong, schema memakai gambar default Tigoals.</small></div>
+<label>URL gambar postingan Blogger (opsional)</label><input id="schemaImg" placeholder="https://blogger.googleusercontent.com/...">
+<small class="note">Schema ada di template Blogger dan memakai gambar postingan otomatis. Kolom ini opsional untuk catatan gambar featured.</small></div>
 <div class="card"><h2>4. REKOMENDASI JUDUL SEO</h2><div id="titles"></div></div>
 <div class="card"><h2>5. LABEL &amp; PERMALINK</h2><label>Label Blogspot</label><input id="labels"><button data-copy="labels">Copy Label</button>
 <label>Permalink (slug)</label><input id="slug"><button data-copy="slug">Copy Permalink</button></div>
@@ -469,38 +469,7 @@ return qa;}
    Datetime zona waktu +07:00. */
 function isoWib(t){const d=new Date(t+7*3600000);const z=n=>String(n).padStart(2,'0');
 return d.getUTCFullYear()+'-'+z(d.getUTCMonth()+1)+'-'+z(d.getUTCDate())+'T'+z(d.getUTCHours())+':'+z(d.getUTCMinutes())+':'+z(d.getUTCSeconds())+'+07:00';}
-function schema(){const m=cur;
-const headline=titles[selTitle]||(m.homeName+' vs '+m.awayName);
-const desc=metas[selMeta]||headline;
-const up=(typeof uploadTimeValue==='function')?uploadTimeValue():null;
-const pubT=up||Date.now();
-const d=wib(pubT);
-const slugVal=($('slug')&&$('slug').value)||slugify(headline);
-const url=SITE+d.getUTCFullYear()+'/'+String(d.getUTCMonth()+1).padStart(2,'0')+'/'+slugVal+'.html';
-const inLang=lang==='en'?'en':'id';
-const orgId=SITE+'#organization',siteId=SITE+'#website',pageId=url+'#webpage';
-const img={'@type':'ImageObject','@id':url+'#primaryimage',url:schemaImage()};
-const labels=($('labels')?$('labels').value:'').trim();
-const posting={'@type':'BlogPosting','@id':url+'#blogposting',headline:headline,description:desc,
- image:img,datePublished:isoWib(pubT),dateModified:isoWib(pubT),
- inLanguage:inLang,author:{'@type':'Person',name:'Admin',url:'https://tigoals.candil.eu.org/'},publisher:{'@id':orgId},
- mainEntityOfPage:{'@id':pageId},isPartOf:{'@id':siteId}};
-if(labels)posting.keywords=labels;
-const graph=[
-{'@type':'Organization','@id':orgId,name:'Tigoals',alternateName:'Candil Sports',url:SITE,
- logo:{'@type':'ImageObject',url:SCHEMA_IMG_DEFAULT}},
-{'@type':'WebSite','@id':siteId,name:'Tigoals',url:SITE,inLanguage:inLang,publisher:{'@id':orgId}},
-{'@type':'WebPage','@id':pageId,url:url,name:headline,description:desc,inLanguage:inLang,
- isPartOf:{'@id':siteId},primaryImageOfPage:{'@id':url+'#primaryimage'},breadcrumb:{'@id':url+'#breadcrumb'}},
-posting,img,
-{'@type':'FAQPage','@id':url+'#faq',inLanguage:inLang,
- mainEntity:faqPairs().map(x=>({'@type':'Question',name:x[0],acceptedAnswer:{'@type':'Answer',text:x[1]}}))},
-{'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:[
- {'@type':'ListItem',position:1,name:'Tigoals',item:SITE},
- {'@type':'ListItem',position:2,name:headline,item:url}]}
-];
-const obj={'@context':'https://schema.org','@graph':graph};
-return '<script type="application/ld+json">'+JSON.stringify(obj).replace(/</g,'\u003c').replace(/>/g,'\u003e').replace(/&/g,'\u0026')+'<\/script>';}
+function schema(){return '';}
 function faqSchema(){return '';}
 function matchRows(list){return (list||[]).slice(0,5).map(m=>[esc(fmtTglS(m.matchTime_t)),esc(teamName(m.homeId)),m.homeScore+' - '+m.awayScore,esc(teamName(m.awayId))]);}
 
