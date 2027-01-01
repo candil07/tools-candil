@@ -190,7 +190,7 @@ body.scene-only .panel{border:0;border-radius:0;box-shadow:none;padding:0;margin
 body.scene-only .stage{border-radius:0;height:100vh;aspect-ratio:auto}
 body.obs-only .wrap{max-width:none;padding:0}body.obs-only .topbar,body.obs-only .tabs,body.obs-only .nextbar,body.obs-only .stickybar,body.obs-only #tabJadwal,body.obs-only #tabPanduan,body.obs-only .scene-tools,body.obs-only .scene-note{display:none!important}
 body.obs-only .panel{border:0;border-radius:0;box-shadow:none;padding:0;margin:0;background:#07130d}body.obs-only .stage{border-radius:0;height:100vh;width:100vw;aspect-ratio:auto}
-.stage.kickoff-plain{background:#07130d}.stage.kickoff-plain .bg,.stage.kickoff-plain .pitch,.stage.kickoff-plain .glow,.stage.kickoff-plain .sweep,.stage.kickoff-plain .countbig,.stage.kickoff-plain .infoleft,.stage.kickoff-plain .brandline,.stage.kickoff-plain .wallclock{display:none!important}
+.stage.kickoff-plain{background:#07130d!important}.stage.kickoff-plain .bg,.stage.kickoff-plain .pitch,.stage.kickoff-plain .glow,.stage.kickoff-plain .sweep,.stage.kickoff-plain .countbig,.stage.kickoff-plain .infoleft,.stage.kickoff-plain .brandline,.stage.kickoff-plain .wallclock,.stage.kickoff-plain .bgvideo,.stage.kickoff-plain .pesdisc,.stage.kickoff-plain .compstrip,.stage.kickoff-plain .datestrip{display:none!important}.stage.kickoff-plain .commentpop{max-width:30%;opacity:0}.stage.kickoff-plain .commentpop.on{opacity:.92}
 .commentpop{position:absolute;left:3.5%;bottom:24%;max-width:42%;background:rgba(255,255,255,.97);color:#17231c;border-radius:14px;padding:.75em 1em;box-shadow:0 12px 32px rgba(0,0,0,.4);opacity:0;transform:translateY(18px);transition:.45s;pointer-events:none}
 .commentpop.on{opacity:1;transform:none}.commentpop .ck2{font-size:.62em;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--green2)}
 .commentpop .cv2{font-weight:800;line-height:1.35;margin-top:.15em}
@@ -342,7 +342,7 @@ body.obs-only .obsbar,body.scene-only .obsbar,body.obs-only #backTools,body.scen
         <div class="livebadge wait" id="scLiveBadge"><i></i><span id="scLiveText">JADWAL</span></div>
         <div class="wallclock"><div class="wc" id="scClock">--:--:--</div><div class="wd" id="scClockDate">WIB</div></div>
         <div class="countbig" id="scCountWrap">
-          <div class="ck" id="scCountLbl">Premiere tayang dalam</div>
+          <div class="ck" id="scCountLbl">Kick-off dalam</div>
           <div class="cv" id="scCount">--:--:--</div>
         </div>
         <div class="infoleft">
@@ -802,12 +802,11 @@ function renderScene(){
   var mn=matchMinute(it);
   $("scMinute").textContent=mn; $("scBugTime").textContent=mn;
   var badge=$("scLiveBadge");
-  if(st.k==="live"){ badge.classList.remove("wait"); $("scLiveText").textContent="PREMIERE"; }
+  var isLive=now>=it.kickoff && st.k!=="done";
+  if(isLive){ badge.classList.remove("wait"); $("scLiveText").textContent="LIVE"; }
   else if(st.k==="done"){ badge.classList.add("wait"); $("scLiveText").textContent="SELESAI"; }
-  else { badge.classList.add("wait"); $("scLiveText").textContent=st.k==="ready"?"SEGERA PREMIERE":"JADWAL"; }
-  if(now<it.liveAt){ $("scCountWrap").style.display=""; $("scCountLbl").textContent="Premiere tayang dalam";
-    $("scCount").textContent=durText(it.liveAt-now); }
-  else if(now<it.kickoff){ $("scCountWrap").style.display=""; $("scCountLbl").textContent="Kick-off dalam";
+  else { badge.classList.add("wait"); $("scLiveText").textContent="JADWAL"; }
+  if(now<it.kickoff){ $("scCountWrap").style.display=""; $("scCountLbl").textContent="Kick-off dalam";
     $("scCount").textContent=durText(it.kickoff-now); }
   else $("scCountWrap").style.display="none";
   var infos=[["Jadwal",tanggalWIB(it.kickoff)+" • "+jamWIB(it.kickoff)+" WIB"],
@@ -986,11 +985,8 @@ var cpIdx=0;
 function showCommentPop(){
   var it=sceneItem(), pop=$("commentPop"); if(!it){pop.classList.remove("on");return;}
   var now=Date.now(), live=now>=it.kickoff;
-  var items=[["Info Pertandingan",it.home+" vs "+it.away+" • "+it.league],
-    ["Jadwal",tanggalWIB(it.kickoff)+" • Kick-off "+jamWIB(it.kickoff)+" WIB"],
-    ["Komentar","Prediksi skor kamu berapa? Tulis di komentar!"],
-    ["Candil Pro Studio","Subscribe untuk jadwal & preview pertandingan berikutnya"],
-    live?["Live","Pertandingan sudah dimulai — pantau skor di bawah"]:["Hitung Mundur","Kick-off dalam "+durShort(it.kickoff-now)]];
+  var items=[["Komentar","Prediksi skor kamu berapa? Tulis di komentar!"],
+    ["Candil Pro Studio","Subscribe untuk jadwal & preview pertandingan berikutnya"]];
   var x=items[cpIdx%items.length]; cpIdx++;
   $("cpK").textContent=x[0]; $("cpV").textContent=x[1];
   pop.style.fontSize="1.05em"; pop.classList.add("on");
