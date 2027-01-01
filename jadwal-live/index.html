@@ -300,6 +300,24 @@ body.obs-only .stage .bg,body.obs-only .stage .pitch,body.obs-only .stage .glow,
 body.scene-only .stage .bg,body.scene-only .stage .pitch,body.scene-only .stage .glow,body.scene-only .stage .sweep,
 .stage:fullscreen .bg,.stage:fullscreen .pitch,.stage:fullscreen .glow,.stage:fullscreen .sweep{display:none!important}
 body.obs-only .stage.kickoff-plain,body.scene-only .stage.kickoff-plain{background:transparent!important}
+
+/* Pro modern kecil jelas — info hanya live */
+.stage{font-family:Inter,system-ui,sans-serif!important}
+.stage .lower{width:min(64%,980px)!important;bottom:4%}
+.stage .side{padding:.55em .8em .45em!important;background:linear-gradient(135deg,#0b2e4f,#0a5c3f)!important}
+.stage .side .nm{color:#fff!important;font-size:1.05em!important;letter-spacing:.2px!important;font-weight:800}
+.stage .side img{width:2em!important;height:2em!important}
+.stage .mid{min-width:5.2em!important;padding:.85em .6em .35em!important;background:#071a2e!important}
+.stage .mid .sc{color:#fff!important;font-size:2em!important}
+.stage .complogo{width:2.4em!important;height:2.4em!important}
+.stage .bug{transform:scale(.78);transform-origin:top left;background:linear-gradient(135deg,#0b2e4f,#0a5c3f)!important;color:#fff!important}
+.stage .bug .bteam{color:#fff!important}
+.stage .livebadge{transform:scale(.85);transform-origin:top right}
+.stage .compstrip,.stage .datestrip{font-size:.85em!important}
+.commentpop{left:3%;bottom:20%;max-width:34%;background:rgba(7,26,46,.94)!important;color:#fff!important;border:1px solid rgba(240,199,94,.8)!important;border-left:5px solid #f0c75e!important}
+.commentpop .ck2{color:#f0c75e!important;letter-spacing:.8px}
+.commentpop .cv2{color:#fff;font-size:1em;line-height:1.45}
+body.obs-only .stage:not(.kickoff-plain) .commentpop,body.scene-only .stage:not(.kickoff-plain) .commentpop{display:none!important}
 </style>
 <meta name="description" content="Tools jadwal Premiere YouTube Candil Pro Studio: antrean, paket copy, jam tayang."><link rel="canonical" href="https://tools.tigoals.my.id/jadwal-live/"><meta property="og:title" content="Tools Jadwal Premiere YouTube — Candil Pro Studio"><meta property="og:description" content="Tools jadwal Premiere YouTube Candil Pro Studio: antrean, paket copy, jam tayang."><meta property="og:url" content="https://tools.tigoals.my.id/jadwal-live/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><style>html,body{overflow-x:hidden}img{max-width:100%}*{box-sizing:border-box}</style></head>
 <body>
@@ -1073,14 +1091,32 @@ function checkVoice(){
 $("btnTestVoice").onclick=function(){ var it=sceneItem(); if(it) speakInfo(it,"sebentar"); else toast("Pilih pertandingan dulu"); };
 /* notifikasi komentar data: muncul 8 detik lalu menghilang, bergilir */
 var cpIdx=0;
+var liveData=null;
+function fetchLiveData(it){
+  if(!it||!it.matchId) return;
+  fetch("https://dapiab.aifvfjuf56juh.cfd/api/ftb/detail?d=idn.tigoals246.com&id="+it.matchId+"&lang=4",{cache:"no-store"})
+  .then(function(r){return r.json();}).then(function(d){ liveData=d;
+    if(d&&d.match){ it.state=Number(d.match.state||0); it.homeScore=d.match.homeScore; it.awayScore=d.match.awayScore; renderScene(); }
+  }).catch(function(){});
+}
 function showCommentPop(){
   var it=sceneItem(), pop=$("commentPop"); if(!it){pop.classList.remove("on");return;}
-  var now=Date.now(), live=now>=it.kickoff;
-  var items=[["Komentar","Prediksi skor kamu berapa? Tulis di komentar!"],
-    ["Candil Pro Studio","Subscribe untuk jadwal & preview pertandingan berikutnya"]];
+  var now=Date.now(), live=(now>=it.kickoff && Number(it.state||0)!==-1) || [1,2,3].indexOf(Number(it.state||0))>=0;
+  if(!live){ pop.classList.remove("on"); return; }
+  fetchLiveData(it);
+  var m=(liveData&&liveData.match)||{}, ev=(liveData&&liveData.event)||[];
+  var items=[];
+  ev.slice().reverse().forEach(function(e){
+    var team=e.isHome?it.home:it.away, kind={1:"⚽ GOL",2:"🟥 Kartu Merah",3:"🟨 Kartu Kuning",7:"⚽ Penalti",8:"⚽ Gol Bunuh Diri",11:"🔁 Pergantian"}[e.kind];
+    if(kind) items.push([kind+" • "+e.time+"'", team+(e.nameEn?" — "+e.nameEn:"")]);
+  });
+  if(m.homeCorner!=null) items.push(["Statistik Live","Sepak pojok "+m.homeCorner+" - "+m.awayCorner+" • Kartu kuning "+(m.homeYellow||0)+" - "+(m.awayYellow||0)]);
+  if(m.homeHalfScore!=null) items.push(["Babak Pertama",it.home+" "+m.homeHalfScore+" - "+m.awayHalfScore+" "+it.away]);
+  items.push(["Skor Live",it.home+" "+(it.homeScore||0)+" - "+(it.awayScore||0)+" "+it.away+" • "+matchMinute(it)]);
+  items.push(["Komentar","Prediksi skor akhir kamu berapa? Tulis di komentar!"]);
   var x=items[cpIdx%items.length]; cpIdx++;
   $("cpK").textContent=x[0]; $("cpV").textContent=x[1];
-  pop.style.fontSize="1.05em"; pop.classList.add("on");
+  pop.style.fontSize="1em"; pop.classList.add("on");
   setTimeout(function(){pop.classList.remove("on");},8000);
 }
 setInterval(showCommentPop,16000); setTimeout(showCommentPop,2500);
