@@ -5604,7 +5604,7 @@ function logoBadgeHTML(name,rawUrl,cls,uploaded,kind){
     chain=logoUrlChain(rawUrl);
     rest=[]; /* cache logo lama tidak dipakai lagi */
   }
-  var img='<img alt="" loading="lazy" decoding="async" referrerpolicy="origin" data-chain="'+esc(JSON.stringify(chain))+
+  var img='<img alt="" loading="eager" decoding="async" referrerpolicy="origin" src="'+esc(chain[0]||"")+'" onload="this.classList.add('loaded')" data-chain="'+esc(JSON.stringify(chain))+
     '" data-rest="'+esc(JSON.stringify(rest))+
     '" data-kind="'+kind+'" data-name="'+esc(name||"")+'"'+(uploaded?' data-uploaded="1"':"")+">";
   return '<span class="logo-badge '+cls+'" style="background:linear-gradient(145deg,'+colors[0]+","+colors[1]+')" title="'+esc(name||"")+'">'+
@@ -12340,7 +12340,7 @@ function normalizeMatch(m){
     homeId:String(m.homeId||""),awayId:String(m.awayId||""),
     homeLogo:m.homeLogoUrl||m.homeLogo||"",awayLogo:m.awayLogoUrl||m.awayLogo||"",
     leagueLogo:m.leagueLogo||m.competitionLogo||"",
-    timeMs:Number(m.matchTime_t)||0,state:Number(m.state)||0,
+    timeMs:(function(t){t=Number(t)||0;return t&&t<1e12?t*1000:t})(m.matchTime_t),state:Number(m.state)||0,
     hs:(m.homeScore==null?null:Number(m.homeScore)),
     as:(m.awayScore==null?null:Number(m.awayScore)),
     homeRank:cleanName(m.homeRank),awayRank:cleanName(m.awayRank),
@@ -12624,7 +12624,7 @@ function imgLogoBadgeHTML(name,rawUrl,cls,kind){
   var chain=logoUrlChain(rawUrl);
   return '<span class="img-logo-badge '+cls+'" style="background:linear-gradient(145deg,'+colors[0]+","+colors[1]+')" title="'+esc(name||"")+'">'
     +"<span>"+esc(teamCode(name))+"</span>"
-    +'<img alt="" loading="lazy" decoding="async" referrerpolicy="origin" data-chain="'+esc(JSON.stringify(chain))+'" data-kind="'+kind+'" data-name="'+esc(name||"")+'">'
+    +'<img alt="" loading="eager" decoding="async" referrerpolicy="origin" src="'+esc(chain[0]||"")+'" onload="this.classList.add('loaded')" data-chain="'+esc(JSON.stringify(chain))+'" data-kind="'+kind+'" data-name="'+esc(name||"")+'">'
     +"</span>";
 }
 var logoObserver=null;
@@ -13095,7 +13095,7 @@ function fetchAggregatedStandings(opt){
       ["homeLastMatches","awayLastMatches"].forEach(function(k){
         (Array.isArray(json[k])?json[k]:[]).forEach(function(m){
           if(m&&String(m.leagueId)===opt.leagueId&&m.matchId!=null&&!fetched[String(m.matchId)]){
-            pool[String(m.matchId)]={id:String(m.matchId),homeId:String(m.homeId),awayId:String(m.awayId),timeMs:Number(m.matchTime_t)||0};
+            pool[String(m.matchId)]={id:String(m.matchId),homeId:String(m.homeId),awayId:String(m.awayId),timeMs:(function(t){t=Number(t)||0;return t&&t<1e12?t*1000:t})(m.matchTime_t)};
           }
         });
       });
