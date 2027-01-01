@@ -383,6 +383,9 @@ body.obs-only .stage:not(.kickoff-plain),body.scene-only .stage:not(.kickoff-pla
 .stage .mid{overflow:visible!important}
 .stage .complogo{display:flex!important;z-index:20!important;top:0!important;transform:translate(-50%,-62%)!important;background:#ffffff!important;border:3px solid #f0c75e!important;box-shadow:0 12px 28px rgba(0,0,0,.45)!important;opacity:1!important;visibility:visible!important}
 .stage .complogo img{display:block!important;opacity:1!important;visibility:visible!important}
+
+/* FINAL bug kiri atas skor tampil kontras */
+.stage .bug .bsc{background:#071a2e!important;color:#ffe066!important;-webkit-text-fill-color:#ffe066!important;opacity:1!important;font-weight:900!important;font-size:1.25em!important;min-width:2.6em!important;justify-content:center!important;text-align:center!important;padding:.35em .55em!important;letter-spacing:1px!important;text-shadow:none!important}
 </style>
 <meta name="description" content="Tools jadwal Premiere YouTube Candil Pro Studio: antrean, paket copy, jam tayang."><link rel="canonical" href="https://tools.tigoals.my.id/jadwal-live/"><meta property="og:title" content="Tools Jadwal Premiere YouTube — Candil Pro Studio"><meta property="og:description" content="Tools jadwal Premiere YouTube Candil Pro Studio: antrean, paket copy, jam tayang."><meta property="og:url" content="https://tools.tigoals.my.id/jadwal-live/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><style>html,body{overflow-x:hidden}img{max-width:100%}*{box-sizing:border-box}</style></head>
 <body>
@@ -507,8 +510,7 @@ body.obs-only .stage:not(.kickoff-plain),body.scene-only .stage:not(.kickoff-pla
         <div class="bug" id="scBug">
           <div class="bt" id="scBugTime">--:--</div>
           <div class="bteam"><img id="scBugHomeLogo" alt="" referrerpolicy="origin"><span id="scBugHome">HOME</span></div>
-          <div class="bsc" id="scBugHomeScore">-</div>
-          <div class="bsc" id="scBugAwayScore">-</div>
+          <div class="bsc" id="scBugScore">VS</div>
           <div class="bteam"><span id="scBugAway">AWAY</span><img id="scBugAwayLogo" alt="" referrerpolicy="origin"></div>
         </div>
         <div class="livebadge wait" id="scLiveBadge"><i></i><span id="scLiveText">JADWAL</span></div>
@@ -969,8 +971,7 @@ function renderScene(){
   $("scDate").textContent=tanggalWIB(it.kickoff)+" • Kick-off "+jamWIB(it.kickoff)+" WIB";
   var started=Number(it.state||0)!==0;
   $("scScore").textContent=started? (it.homeScore==null?0:it.homeScore)+" - "+(it.awayScore==null?0:it.awayScore) : "VS";
-  $("scBugHomeScore").textContent=started? (it.homeScore==null?0:it.homeScore) : "-";
-  $("scBugAwayScore").textContent=started? (it.awayScore==null?0:it.awayScore) : "-";
+  $("scBugScore").textContent=started? (it.homeScore==null?0:it.homeScore)+" - "+(it.awayScore==null?0:it.awayScore) : "VS";
   var mn=matchMinute(it);
   $("scMinute").textContent=mn; $("scBugTime").textContent=mn;
   var badge=$("scLiveBadge");
