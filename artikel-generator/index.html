@@ -68,6 +68,7 @@ small.note{color:#5b6779;line-height:1.5;display:block}
 <div class="wrap"><div class="grid">
 <div>
 <div class="card"><h2>1. PILIH PERTANDINGAN</h2>
+<div class="tabs row"><button id="srcUtama" class="active">★ Utama (0)</button><button id="srcSemua">Semua Jadwal (0)</button></div>
 <div class="tabs row"><button id="tabJadwal" class="active">Jadwal (0)</button><button id="tabHasil">Hasil (0)</button><button id="btnReload" class="ghost">↻ Muat Ulang</button></div>
 <input id="search" placeholder="Search tim / kompetisi...">
 <div id="list"><small class="note">Memuat data API...</small></div>
@@ -193,25 +194,26 @@ function fmtTglS(ts){const d=wib(ts);return d.getUTCDate()+' '+BULAN[d.getUTCMon
 function fmtJam(ts){const d=wib(ts);return String(d.getUTCHours()).padStart(2,'0')+'.'+String(d.getUTCMinutes()).padStart(2,'0')+' WIB';}
 function slugify(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,90);}
 let lang='en';let enNames=new Map();
-let allMatches=[],tab='jadwal',cur=null,detail=null,analysis=null,imgData='',selTitle=0,selMeta=0,titles=[],metas=[],articleHtml='';
+let allMatches=[],priorityIds=new Set(),source='utama',tab='jadwal',cur=null,detail=null,analysis=null,imgData='',selTitle=0,selMeta=0,titles=[],metas=[],articleHtml='';
 function setStatus(t,err){$('status').innerHTML=err?'<span class="err">'+esc(t)+'</span>':esc(t);}
 async function fetchJSON(u){const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
 async function loadList(){setStatus('Memuat data API...');const jobs=[],seen=new Map();let errs=[];
-jobs.push(fetchJSON(API+'/api/merge/schedules?d=idn.tigoals246.com&lang=4').then(d=>(d.matchList||[]).forEach(m=>seen.set(m.matchId,m))).catch(e=>errs.push('merge: '+e.message)));
-jobs.push(fetchJSON(API+'/api/merge/schedules?d=idn.tigoals246.com&lang=1').then(d=>(d.matchList||[]).forEach(m=>enNames.set(m.matchId,m))).catch(()=>{}));
+priorityIds=new Set();
+jobs.push(fetchJSON(API+'/api/merge/schedules?d=idn.score808pro.st').then(d=>(d.matchList||[]).forEach(m=>{priorityIds.add(String(m.matchId));seen.set(m.matchId,Object.assign({},m,{_utama:true}));})).catch(e=>errs.push('merge utama: '+e.message)));
 const today=new Date(Date.now()+7*3600e3);
 for(let i=-3;i<=10;i++){const d=new Date(today.getTime()+i*864e5),ds=d.toISOString().slice(0,10);
-jobs.push(fetch(API+'/api/score/schedules?date='+ds+'&lang=4&timezone=7&_t='+Date.now()).then(async r=>{if(!r.ok)throw new Error('HTTP '+r.status);const d2=msgpack(await r.arrayBuffer());(d2.matchList||[]).forEach(m=>seen.set(m.matchId,m));}).catch(e=>errs.push(ds+': '+e.message)));
+jobs.push(fetch(API+'/api/score/schedules?date='+ds+'&lang=4&timezone=7&_t='+Date.now()).then(async r=>{if(!r.ok)throw new Error('HTTP '+r.status);const d2=msgpack(await r.arrayBuffer());(d2.matchList||[]).forEach(m=>{if(!seen.has(m.matchId))seen.set(m.matchId,m);});}).catch(e=>errs.push(ds+': '+e.message)));
 jobs.push(fetch(API+'/api/score/schedules?date='+ds+'&lang=1&timezone=7&_t='+Date.now()).then(async r=>{if(!r.ok)return;const d2=msgpack(await r.arrayBuffer());(d2.matchList||[]).forEach(m=>enNames.set(m.matchId,m));}).catch(()=>{}));}
 await Promise.all(jobs);allMatches=[...seen.values()];
 if(!allMatches.length){setStatus('Gagal memuat API. '+errs.slice(0,3).join(' | '),1);$('list').innerHTML='<small class="note">Data kosong. Coba Muat Ulang, atau pakai Fetch Match ID / form manual.</small>';return;}
-setStatus('API OK: '+allMatches.length+' pertandingan termuat.'+(errs.length?' Sebagian tanggal gagal: '+errs.length+'.':''));renderList();}
+setStatus('API OK: '+priorityIds.size+' utama di atas, '+allMatches.length+' semua jadwal termuat.'+(errs.length?' Sebagian tanggal gagal: '+errs.length+'.':''));renderList();}
 function filtered(){const now=Date.now(),q=$('search').value.trim().toLowerCase();
-let a=allMatches.filter(m=>tab==='jadwal'?(m.state===0&&m.matchTime_t>=now-3*3600e3):(m.state===-1));
+let a=allMatches.filter(m=>tab==='jadwal'?(m.state!== -1&&m.matchTime_t>=now-3*3600e3):(m.state===-1));
+if(source==='utama')a=a.filter(m=>priorityIds.has(String(m.matchId)));
 if(q)a=a.filter(m=>(m.homeName+' '+m.awayName+' '+m.leagueEn).toLowerCase().includes(q));
-a.sort((x,y)=>tab==='jadwal'?x.matchTime_t-y.matchTime_t:y.matchTime_t-x.matchTime_t);return a;}
+a.sort((x,y)=>{const px=priorityIds.has(String(x.matchId))?0:1,py=priorityIds.has(String(y.matchId))?0:1;if(px!==py)return px-py;return tab==='jadwal'?x.matchTime_t-y.matchTime_t:y.matchTime_t-x.matchTime_t;});return a;}
 function renderList(){const now=Date.now();
-$('tabJadwal').textContent='Jadwal ('+allMatches.filter(m=>m.state===0&&m.matchTime_t>=now-3*3600e3).length+')';
+$('srcUtama').textContent='★ Utama ('+priorityIds.size+')';$('srcSemua').textContent='Semua Jadwal ('+allMatches.length+')';$('tabJadwal').textContent='Jadwal ('+allMatches.filter(m=>m.state!==-1&&m.matchTime_t>=now-3*3600e3).length+')';
 $('tabHasil').textContent='Hasil ('+allMatches.filter(m=>m.state===-1).length+')';
 const a=filtered().slice(0,300);
 $('list').innerHTML=a.length?a.map(m=>'<div class="match'+(cur&&cur.matchId===m.matchId?' sel':'')+'" data-id="'+m.matchId+'"><b>'+esc(m.homeName)+(m.state===-1?' '+m.homeScore+'-'+m.awayScore+' ':' vs ')+esc(m.awayName)+'</b><small>'+esc(m.leagueEn)+' • '+fmtTgl(m.matchTime_t)+' • '+fmtJam(m.matchTime_t)+'</small></div>').join(''):'<small class="note">Tidak ada pertandingan cocok.</small>';
@@ -1055,6 +1057,8 @@ function fallback(){const ta=document.createElement('textarea');ta.value=t;docum
 try{document.execCommand('copy');}catch(e){}ta.remove();done();}}
 function bindCopyText(){document.querySelectorAll('[data-copytext]').forEach(b=>b.onclick=()=>copyText(b.dataset.copytext,b));}
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyText($(b.dataset.copy).value,b));
+$('srcUtama').onclick=()=>{source='utama';$('srcUtama').classList.add('active');$('srcSemua').classList.remove('active');renderList();};
+$('srcSemua').onclick=()=>{source='semua';$('srcSemua').classList.add('active');$('srcUtama').classList.remove('active');renderList();};
 $('tabJadwal').onclick=()=>{tab='jadwal';$('tabJadwal').classList.add('active');$('tabHasil').classList.remove('active');renderList();};
 $('tabHasil').onclick=()=>{tab='hasil';$('tabHasil').classList.add('active');$('tabJadwal').classList.remove('active');renderList();};
 $('search').oninput=renderList;$('btnReload').onclick=loadList;
