@@ -127,6 +127,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .badge{flex:0 0 auto;font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;background:var(--blue-soft);color:var(--blue-dark)}
 .badge.live{background:#ffe3e3;color:#c81e1e}
 .badge.ft{background:#e6f6ee;color:#067647}
+.src-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.src-tab{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:9px 16px;font-weight:800;font-size:14px;cursor:pointer}
+.src-tab[aria-selected="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.src-tab .src-count{opacity:.75;font-weight:700}
+.badge.utama{background:#fff3c4;color:#7a5200}
+#pageGambar .img-badge.img-utama{background:#fff3c4;color:#7a5200}
 .selected-box{background:linear-gradient(120deg,#0a2a5e,#0b57c9);color:#fff;border-radius:16px;padding:16px 18px;margin-top:14px}
 .selected-box small{font-weight:800;letter-spacing:.08em;font-size:11px;color:#bcd7ff}
 .selected-box b{display:block;font-family:Sora,sans-serif;font-size:18px;margin:3px 0 2px;line-height:1.3}
@@ -1040,7 +1046,7 @@ body.obs-only .tc-nav,body.scene-only .tc-nav{display:none!important}@media prin
       <div class="ball" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7l3 2.2-1.1 3.6h-3.8L9 9.2 12 7z" fill="currentColor" stroke="none"/><path d="M12 3v4M20.5 9.5L15 9.2M17 19.5l-3.1-6.7M7 19.5l3.1-6.7M3.5 9.5L9 9.2"/></svg>
       </div>
-      <div><b>Karyawan Konten Bola <span class="version-badge">v28-51</span></b><span>Candil Pro Studio • Tigoals • Score808</span></div>
+      <div><b>Karyawan Konten Bola <span class="version-badge">v28-52</span></b><span>Candil Pro Studio • Tigoals • Score808</span></div>
     </div>
     <nav class="main-nav" aria-label="Halaman utama">
       <button type="button" id="navBuat" class="active" aria-current="page">Buat Video</button>
@@ -1238,6 +1244,11 @@ window.KKB_BRAND=(function(){
     <div class="card">
       <h2>Pilih pertandingan</h2>
       <p class="sub">Centang = multi video • Klik = satu video</p>
+      <div class="src-tabs" role="tablist" aria-label="Sumber jadwal video">
+        <button class="src-tab" id="srcUtamaVideo" role="tab" aria-selected="true" type="button">★ Utama <span class="src-count" id="srcUtamaVideoCount"></span></button>
+        <button class="src-tab" id="srcSemuaVideo" role="tab" aria-selected="false" type="button">Semua Jadwal <span class="src-count" id="srcSemuaVideoCount"></span></button>
+      </div>
+      <p class="hint" style="margin:2px 0 0">★ Utama = jadwal merge pilihan (diutamakan) • Semua Jadwal = semua laga tetap ada, laga ★ bertanda.</p>
       <div class="match-tools">
         <div class="field"><label for="matchDate">Mulai tanggal</label><input type="date" id="matchDate"></div>
         <div class="field"><label for="matchRange">Rentang jadwal</label>
@@ -1777,6 +1788,11 @@ window.KKB_BRAND=(function(){
     <div class="img-panel">
       <h2>Pilih pertandingan</h2>
       <p class="img-sub">Klik = satu • Centang = banyak</p>
+      <div class="src-tabs" role="tablist" aria-label="Sumber jadwal gambar">
+        <button class="src-tab" id="img-srcUtama" role="tab" aria-selected="true" type="button">★ Utama <span class="src-count" id="img-srcUtamaCount"></span></button>
+        <button class="src-tab" id="img-srcSemua" role="tab" aria-selected="false" type="button">Semua Jadwal <span class="src-count" id="img-srcSemuaCount"></span></button>
+      </div>
+      <p class="img-hint" style="margin:2px 0 0">★ Utama = jadwal merge pilihan (diutamakan) • Semua Jadwal = semua laga tetap ada, laga ★ bertanda.</p>
       <p class="img-hint" id="img-standPickNote" style="display:none">Klasemen: langsung lanjut.</p>
       <div id="img-pickMatchBox">
       <div class="img-row">
@@ -2001,7 +2017,7 @@ window.KKB_BRAND=(function(){
 <div class="img-toast" id="img-toast" role="status" aria-live="polite"></div>
 </main>
 
-<footer>Karyawan Konten Bola <span class="version-badge">v28-51</span> • Bukan siaran pertandingan.</footer>
+<footer>Karyawan Konten Bola <span class="version-badge">v28-52</span> • Bukan siaran pertandingan.</footer>
 
 <!-- modal riwayat -->
 <div class="modal-back" id="historyModal" role="dialog" aria-modal="true" aria-label="Riwayat proyek">
@@ -2889,6 +2905,36 @@ function matchDayKey(m){
   return m._date||"";
 }
 var loadMatchesToken=0;
+/* v28-52: pilihan sumber jadwal — ★ Utama (merge/schedules
+   d=idn.score808pro.st, diutamakan, default) atau Semua Jadwal
+   (score/schedules, semua laga tetap ada, laga merge bertanda ★).
+   Field video/server/stream/channel dari merge tidak pernah dibawa. */
+var sourceMode="utama";
+function cleanMergeMatch(m){
+  return{matchId:m.matchId,homeId:m.homeId,awayId:m.awayId,
+    homeName:m.homeName,awayName:m.awayName,leagueEn:m.leagueEn,leagueId:m.leagueId,
+    matchTime_t:(function(t){t=+t||0;return t&&t<1e12?t*1000:t})(m.matchTime_t),
+    state:m.state,homeScore:m.homeScore,awayScore:m.awayScore,
+    homeLogoUrl:m.homeLogoUrl,awayLogoUrl:m.awayLogoUrl,leagueLogo:m.leagueLogo,
+    countryCode:m.countryCode,_utama:true};
+}
+function fetchMergeUtama(){
+  var url="https://dapiab.aifvfjuf56juh.cfd/api/merge/schedules?d=idn.score808pro.st&_t="+Date.now();
+  return fetch(url).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
+  .then(function(data){return ((data&&data.matchList)||[]).map(cleanMergeMatch)
+    .filter(function(m){return m.homeName&&m.awayName})})
+  .catch(function(){return[]});
+}
+function sourceMatches(){return sourceMode==="utama"?state.matches.filter(function(m){return m._utama}):state.matches}
+function updateSrcTabs(){
+  var u=state.matches.filter(function(m){return m._utama}).length;
+  var a=$("srcUtamaVideo"),b=$("srcSemuaVideo");
+  if(a)a.setAttribute("aria-selected",sourceMode==="utama"?"true":"false");
+  if(b)b.setAttribute("aria-selected",sourceMode==="semua"?"true":"false");
+  if($("srcUtamaVideoCount"))$("srcUtamaVideoCount").textContent=state.matches.length?"("+u+")":"";
+  if($("srcSemuaVideoCount"))$("srcSemuaVideoCount").textContent=state.matches.length?"("+state.matches.length+")":"";
+}
+function setSourceMode(mode){sourceMode=mode;updateSrcTabs();populateLeagueFilter();renderMatches()}
 function fetchSchedulesDay(date){
   /* Parameter date WAJIB pertama (lang/timezone sebelum date kena 403). */
   var url="https://dapiab.aifvfjuf56juh.cfd/api/score/schedules?date="+date+"&lang=4&timezone=7&_t="+Date.now();
@@ -2922,8 +2968,9 @@ function loadMatches(){
   var btn=$("btnLoad");btn.disabled=true;btn.textContent="Memuat…";
   $("apiStatus").className="status-line";
   $("apiStatus").textContent="Mengambil jadwal "+range+" hari ("+dateLabelId(dates[0])+" s/d "+dateLabelId(dates[dates.length-1])+") dari API…";
-  Promise.all(dates.map(fetchSchedulesDay)).then(function(results){
+  Promise.all(dates.map(fetchSchedulesDay).concat([fetchMergeUtama()])).then(function(results){
     if(token!==loadMatchesToken)return; /* hasil muatan lama diabaikan */
+    var mergeList=results.pop()||[];
     var seen={},all=[],perDay=[],failed=[];
     results.forEach(function(res){
       if(res.error)failed.push(res.date);
@@ -2937,9 +2984,19 @@ function loadMatches(){
       });
       perDay.push(dateLabelId(res.date)+": "+added);
     });
+    /* Tandai laga ★ utama dari merge; laga merge di luar rentang
+       tanggal tetap ditambahkan agar tab ★ Utama lengkap. */
+    var utamaCount=0;
+    mergeList.forEach(function(m){
+      var key=matchKey(m);
+      if(seen[key]){for(var j=0;j<all.length;j++){if(matchKey(all[j])===key){all[j]._utama=true;break}}}
+      else{seen[key]=1;m._date=matchDayKey(m);all.push(m)}
+      utamaCount++;
+    });
     /* Urut jadwal terdekat dulu, semua ditampilkan tanpa batas jumlah. */
     all.sort(compareNearest);
     state.matches=all;
+    updateSrcTabs();
     populateLeagueFilter();
     renderMatches();
     if(!all.length&&failed.length===dates.length){
@@ -2947,7 +3004,7 @@ function loadMatches(){
       $("apiStatus").textContent="API gagal — isi manual di bawah.";
     }else{
       $("apiStatus").className="status-line";
-      $("apiStatus").textContent=all.length+" laga termuat • urut terdekat"+(failed.length?" • sebagian hari gagal":"");
+      $("apiStatus").textContent=all.length+" laga termuat (★ utama "+utamaCount+") • urut terdekat"+(failed.length?" • sebagian hari gagal":"");
     }
   }).catch(function(e){
     if(token!==loadMatchesToken)return;
@@ -2962,7 +3019,7 @@ function populateLeagueFilter(){
   var sel=$("leagueFilter");
   if(!sel)return;
   var prev=sel.value,counts={},order=[];
-  state.matches.forEach(function(m){
+  sourceMatches().forEach(function(m){
     var lg=m.leagueEn||"";
     if(!lg)return;
     if(!counts[lg]){counts[lg]=0;order.push(lg)}
@@ -2980,7 +3037,7 @@ function populateLeagueFilter(){
     ?(shown.length
       ?"Semua kompetisi hasil cari ("+shownCount+" pertandingan)"
       :"Tidak ada kompetisi cocok — hapus pencarian")
-    :"Semua liga ("+state.matches.length+" pertandingan)";
+    :"Semua liga ("+sourceMatches().length+" pertandingan)";
   sel.innerHTML='<option value="">'+esc(first)+"</option>"
     +shown.map(function(lg){
       return '<option value="'+esc(lg)+'">'+esc(KKB_LEAGUE.optionLabel(lg))+" ("+counts[lg]+")</option>";
@@ -2992,7 +3049,7 @@ function filteredMatches(){
   var q=$("matchSearch").value.trim();
   var lq=$("leagueSearch")?$("leagueSearch").value.trim():"";
   var lg=$("leagueFilter")?$("leagueFilter").value:"";
-  return state.matches.filter(function(m){
+  return sourceMatches().filter(function(m){
     if(lg&&(m.leagueEn||"")!==lg)return false;
     if(lq&&!KKB_LEAGUE.matches(m.leagueEn||"",lq))return false;
     if(!q)return true;
@@ -3012,7 +3069,7 @@ function renderMatches(){
   var countEl=$("matchCount");
   if(countEl){
     countEl.textContent=state.matches.length
-      ?"Menampilkan "+list.length+" dari "+state.matches.length+" laga"
+      ?"Menampilkan "+list.length+" dari "+sourceMatches().length+" laga"+(sourceMode==="utama"?" ★ utama":"")
       :"";
   }
   if(!list.length){
@@ -3041,7 +3098,7 @@ function renderMatches(){
       '<span class="when"><b>'+(p?pad(p.hh)+":"+pad(p.mm):"--:--")+'</b><span>WIB</span></span>'+
       '<span class="match-logos">'+logoBadgeHTML(m.homeName,m.homeLogoUrl||m.homeLogo,"logo-sm")+logoBadgeHTML(m.awayName,m.awayLogoUrl||m.awayLogo,"logo-sm")+'</span>'+
       '<span class="teams"><b>'+esc(m.homeName)+" vs "+esc(m.awayName)+"</b><span>"+(m.leagueEn?KKB_LEAGUE.labelHTML(m.leagueEn):"")+(p?" • "+DAYS_ID[p.wd]+", "+p.d+" "+MON_ID_S[p.m-1]:"")+"</span></span>"+
-      statusBadge(m)+"</button></div>";
+      (m._utama?'<span class="badge utama">★ UTAMA</span>':"")+statusBadge(m)+"</button></div>";
   }).join("");
   attachLogoImgs(box);
   Array.prototype.forEach.call(box.querySelectorAll("[data-main]"),function(el){
@@ -3976,7 +4033,7 @@ function writeScript(){
 }
 
 /* ---------- suara: utama pria/wanita (terbukti jalan) + tambahan Edge TTS ---------- */
-var APP_VERSION="v28-51";
+var APP_VERSION="v28-52";
 var MAIN_VOICES=[
   {id:"backup-en_us_006",label:"Pria — English",lang:"en-US",gender:"pria",backupVoice:"en_us_006",provider:"backup",desc:"Utama • English • global"},
   {id:"backup-en_us_001",label:"Wanita — English",lang:"en-US",gender:"wanita",backupVoice:"en_us_001",provider:"backup",desc:"Utama • English • global"}
@@ -11925,6 +11982,8 @@ document.addEventListener("DOMContentLoaded",function(){
     });
   });
   $("btnLoad").addEventListener("click",loadMatches);
+  if($("srcUtamaVideo"))$("srcUtamaVideo").addEventListener("click",function(){setSourceMode("utama")});
+  if($("srcSemuaVideo"))$("srcSemuaVideo").addEventListener("click",function(){setSourceMode("semua")});
   $("btnCheckAll").addEventListener("click",function(){
     /* Semua yang tampil (filter liga + pencarian), lintas hari dalam rentang. */
     var list=filteredMatches();
@@ -12408,6 +12467,26 @@ function isIndonesiaLiga1League(lg){
 
 /* ---------- muat jadwal multi hari ---------- */
 var loadToken=0;
+/* v28-52: sumber jadwal gambar sama dengan video — ★ Utama
+   (merge/schedules d=idn.score808pro.st, default) / Semua Jadwal. */
+var sourceMode="utama";
+function fetchMergeUtama(){
+  var url="https://dapiab.aifvfjuf56juh.cfd/api/merge/schedules?d=idn.score808pro.st&_t="+Date.now();
+  return fetch(url).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
+  .then(function(data){var out=[];((data&&data.matchList)||[]).forEach(function(raw){
+    var m=normalizeMatch(raw);if(m){m._utama=true;out.push(m)}});return out})
+  .catch(function(){return[]});
+}
+function sourceMatches(){return sourceMode==="utama"?state.matches.filter(function(m){return m._utama}):state.matches}
+function updateSrcTabs(){
+  var u=state.matches.filter(function(m){return m._utama}).length;
+  var a=$("img-srcUtama"),b=$("img-srcSemua");
+  if(a)a.setAttribute("aria-selected",sourceMode==="utama"?"true":"false");
+  if(b)b.setAttribute("aria-selected",sourceMode==="semua"?"true":"false");
+  if($("img-srcUtamaCount"))$("img-srcUtamaCount").textContent=state.matches.length?"("+u+")":"";
+  if($("img-srcSemuaCount"))$("img-srcSemuaCount").textContent=state.matches.length?"("+state.matches.length+")":"";
+}
+function setSourceMode(mode){sourceMode=mode;updateSrcTabs();populateLeagueFilter();renderMatches()}
 function fetchSchedulesDay(date){
   /* Parameter date WAJIB pertama (lang/timezone sebelum date kena 403). */
   var url=API_BASE+"/score/schedules?date="+date+"&lang=4&timezone=7&_t="+Date.now();
@@ -12434,8 +12513,9 @@ function loadMatches(){
   var btn=$("img-btnLoad");btn.disabled=true;btn.textContent="Memuat…";
   $("img-apiStatus").className="img-status";
   $("img-apiStatus").textContent="Mengambil jadwal "+range+" hari ("+dateLabel(dates[0],"id")+" s/d "+dateLabel(dates[dates.length-1],"id")+") dari API…";
-  Promise.all(dates.map(fetchSchedulesDay)).then(function(results){
+  Promise.all(dates.map(fetchSchedulesDay).concat([fetchMergeUtama()])).then(function(results){
     if(token!==loadToken)return;
+    var mergeList=results.pop()||[];
     var seen={},all=[],perDay=[],failed=[];
     results.forEach(function(res){
       if(res.error)failed.push(res.date);
@@ -12447,8 +12527,16 @@ function loadMatches(){
       });
       perDay.push(dateLabel(res.date,"id")+": "+added);
     });
+    var utamaCount=0;
+    mergeList.forEach(function(m){
+      var key=matchKey(m);
+      if(seen[key]){for(var j=0;j<all.length;j++){if(matchKey(all[j])===key){all[j]._utama=true;break}}}
+      else{seen[key]=1;all.push(m)}
+      utamaCount++;
+    });
     all.sort(compareNearest);
     state.matches=all;
+    updateSrcTabs();
     populateLeagueFilter();
     renderMatches();
     if(state.type==="standings")populateStandControls();
@@ -12457,10 +12545,10 @@ function loadMatches(){
       $("img-apiStatus").textContent="API gagal — isi manual.";
     }else{
       $("img-apiStatus").className="img-status";
-      $("img-apiStatus").textContent=all.length+ " pertandingan termuat dari "+dates.length+" hari ("+perDay.join(" • ")+"), urut dari jadwal terdekat. Klik satu pertandingan atau centang beberapa, lalu tekan Lanjut ke Buat Gambar."
+      $("img-apiStatus").textContent=all.length+ " pertandingan termuat (★ utama "+utamaCount+") dari "+dates.length+" hari ("+perDay.join(" • ")+"), urut dari jadwal terdekat. Klik satu pertandingan atau centang beberapa, lalu tekan Lanjut ke Buat Gambar."
         +(failed.length?" Catatan: "+failed.map(function(d){return dateLabel(d,"id")}).join(", ")+" gagal diambil, hari lain tetap tampil.":"");
       if(!state.selected){
-        var first=all.filter(function(m){return matchRank(m,Date.now())<2})[0]||all[0];
+        var first=all.filter(function(m){return m._utama&&matchRank(m,Date.now())<2})[0]||all.filter(function(m){return matchRank(m,Date.now())<2})[0]||all[0];
         if(first)selectMatch(first,true);
       }
     }
@@ -12474,7 +12562,7 @@ function loadMatches(){
 }
 function populateLeagueFilter(){
   var sel=$("img-leagueFilter"),prev=sel.value,counts={},order=[];
-  state.matches.forEach(function(m){
+  sourceMatches().forEach(function(m){
     if(!m.league)return;
     if(!counts[m.league]){counts[m.league]=0;order.push(m.league)}
     counts[m.league]++;
@@ -12491,7 +12579,7 @@ function populateLeagueFilter(){
     ?(shown.length
       ?"Semua kompetisi hasil cari ("+shownCount+" pertandingan)"
       :"Tidak ada kompetisi cocok — hapus pencarian")
-    :"Semua liga ("+state.matches.length+" pertandingan)";
+    :"Semua liga ("+sourceMatches().length+" pertandingan)";
   sel.innerHTML='<option value="">'+esc(first)+"</option>"
     +shown.map(function(lg){return '<option value="'+esc(lg)+'">'+esc(KKB_LEAGUE.optionLabel(lg))+" ("+counts[lg]+")</option>"}).join("");
   if(prev&&shown.indexOf(prev)>-1)sel.value=prev;
@@ -12501,7 +12589,7 @@ function filteredMatches(){
   var q=$("img-matchSearch").value.trim();
   var lq=$("img-leagueSearch")?$("img-leagueSearch").value.trim():"";
   var lg=$("img-leagueFilter").value;
-  return state.matches.filter(function(m){
+  return sourceMatches().filter(function(m){
     if(lg&&m.league!==lg)return false;
     if(lq&&!KKB_LEAGUE.matches(m.league,lq))return false;
     if(!q)return true;
@@ -12735,7 +12823,7 @@ function renderMatches(){
       +'<span class="img-when"><b>'+(p?pad(p.hh)+":"+pad(p.mm):"--:--")+'</b><span>WIB</span></span>'
       +'<span class="img-match-logos">'+imgLogoBadgeHTML(m.home,m.homeLogo,"img-logo-sm")+imgLogoBadgeHTML(m.away,m.awayLogo,"img-logo-sm")+"</span>"
       +'<span class="img-teams"><b>'+esc(m.home)+" vs "+esc(m.away)+"</b><span>"+(m.league?KKB_LEAGUE.labelHTML(m.league):"")+(p?" • "+DAYS_ID[p.wd]+", "+p.d+" "+MON_ID[p.m-1]:"")+"</span></span>"
-      +statusBadge(m)+"</button></div>";
+      +(m._utama?'<span class="img-badge img-utama">★ UTAMA</span>':"")+statusBadge(m)+"</button></div>";
   }).join("");
   attachImgLogoImgs(box);
   Array.prototype.forEach.call(box.querySelectorAll("[data-main]"),function(el){
@@ -14581,6 +14669,8 @@ function init(){
     el.addEventListener("click",function(){setType(el.dataset.imgtype)});
   });
   $("img-btnLoad").addEventListener("click",loadMatches);
+  if($("img-srcUtama"))$("img-srcUtama").addEventListener("click",function(){setSourceMode("utama")});
+  if($("img-srcSemua"))$("img-srcSemua").addEventListener("click",function(){setSourceMode("semua")});
   $("img-startDate").addEventListener("change",loadMatches);
   $("img-rangeSel").addEventListener("change",loadMatches);
   $("img-leagueFilter").addEventListener("change",function(){
