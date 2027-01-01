@@ -334,6 +334,29 @@ body.obs-only .stage:not(.kickoff-plain) .commentpop,body.scene-only .stage:not(
 body.obs-only .stage:not(.kickoff-plain),body.scene-only .stage:not(.kickoff-plain),.stage:fullscreen:not(.kickoff-plain){background:#06281e!important}
 .stage.kickoff-plain,body.obs-only .stage.kickoff-plain,body.scene-only .stage.kickoff-plain,.stage.kickoff-plain:fullscreen{background:transparent!important}
 .stage.kickoff-plain .bg,.stage.kickoff-plain .pitch,.stage.kickoff-plain .glow,.stage.kickoff-plain .sweep{display:none!important}
+
+/* FINAL scene pro — kontras, teks utuh, countdown terang */
+.stage .countbig{background:linear-gradient(160deg,#ffffff,#e6f4ec)!important;border:2px solid #f0c75e!important;border-radius:24px!important;padding:.65em 2.2em .85em!important;box-shadow:0 24px 55px rgba(0,0,0,.55)!important;backdrop-filter:none!important}
+.stage .countbig .ck{color:#0a5c3f!important;font-weight:900!important;letter-spacing:3px!important;text-shadow:none!important}
+.stage .countbig .cv{color:#071a2e!important;font-weight:900!important;text-shadow:none!important;letter-spacing:1px}
+.stage .lower{width:min(82%,1280px)!important}
+.stage .bar{overflow:hidden!important;border-radius:18px!important}
+.stage .side{min-width:0!important;padding:.7em 1em!important;gap:.7em!important}
+.stage .side .nm{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;line-height:1.12!important;color:#fff!important;text-shadow:0 2px 6px rgba(0,0,0,.7)!important}
+.stage .side.away .nm{text-align:right}
+.stage .side img{width:2.6em!important;height:2.6em!important;flex:0 0 auto}
+.stage .mid{min-width:6.4em!important;padding:1.1em .8em .5em!important}
+.stage .complogo{width:3em!important;height:3em!important}
+.stage .bug{transform:none!important;background:#ffffff!important;color:#071a2e!important;border:2px solid #f0c75e!important;border-radius:14px!important;box-shadow:0 16px 38px rgba(0,0,0,.5)!important;overflow:hidden}
+.stage .bug .bt{background:#d90429!important;color:#fff!important;padding:.5em .75em!important;text-shadow:none!important}
+.stage .bug .bteam{background:#eef6f1!important;color:#071a2e!important;padding:.45em .65em!important;text-shadow:none!important;white-space:nowrap}
+.stage .bug .bteam img{width:1.6em!important;height:1.6em!important;background:#fff!important;border-radius:50%;padding:.12em}
+.stage .bug .bsc{background:#f0c75e!important;color:#071a2e!important;padding:0 .6em!important;text-shadow:none!important;border:0!important}
+.stage .livebadge{transform:none!important;background:#ffffff!important;border:2px solid #f0c75e!important}
+.stage .livebadge span{color:#0a5c3f!important;text-shadow:none!important}
+.stage .livebadge:not(.wait) span{color:#d90429!important}
+.stage .compstrip{background:#071a2e!important;color:#ffe066!important;padding:.35em 1.6em!important;border-radius:999px!important}
+.stage .datestrip{background:#ffffff!important;color:#071a2e!important;font-weight:800!important;text-shadow:none!important;padding:.25em 1.1em!important;border-radius:999px!important}
 </style>
 <meta name="description" content="Tools jadwal Premiere YouTube Candil Pro Studio: antrean, paket copy, jam tayang."><link rel="canonical" href="https://tools.tigoals.my.id/jadwal-live/"><meta property="og:title" content="Tools Jadwal Premiere YouTube — Candil Pro Studio"><meta property="og:description" content="Tools jadwal Premiere YouTube Candil Pro Studio: antrean, paket copy, jam tayang."><meta property="og:url" content="https://tools.tigoals.my.id/jadwal-live/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><style>html,body{overflow-x:hidden}img{max-width:100%}*{box-sizing:border-box}</style></head>
 <body>
@@ -947,15 +970,15 @@ function fitStage(){
   var st=$("stage"), w=st.clientWidth||960;
   st.style.fontSize=Math.min(30,Math.max(5.5,w/64))+"px";
   $("scBrand").style.fontSize="1.05em";
-  $("scBug").style.fontSize="1.25em";
-  $("scLiveBadge").style.fontSize="1.5em";
+  $("scBug").style.fontSize="1.05em";
+  $("scLiveBadge").style.fontSize="1.25em";
   $("scClock").style.fontSize="1.9em"; $("scClockDate").style.fontSize="0.85em";
   $("scCountLbl").style.fontSize="1em"; $("scCount").style.fontSize="3.6em";
   $("scInfoV").style.fontSize="1.15em";
   document.querySelector(".stage .compstrip").style.fontSize="1.25em";
   $("scDate").style.fontSize="1.1em";
-  document.querySelectorAll(".stage .side .nm").forEach(function(n){ n.style.fontSize="1.55em"; });
-  $("scScore").style.fontSize="3.1em"; $("scMinute").style.fontSize="1.25em";
+  document.querySelectorAll(".stage .side .nm").forEach(function(n){ n.style.fontSize="1.3em"; });
+  $("scScore").style.fontSize="2.7em"; $("scMinute").style.fontSize="1.25em";
 }
 function refreshSceneScore(){
   var it=sceneItem(); if(!it||!it.matchId) return;
