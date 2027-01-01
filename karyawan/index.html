@@ -1032,7 +1032,7 @@ body.page-gambar .toast{bottom:calc(180px + max(env(safe-area-inset-bottom,0px),
       <div class="ball" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7l3 2.2-1.1 3.6h-3.8L9 9.2 12 7z" fill="currentColor" stroke="none"/><path d="M12 3v4M20.5 9.5L15 9.2M17 19.5l-3.1-6.7M7 19.5l3.1-6.7M3.5 9.5L9 9.2"/></svg>
       </div>
-      <div><b>Karyawan Konten Bola <span class="version-badge">v28-50</span></b><span>Candil Pro Studio • Tigoals • Score808</span></div>
+      <div><b>Karyawan Konten Bola <span class="version-badge">v28-51</span></b><span>Candil Pro Studio • Tigoals • Score808</span></div>
     </div>
     <nav class="main-nav" aria-label="Halaman utama">
       <button type="button" id="navBuat" class="active" aria-current="page">Buat Video</button>
@@ -1195,7 +1195,7 @@ window.KKB_BRAND=(function(){
     <div class="hero-tags"><span>1 · Pilih laga</span><span>2 · Buat video</span><span>3 · Video Jadi</span></div>
   </section>
 
-  <!-- Auto Generate jam 09.00 WIB (v28-50): SEMUA laga mendatang dari
+  <!-- Auto Generate jam 09.00 WIB (v28-51): SEMUA laga mendatang dari
        API merge (tanpa batas jam/hari), horizontal TV Live + Info Tengah -->
   <section class="card auto-card" id="autoCard" aria-label="Auto Generate jam 09.00 WIB">
     <div class="auto-head">
@@ -1993,7 +1993,7 @@ window.KKB_BRAND=(function(){
 <div class="img-toast" id="img-toast" role="status" aria-live="polite"></div>
 </main>
 
-<footer>Karyawan Konten Bola <span class="version-badge">v28-50</span> • Bukan siaran pertandingan.</footer>
+<footer>Karyawan Konten Bola <span class="version-badge">v28-51</span> • Bukan siaran pertandingan.</footer>
 
 <!-- modal riwayat -->
 <div class="modal-back" id="historyModal" role="dialog" aria-modal="true" aria-label="Riwayat proyek">
@@ -3968,7 +3968,7 @@ function writeScript(){
 }
 
 /* ---------- suara: utama pria/wanita (terbukti jalan) + tambahan Edge TTS ---------- */
-var APP_VERSION="v28-50";
+var APP_VERSION="v28-51";
 var MAIN_VOICES=[
   {id:"backup-en_us_006",label:"Pria — English",lang:"en-US",gender:"pria",backupVoice:"en_us_006",provider:"backup",desc:"Utama • English • global"},
   {id:"backup-en_us_001",label:"Wanita — English",lang:"en-US",gender:"wanita",backupVoice:"en_us_001",provider:"backup",desc:"Utama • English • global"}
@@ -4529,7 +4529,7 @@ function scriptWithOutro(text){
   return t?t+" "+outroText():outroText();
 }
 
-/* ---------- Voice Pria Tertanam Liga Indonesia (v28-50) ----------
+/* ---------- Voice Pria Tertanam Liga Indonesia (v28-51) ----------
    Opsional, default MATI, tersimpan. MP3 pria Indonesia sudah
    tertanam per Match ID (assets/voice/liga1-<matchId>.mp3 di Space,
    voice/liga1-<matchId>.mp3 di domain karyawan — kedua path dicoba)
@@ -10462,7 +10462,7 @@ function stopQueue(){
   if(state.vRendering)state.vCancel=true;
 }
 
-/* ---------- Auto Generate jam 09.00 WIB (v28-50) ----------
+/* ---------- Auto Generate jam 09.00 WIB (v28-51) ----------
    Sekali sehari jam 09.00 WIB (atau menyusul saat halaman dibuka
    setelah jam 09.00 di hari yang sama): ambil jadwal HANYA dari API
    merge persis https://dapiab.aifvfjuf56juh.cfd/api/merge/schedules?d=idn.score808pro.st
@@ -10890,15 +10890,21 @@ function renderWithAudio(buffer,voiceLabel,retryMime,onDone,opts){
   var vertR=state.vformat==="vertical";
   if(opts.renderScale){state.renderScale=opts.renderScale}
   else{
-    state.renderScale=1;
-    canvas.width=vertR?1080:1920;canvas.height=vertR?1920:1080;
+    /* v28-51 anti patah sungguhan: kunci 30fps (60fps menggandakan beban
+       encoder = frame drop di hasil download) dan render maks 720p
+       (1280x720 / 720x1280, tetap tajam YouTube/Shorts). Perangkat berat
+       turun ke 540p. Benchmark digambar di ukuran render sebenarnya. */
+    state.renderFps=30;
+    state.renderScale=2/3;
+    canvas.width=Math.round((vertR?1080:1920)*state.renderScale);
+    canvas.height=Math.round((vertR?1920:1080)*state.renderScale);
     drawVideoFrame(1.2);
     var bt0=performance.now();
-    for(var bi=0;bi<5;bi++)drawVideoFrame(1.6+bi*0.41);
-    var bAvg=(performance.now()-bt0)/5;
+    for(var bi=0;bi<8;bi++)drawVideoFrame(1.6+bi*0.41);
+    var bAvg=(performance.now()-bt0)/8;
     var heavyBg=state.bg==="upload"&&state.bgMedia&&state.bgMedia.type==="video"&&
       (state.bgMedia.video.videoWidth>1920||state.bgMedia.video.videoHeight>1920);
-    state.renderFps=(bAvg<9&&!heavyBg)?60:30; if(bAvg>20)state.renderScale=1/2; else if(bAvg>11||heavyBg)state.renderScale=2/3;
+    if(bAvg>14||heavyBg)state.renderScale=1/2;
     opts.renderScale=state.renderScale;
   }
   var scaleTxt=state.renderScale<1
@@ -10952,7 +10958,7 @@ function renderWithAudio(buffer,voiceLabel,retryMime,onDone,opts){
       /* Long Video bitrate sedikit lebih hemat agar file 3,5-4 menit
          tidak terlalu besar di memori HP, tetap tajam untuk YouTube */
       videoBitsPerSecond:longFmt?(state.renderScale<1?3500000:5000000)
-        :(state.renderScale<1?(vertR?4500000:6000000):(vertR?6000000:8000000)),
+        :(state.renderScale<2/3?3500000:(vertR?5000000:5500000)),
       audioBitsPerSecond:128000});
   }catch(e){
     $("videoStatus").textContent="Render gagal dimulai: "+e.message;
@@ -10977,12 +10983,13 @@ function renderWithAudio(buffer,voiceLabel,retryMime,onDone,opts){
      jam mengikuti audio (cadangan jam dinding), background diawasi dan
      diputar/diseek ulang bila berhenti, layar dijaga tetap menyala,
      dan perekaman punya pengaman berhenti tepat di akhir durasi. */
-  var startWall=0,audioStartAt=null,lastDraw=0,lastStatus=0,lastWatch=0;
+  var startWall=0,audioStartAt=null,lastDraw=0,nextFrameAt=0,lastStatus=0,lastWatch=0;
   var tickTimer=0,safetyTimer=0,wakeLock=null,renderDone=false,started=false;
   function stopSources(){
     sources.forEach(function(s){if(s.stopFn)s.stopFn();else try{s.node.stop()}catch(e){}});
   }
   function cleanupRenderLoop(){
+    try{canvas.style.visibility=""}catch(e){}
     if(tickTimer){clearInterval(tickTimer);tickTimer=0}
     if(safetyTimer){clearTimeout(safetyTimer);safetyTimer=0}
     document.removeEventListener("visibilitychange",onVisibility);
@@ -11003,7 +11010,7 @@ function renderWithAudio(buffer,voiceLabel,retryMime,onDone,opts){
     if(document.visibilityState==="visible"){
       requestWakeLock();
       if(ctx&&ctx.state==="suspended")ctx.resume().catch(function(){});
-      lastDraw=0;tick(performance.now());
+      nextFrameAt=0;tick(performance.now());
     }else{
       /* tab tidak aktif: interval watchdog tetap menggambar frame
          (browser membatasi ±1fps) sampai tab dibuka lagi */
@@ -11043,7 +11050,10 @@ function renderWithAudio(buffer,voiceLabel,retryMime,onDone,opts){
     if(state.vCancel){finishRender();return}
     /* pacing 30fps: tick berlebih dari rAF 60/90/120Hz + interval
        tidak menggambar ulang frame yang sama */
-    if(now-lastDraw<1000/(state.renderFps||30)-2)return;
+    /* pacing sejajar jadwal frame 30fps: tidak drift, tidak burst */
+    if(now<nextFrameAt-2)return;
+    nextFrameAt+=1000/30;
+    if(nextFrameAt<now-66)nextFrameAt=now+1000/30;
     lastDraw=now;
     if(ctx&&ctx.state==="suspended")ctx.resume().catch(function(){});
     var t=renderClockT(ctx,audioStartAt,startWall,now);
@@ -11158,7 +11168,8 @@ function renderWithAudio(buffer,voiceLabel,retryMime,onDone,opts){
       return;
     }
     drawVideoFrame(0);
-    recorder.start(250);
+    try{canvas.style.visibility="hidden"}catch(e){} /* kurangi compositing saat encode */
+    recorder.start(1000);
     if(manualFrames){try{vTrack.requestFrame()}catch(e){}}
     started=true;
     startWall=performance.now()+120;
@@ -11182,8 +11193,11 @@ function renderWithAudio(buffer,voiceLabel,retryMime,onDone,opts){
     }
     /* driver ganda: rAF untuk 30fps saat tab aktif, interval watchdog
        agar frame/background/subtitle tetap jalan saat tab tidak aktif */
+    nextFrameAt=performance.now();
     requestAnimationFrame(rafLoop);
-    tickTimer=setInterval(function(){tick(performance.now())},(state.renderFps||30)>30?16:33);
+    /* watchdog saja: hanya menggambar bila rAF berhenti (tab tersembunyi),
+       tidak bersaing dengan rAF penyebab burst frame patah-patah */
+    tickTimer=setInterval(function(){var n=performance.now();if(n-lastDraw>150)tick(n)},200);
     /* pengaman mutlak: perekaman tidak pernah menggantung melewati
        durasi suara + outro, apa pun yang terjadi di tab */
     safetyTimer=setTimeout(finishRender,(dur+20)*1000);
@@ -14040,7 +14054,7 @@ function makeAllChecked(){
   });
 }
 
-/* ---------- Auto Generate jam 09.00: gambar jadwal/preview (v28-50) ----------
+/* ---------- Auto Generate jam 09.00: gambar jadwal/preview (v28-51) ----------
    Dipanggil dari kartu Auto Generate untuk SEMUA laga mendatang yang
    sama dengan video (data hanya dari API merge, sudah disaring di
    sisi pemanggil, tanpa batas jam/hari, urut kick-off). Gambar
