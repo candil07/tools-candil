@@ -90,7 +90,7 @@ small.note{color:#5b6779;line-height:1.5;display:block}
 <div class="row"><label><input type="radio" name="mode" value="template" checked style="width:auto"> CSS di template (bersih)</label>
 <label><input type="radio" name="mode" value="inline" style="width:auto"> Inline style (tanpa pasang CSS)</label></div>
 <div id="logoStatus"><small class="note">Pilih pertandingan untuk membuat artikel.</small></div></div>
-<div class="card"><h2>3. GAMBAR FEATURED 1200×630</h2><img id="featured" alt="Gambar featured artikel"><div class="row" style="margin-top:8px">
+<div class="card"><h2>3. GAMBAR FEATURED 1200×630</h2><img id="featured" alt="Gambar featured artikel" style="display:none" onload="this.style.display=''" onerror="this.style.display='none'"><div class="row" style="margin-top:8px">
 <button id="btnDl">Download Gambar</button><span id="imgInfo" class="len"></span></div>
 <small class="note">Gambar sudah tertanam di HTML artikel, sekali paste di Blogspot langsung tampil.</small>
 <label>URL gambar postingan Blogger (opsional, untuk schema image)</label><input id="schemaImg" placeholder="https://blogger.googleusercontent.com/...">

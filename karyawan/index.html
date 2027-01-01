@@ -5604,7 +5604,7 @@ function logoBadgeHTML(name,rawUrl,cls,uploaded,kind){
     chain=logoUrlChain(rawUrl);
     rest=[]; /* cache logo lama tidak dipakai lagi */
   }
-  var img='<img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"'+(chain[0]?' src="'+esc(chain[0])+'" onload="this.classList.add(\'loaded\')" onerror="this.remove()"':'')+' data-chain="'+esc(JSON.stringify(chain))+
+  var img='<img alt="" loading="lazy" decoding="async" referrerpolicy="origin" data-chain="'+esc(JSON.stringify(chain))+
     '" data-rest="'+esc(JSON.stringify(rest))+
     '" data-kind="'+kind+'" data-name="'+esc(name||"")+'"'+(uploaded?' data-uploaded="1"':"")+">";
   return '<span class="logo-badge '+cls+'" style="background:linear-gradient(145deg,'+colors[0]+","+colors[1]+')" title="'+esc(name||"")+'">'+
@@ -12617,7 +12617,7 @@ function loadLogoForCanvas(kind,name,rawUrl){
   return tryChain(0);
 }
 /* badge logo HTML untuk daftar & pilihan */
-function logoBadgeHTML(name,rawUrl,cls,kind){
+function imgLogoBadgeHTML(name,rawUrl,cls,kind){
   kind=kind||"team";
   var colors=logoColors(name);
   var chain=logoUrlChain(rawUrl);
@@ -12627,7 +12627,7 @@ function logoBadgeHTML(name,rawUrl,cls,kind){
     +"</span>";
 }
 var logoObserver=null;
-function attachLogoImgs(root){
+function attachImgLogoImgs(root){
   if(!root)return;
   Array.prototype.forEach.call(root.querySelectorAll("img[data-chain]"),function(img){
     if(img.dataset.attached)return;
@@ -12710,11 +12710,11 @@ function renderMatches(){
       +'<label class="img-match-check" title="Centang untuk buat banyak gambar"><input type="checkbox" data-check="'+idx+'"'+(chk?" img-checked":"")+' aria-label="Pilih '+esc(m.home)+" vs "+esc(m.away)+' untuk dibuatkan gambar"></label>'
       +'<button type="button" class="img-match-main" aria-pressed="'+(!!sel)+'" data-main="'+idx+'">'
       +'<span class="img-when"><b>'+(p?pad(p.hh)+":"+pad(p.mm):"--:--")+'</b><span>WIB</span></span>'
-      +'<span class="img-match-logos">'+logoBadgeHTML(m.home,m.homeLogo,"img-logo-sm")+logoBadgeHTML(m.away,m.awayLogo,"img-logo-sm")+"</span>"
+      +'<span class="img-match-logos">'+imgLogoBadgeHTML(m.home,m.homeLogo,"img-logo-sm")+imgLogoBadgeHTML(m.away,m.awayLogo,"img-logo-sm")+"</span>"
       +'<span class="img-teams"><b>'+esc(m.home)+" vs "+esc(m.away)+"</b><span>"+(m.league?KKB_LEAGUE.labelHTML(m.league):"")+(p?" • "+DAYS_ID[p.wd]+", "+p.d+" "+MON_ID[p.m-1]:"")+"</span></span>"
       +statusBadge(m)+"</button></div>";
   }).join("");
-  attachLogoImgs(box);
+  attachImgLogoImgs(box);
   Array.prototype.forEach.call(box.querySelectorAll("[data-main]"),function(el){
     el.addEventListener("click",function(){selectMatch(state.matches[+el.dataset.main])});
   });
@@ -12788,7 +12788,7 @@ function updateSelectedUI(){
     $("img-selTitle").textContent="Klasemen "+cleanLeague(standLeagueName(),"id");
     $("img-selMeta").textContent="Klasemen: atur template → Buat Gambar.";
     $("img-selLogos").innerHTML='<span class="img-comp">'+logoBadgeHTML(cleanLeague(standLeagueName(),"id"),"","img-logo-md","league")+esc(cleanLeague(standLeagueName(),"id"))+"</span>";
-    attachLogoImgs($("img-selLogos"));
+    attachImgLogoImgs($("img-selLogos"));
     updateSticky();
     return;
   }
@@ -12807,7 +12807,7 @@ function updateSelectedUI(){
     +'<span class="img-vs">VS</span>'
     +logoBadgeHTML(m.away,m.awayLogo,"img-logo-md")
     +'<span class="img-comp">'+logoBadgeHTML(cleanLeague(m.league,"id"),m.leagueLogo,"img-logo-md","league")+esc(cleanLeague(m.league,"id"))+"</span>";
-  attachLogoImgs($("img-selLogos"));
+  attachImgLogoImgs($("img-selLogos"));
   updateSticky();
 }
 

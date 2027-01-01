@@ -395,6 +395,106 @@ function fixLogoUrl(url){
     .replace(/^\/?/,'https://cfcdn.aifvfjuf56juh.cfd/');
 }
 function fixLogo(u){return fixLogoUrl(u);}
+function shortName(n){ var w=String(n||"").replace(/[^a-zA-Z0-9 ]/g,"").trim().split(/\s+/).filter(Boolean);
+  return w.length<=1 ? (w[0]||"?").slice(0,3).toUpperCase() : w.slice(0,3).map(function(x){return x[0];}).join("").toUpperCase(); }
+function logoChain(u){ if(!u) return []; var o=String(u);
+  return [fixLogo(o), o.replace(/^http:/,"https:"), o].filter(function(v,i,a){return a.indexOf(v)===i;}); }
+function setImg(el,url,label){ if(!el) return; var chain=logoChain(url), idx=0;
+  function badge(){ el.onerror=null;
+    el.src="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><circle cx="50" cy="50" r="47" fill="#0d5c3f"/><circle cx="50" cy="50" r="47" fill="none" stroke="#f0c75e" stroke-width="4"/><text x="50" y="61" font-family="Arial" font-size="29" font-weight="900" fill="#fff" text-anchor="middle">'+(label||"?")+"</text></svg>"); }
+  if(!chain.length){ badge(); return; }
+  el.onerror=function(){ idx++; if(idx<chain.length) el.src=chain[idx]; else badge(); };
+  if(el.dataset.chain!==chain.join("|")){ el.dataset.chain=chain.join("|"); el.src=chain[0]; } }
+
+/* decoder MessagePack ringkas */
+function unpackMsg(buf){ var d=new DataView(buf), u=new Uint8Array(buf), i=0, dec=new TextDecoder();
+  function str(n){ var s=dec.decode(u.subarray(i,i+n)); i+=n; return s; }
+  function val(){ var b=u[i++]; if(b<=0x7f) return b; if(b>=0xe0) return b-256;
+    if(b>=0x80&&b<=0x8f){ var o={},k,key; for(k=0;k<(b&15);k++){ key=val(); o[key]=val(); } return o; }
+    if(b>=0x90&&b<=0x9f){ var a=[],j; for(j=0;j<(b&15);j++) a.push(val()); return a; }
+    if(b>=0xa0&&b<=0xbf) return str(b&31);
+    switch(b){ case 0xc0:return null; case 0xc2:return false; case 0xc3:return true;
+      case 0xc4:{var n1=u[i++];i+=n1;return null;} case 0xc5:{var n2=d.getUint16(i);i+=2+n2;return null;}
+      case 0xca:{var v1=d.getFloat32(i);i+=4;return v1;} case 0xcb:{var v2=d.getFloat64(i);i+=8;return v2;}
+      case 0xcc:return u[i++]; case 0xcd:{var v3=d.getUint16(i);i+=2;return v3;}
+      case 0xce:{var v4=d.getUint32(i);i+=4;return v4;}
+      case 0xcf:{var v5=Number(d.getBigUint64(i));i+=8;return v5;}
+      case 0xd0:{var v6=d.getInt8(i);i+=1;return v6;} case 0xd1:{var v7=d.getInt16(i);i+=2;return v7;}
+      case 0xd2:{var v8=d.getInt32(i);i+=4;return v8;}
+      case 0xd3:{var v9=Number(d.getBigInt64(i));i+=8;return v9;}
+      case 0xd9:{var n3=u[i++];return str(n3);} case 0xda:{var n4=d.getUint16(i);i+=2;return str(n4);}
+      case 0xdb:{var n5=d.getUint32(i);i+=4;return str(n5);}
+      case 0xdc:{var n6=d.getUint16(i);i+=2;var a2=[];for(var j2=0;j2<n6;j2++)a2.push(val());return a2;}
+      case 0xdd:{var n7=d.getUint32(i);i+=4;var a3=[];for(var j3=0;j3<n7;j3++)a3.push(val());return a3;}
+      case 0xde:{var n8=d.getUint16(i);i+=2;var o2={};for(var j4=0;j4<n8;j4++){var k2=val();o2[k2]=val();}return o2;}
+      case 0xdf:{var n9=d.getUint32(i);i+=4;var o3={};for(var j5=0;j5<n9;j5++){var k3=val();o3[k3]=val();}return o3;}
+      default:return null; } }
+  return val(); }
+
+/* ===== waktu WIB ===== */
+var fmtDay = new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",weekday:"long"});
+var fmtDate = new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",day:"numeric",month:"long",year:"numeric"});
+var fmtDateEn = new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Jakarta",month:"short",day:"numeric",year:"numeric"});
+var fmtTime = new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit",hour12:false});
+var fmtTimeS = new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+function jamWIB(ts){ return fmtTime.format(new Date(ts)).replace(".",":"); }
+function jamDetikWIB(ts){ return fmtTimeS.format(new Date(ts)).replace(/\./g,":"); }
+function tanggalWIB(ts){ return fmtDay.format(new Date(ts))+", "+fmtDate.format(new Date(ts)); }
+function wibDateStr(offset){ var t=new Date(Date.now()+offset*864e5+7*36e5); return t.toISOString().slice(0,10); }
+function addDaysStr(ds,n){ var p=ds.split("-"), d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n)); return d.toISOString().slice(0,10); }
+function inputWIB(ts){ var p=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date(ts));
+  var m={}; p.forEach(function(x){m[x.type]=x.value;});
+  return m.year+"-"+m.month+"-"+m.day+"T"+(m.hour==="24"?"00":m.hour)+":"+m.minute; }
+function parseWIB(v){ if(!v) return NaN; return Date.parse(v.length===16 ? v+":00+07:00" : v+"+07:00"); }
+function durText(ms){ if(ms<0) ms=0; var s=Math.floor(ms/1000), d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60), ss=s%60;
+  function p2(n){return String(n).padStart(2,"0");}
+  return (d>0? d+" hari " : "") + p2(h)+":"+p2(m)+":"+p2(ss); }
+function durShort(ms){ var s=Math.max(0,Math.floor(ms/1000)), d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60);
+  if(d>0) return d+" hari "+h+" jam"; if(h>0) return h+" jam "+m+" menit"; if(m>0) return m+" menit "+(s%60)+" detik"; return s+" detik"; }
+
+/* ===== state ===== */
+var allMatches=[], selected={}, queue=[], sceneId=null, activated={}, audioCtx=null;
+try{ queue=JSON.parse(localStorage.getItem(QKEY)||"[]"); if(!Array.isArray(queue)) queue=[]; }catch(e){ queue=[]; }
+queue.forEach(function(it){ if(!it.premiere){ it.liveAt=it.kickoff-20*60000; it.premiere=1; } });
+function saveQueue(){ try{ localStorage.setItem(QKEY,JSON.stringify(queue)); }catch(e){} }
+function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("on");
+  clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove("on");},2600); }
+function copyText(txt,msg){
+  function done(){ toast(msg||"Tersalin"); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done,function(){fallback();}); }
+  else fallback();
+  function fallback(){ var ta=document.createElement("textarea"); ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");}catch(e){}
+    document.body.removeChild(ta); done(); } }
+
+/* ===== muat jadwal ===== */
+function fetchDay(day){ return fetch(API+"?date="+day+"&lang=4&timezone=7&_t="+Date.now(),{cache:"no-store"})
+  .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.arrayBuffer(); })
+  .then(function(buf){ var data=unpackMsg(buf); return (data&&data.matchList)||[]; }); }
+function stateInfo(m){ var st=Number(m.state||0);
+  if(st===1||st===3) return {k:"live",label:"LIVE"};
+  if(st===2) return {k:"live",label:"HT"};
+  if(st===-1) return {k:"done",label:"Selesai"};
+  if(st<0) return {k:"done",label:"Ditunda"};
+  return {k:"up",label:"Belum mulai"}; }
+function loadSchedule(){
+  var start=$("dateStart").value||wibDateStr(0), n=parseInt($("dayCount").value,10)||1, days=[];
+  for(var i=0;i<n;i++) days.push(addDaysStr(start,i));
+  $("loadStatus").className="statusline"; $("loadStatus").textContent="Memuat jadwal "+days[0]+(n>1?" s/d "+days[n-1]:"")+" …";
+  $("btnLoad").disabled=true;
+  Promise.all(days.map(function(d){ return fetchDay(d).catch(function(){ return []; }); }))
+  .then(function(lists){
+    var seen={}, rows=[];
+    lists.forEach(function(l){ l.forEach(function(m){ if(m&&m.matchId!=null&&!seen[m.matchId]){ seen[m.matchId]=1; rows.push(m); } }); });
+    allMatches=rows; $("btnLoad").disabled=false;
+    if(!rows.length){ $("loadStatus").className="statusline err";
+      $("loadStatus").textContent="Jadwal kosong / API tidak menjawab. Coba Muat Jadwal lagi, atau pakai Tambah Manual di bawah."; }
+    else $("loadStatus").textContent=rows.length+" pertandingan dimuat ("+days.length+" hari). Centang yang mau dijadwalkan.";
+    buildLeagueOptions(); renderMatches();
+  }).catch(function(e){ $("btnLoad").disabled=false;
+    $("loadStatus").className="statusline err";
+    $("loadStatus").textContent="Gagal memuat API ("+e.message+"). Coba lagi, atau pakai Tambah Manual."; });
+}
 function buildLeagueOptions(){
   var cur=$("leagueSel").value, set={};
   allMatches.forEach(function(m){ if(m.leagueEn) set[m.leagueEn]=1; });

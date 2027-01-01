@@ -336,6 +336,7 @@
   }
   function fixLogoUrl(url){
   if(!url) return '';
+  if(/^https:\/\/cfcdn\.aifvfjuf56juh\.cfd\//.test(url)) return url;
   return String(url)
     .replace('http//zq.win007.com','zqwin007')
     .replace('http://zq.win007.com','zqwin007')
@@ -434,7 +435,7 @@
   function crestHTML(name, logo) {
     if (logo) {
       return '<img src="' + esc(logo) + '" alt="Logo ' + esc(name) + '" referrerpolicy="origin" ' +
-        'onerror="this.outerHTML=\'<span class=&quot;initials&quot;>' + esc(initials(name)) + '</span>\'">';
+        'data-fb="1" onerror="if(this.dataset.fb){this.dataset.fb=\'\';this.referrerPolicy=\'no-referrer\';this.src=\'https://images.weserv.nl/?url=\'+encodeURIComponent(this.src.replace(/^https?:\/\//,\'\').replace(\'cfcdn.aifvfjuf56juh.cfd/zqwin007/\',\'zq.titan007.com/\'))+\'&output=png\'}else{this.outerHTML=\'<span class=&quot;initials&quot;>' + esc(initials(name)) + '</span>\'}">';
     }
     return '<span class="initials">' + esc(initials(name)) + '</span>';
   }
@@ -541,7 +542,7 @@
   function miniLogo(name, logo) {
     if (logo) {
       return '<img src="' + esc(logo) + '" alt="" loading="lazy" referrerpolicy="origin" ' +
-        'onerror="this.outerHTML=\'<span class=&quot;mini-initials&quot;>' + esc(initials(name)) + '</span>\'">';
+        'data-fb="1" onerror="if(this.dataset.fb){this.dataset.fb=\'\';this.referrerPolicy=\'no-referrer\';this.src=\'https://images.weserv.nl/?url=\'+encodeURIComponent(this.src.replace(/^https?:\/\//,\'\').replace(\'cfcdn.aifvfjuf56juh.cfd/zqwin007/\',\'zq.titan007.com/\'))+\'&output=png\'}else{this.outerHTML=\'<span class=&quot;mini-initials&quot;>' + esc(initials(name)) + '</span>\'}">';
     }
     return '<span class="mini-initials">' + esc(initials(name)) + '</span>';
   }

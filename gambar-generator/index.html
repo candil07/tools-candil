@@ -387,7 +387,7 @@ footer{text-align:center;color:#7c8aa0;font-size:12px;margin-top:28px;letter-spa
         <div class="field"><label for="stadium">Stadion (opsional, dari API)</label><input id="stadium" placeholder="cth. Stadion Kapten I Wayan Dipta"></div>
         <div class="api-data" id="apiData" role="status" aria-live="polite"></div>
         <div class="grid2">
-          <div class="field"><label for="dateInput">Tanggal</label><input id="dateInput" type="date" value="2026-12-26"></div>
+          <div class="field"><label for="dateInput">Tanggal</label><input id="dateInput" type="date" value=""></div>
           <div class="field" id="timeField"><label for="timeInput">Jam Kick-off (WIB)</label><input id="timeInput" type="time" value="15:30"></div>
         </div>
         <details>
@@ -1376,8 +1376,9 @@ function getCompLogo(url){
     var attempt = attempts[i++];
     var img = new Image();
     if(attempt.cors) img.crossOrigin = "anonymous";
+    try{ img.referrerPolicy = /weserv|titan007/.test(attempt.src) ? "no-referrer" : "origin"; }catch(e){}
     img.onload = function(){
-      if(!img.naturalWidth){ next(); return; }
+      if(!img.naturalWidth || img.naturalWidth<2){ next(); return; }
       entry.img = img; entry.tainted = !attempt.cors; entry.state = "ok";
       if(state.mode === "kompetisi" || state.mode === "klasemen") draw();
     };
@@ -1810,9 +1811,10 @@ function loadLogo(url, which){
     var attempt = attempts[i++];
     var img = new Image();
     if(attempt.cors) img.crossOrigin = "anonymous";
+    try{ img.referrerPolicy = /weserv|titan007/.test(attempt.src) ? "no-referrer" : "origin"; }catch(e){}
     img.onload = function(){
       if(state[urlKey] !== url) return;
-      if(!img.naturalWidth){ next(); return; }
+      if(!img.naturalWidth || img.naturalWidth<2){ next(); return; }
       state[key] = img;
       state[taintKey] = !attempt.cors;
       state[stateKey] = "ok";
@@ -4121,5 +4123,5 @@ refresh();
 syncLogos();
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ draw(); });
 </script>
-<a href="../" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#0f172a;color:#fff;padding:8px 14px;border-radius:999px;font:600 13px system-ui;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.25)">← Tools Candil</a></body>
+<a href="../" style="position:fixed;left:12px;bottom:12px;z-index:99999;background:#0f172a;color:#fff;padding:8px 14px;border-radius:999px;font:600 13px system-ui;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.25)">← Tools Candil</a><script>try{var _d=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());var _el=document.getElementById("dateInput");if(_el)_el.value=_d;}catch(e){}</script></body>
 </html>
