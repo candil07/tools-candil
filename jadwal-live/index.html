@@ -238,6 +238,17 @@ body.obs-only .obsbar,body.scene-only .obsbar,body.obs-only #backTools,body.scen
 .stage .complogo img{width:100%;height:100%;object-fit:contain}
 .commentpop{background:linear-gradient(160deg,rgba(255,255,255,.98),rgba(232,242,236,.96));border:1px solid rgba(240,199,94,.7);border-left:6px solid var(--gold);border-radius:16px;box-shadow:0 20px 44px rgba(0,0,0,.5)}
 .stage .pesdisc{background:rgba(8,18,28,.78);border:1px solid rgba(240,199,94,.5);color:#ffe9a8;backdrop-filter:blur(8px)}
+
+/* Fullscreen polos + video sebelum kickoff, polos saat live */
+.stage:fullscreen{width:100vw!important;height:100vh!important;aspect-ratio:auto!important;border-radius:0;background:#07130d}
+.stage:fullscreen .obsbar,.stage:fullscreen .scene-tools{display:none!important}
+.stage .bgvideo{z-index:0}
+.stage .bg,.stage .pitch,.stage .glow,.stage .sweep{z-index:1}
+.stage .bug,.stage .livebadge,.stage .lower,.stage .countbig,.stage .commentpop,.stage .pesdisc{z-index:6}
+.stage.has-video:not(.kickoff-plain) .bgvideo{display:block!important;visibility:visible!important;opacity:1!important}
+.stage.has-video:not(.kickoff-plain) .bg,.stage.has-video:not(.kickoff-plain) .pitch,.stage.has-video:not(.kickoff-plain) .glow,.stage.has-video:not(.kickoff-plain) .sweep{display:none!important}
+.stage.kickoff-plain{background:#07130d!important}
+.stage.kickoff-plain .bgvideo,.stage.kickoff-plain .bg,.stage.kickoff-plain .pitch,.stage.kickoff-plain .glow,.stage.kickoff-plain .sweep,.stage.kickoff-plain .countbig,.stage.kickoff-plain .compstrip,.stage.kickoff-plain .datestrip,.stage.kickoff-plain .pesdisc{display:none!important}
 @media (max-width:640px){
   .brand h1{font-size:17px}.clockbox .jam{font-size:24px}
   .match .ko .t{font-size:18px}.match .vs{font-size:14px}
@@ -848,7 +859,9 @@ function renderScene(){
              ["Kompetisi",it.league||"—"]];
   var inf=infos[infoIdx%infos.length];
   $("scInfoK").textContent=inf[0]; $("scInfoV").textContent=inf[1];
-  $("stage").classList.toggle("kickoff-plain", now>=it.kickoff || Number(it.state||0)!==0);
+  var plainLive=(now>=it.kickoff && st.k!=="done") || (Number(it.state||0)===1||Number(it.state||0)===2||Number(it.state||0)===3);
+  $("stage").classList.toggle("kickoff-plain", plainLive);
+  var bv=$("bgVideo"); if(bv&&bv.src){ if(plainLive){ bv.pause(); } else if(bv.paused){ bv.play().catch(function(){}); } }
   fitStage();
 }
 function fitStage(){
