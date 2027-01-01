@@ -1032,7 +1032,7 @@ body.page-gambar .toast{bottom:calc(180px + max(env(safe-area-inset-bottom,0px),
       <div class="ball" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7l3 2.2-1.1 3.6h-3.8L9 9.2 12 7z" fill="currentColor" stroke="none"/><path d="M12 3v4M20.5 9.5L15 9.2M17 19.5l-3.1-6.7M7 19.5l3.1-6.7M3.5 9.5L9 9.2"/></svg>
       </div>
-      <div><b>Karyawan Konten Bola <span class="version-badge">v28-45</span></b><span>Candil Pro Studio • Tigoals • Score808</span></div>
+      <div><b>Karyawan Konten Bola <span class="version-badge">v28-46</span></b><span>Candil Pro Studio • Tigoals • Score808</span></div>
     </div>
     <nav class="main-nav" aria-label="Halaman utama">
       <button type="button" id="navBuat" class="active" aria-current="page">Buat Video</button>
@@ -1993,7 +1993,7 @@ window.KKB_BRAND=(function(){
 <div class="img-toast" id="img-toast" role="status" aria-live="polite"></div>
 </main>
 
-<footer>Karyawan Konten Bola <span class="version-badge">v28-45</span> • Bukan siaran pertandingan.</footer>
+<footer>Karyawan Konten Bola <span class="version-badge">v28-46</span> • Bukan siaran pertandingan.</footer>
 
 <!-- modal riwayat -->
 <div class="modal-back" id="historyModal" role="dialog" aria-modal="true" aria-label="Riwayat proyek">
@@ -3968,7 +3968,7 @@ function writeScript(){
 }
 
 /* ---------- suara: utama pria/wanita (terbukti jalan) + tambahan Edge TTS ---------- */
-var APP_VERSION="v28-45";
+var APP_VERSION="v28-46";
 var MAIN_VOICES=[
   {id:"backup-en_us_006",label:"Pria — English",lang:"en-US",gender:"pria",backupVoice:"en_us_006",provider:"backup",desc:"Utama • English • global"},
   {id:"backup-en_us_001",label:"Wanita — English",lang:"en-US",gender:"wanita",backupVoice:"en_us_001",provider:"backup",desc:"Utama • English • global"}
@@ -5448,28 +5448,15 @@ function fixLogoUrl(url) {
   return LOGO_CDN_MAIN + '/zqwin007/' + u.replace(/^\//, '');
 }
 function logoUrlChain(raw){
-  if(!raw)return [];
-  var u=String(raw).trim();
-  var parts=logoPathParts(u);
+  if(!raw)return[];
+  var u=String(raw).trim(),parts=logoPathParts(u);
   if(!parts){
-    if(/^https?:\/\//.test(u))return [u.replace(/^http:/,"https:")];
+    if(/^https?:\/\//.test(u))return[weservUrl(u,256),u.replace(/^http:/,"https:")];
     var rel="/"+u.replace(/^\//,"");
-    return [LOGO_CDN_MAIN+"/zqwin007"+rel,LOGO_CDN_ALT+"/zqwin007"+rel];
+    return[weservUrl("https://zq.titan007.com"+rel,256)];
   }
-  var list=[
-    /* 1) CDN lama — terbukti termuat dari karyawan.score808.eu.org */
-    LOGO_CDN_MAIN+"/zqwin007"+parts.path
-  ];
-  if(parts.titan)list.push(LOGO_CDN_MAIN+"/zqtitan007"+parts.path);
-  /* 2) weserv titan007 no-referrer: jalan dari domain tools (cfcdn menolak referer di luar score808/tigoals) */
-  list.push(weservUrl("https://zq.titan007.com"+parts.path,256));
-  list.push("https://zq.titan007.com"+parts.path);
-  /* 3) CDN baru Jalur — cadangan berikutnya */
-  list.push(LOGO_CDN_ALT+"/zqwin007"+parts.path);
-  if(parts.titan)list.push(LOGO_CDN_ALT+"/zqtitan007"+parts.path);
-  /* 3) host logo asli sebagai upaya terakhir sebelum logo cadangan */
-  list.push("https://zq."+(parts.titan?"titan007":"win007")+".com"+parts.path);
-  return list.filter(function(x,i){return x&&list.indexOf(x)===i});
+  /* weserv titan007 PERTAMA: cfcdn 400 dari referer tools, titan direct menggantung */
+  return[weservUrl("https://zq.titan007.com"+parts.path,256),LOGO_CDN_MAIN+"/zqwin007"+parts.path];
 }
 function weservUrl(url,w){
   return "https://images.weserv.nl/?url="+
@@ -5642,7 +5629,7 @@ function attachLogoImgs(root,immediate){
         if(i<chain.length){
           var _u=chain[i++];try{img.referrerPolicy=/weserv|titan007/.test(_u)?"no-referrer":"origin"}catch(e){}img.src=_u;
           /* CDN yang menggantung tidak boleh menghalangi logo cadangan. */
-          timer=setTimeout(next,2200);
+          timer=setTimeout(next,9000);
           return;
         }
         if(!dbTried&&!img.dataset.uploaded){
@@ -5742,7 +5729,7 @@ function loadVideoLogos(){
     /* CDN utama dan logo cadangan dicoba BERSAMAAN: di domain yang ditolak
        CDN, logo cadangan tidak lagi menunggu semua varian CDN gagal dulu. */
     var cdnP=cdnChain.length
-      ?loadLogoImageP(cdnChain.slice(0,2),2600).then(function(img){
+      ?loadLogoImageP(cdnChain.slice(0,2),9000).then(function(img){
          if(!img)return null;
          var src=String(img.src||"");
          return{img:img,source:src.indexOf("aifvfjuf56juh")>-1
@@ -12527,18 +12514,12 @@ function logoUrlChain(raw){
   if(!raw)return[];
   var u=String(raw).trim(),parts=logoPathParts(u);
   if(!parts){
-    if(/^https?:\/\//.test(u))return[u.replace(/^http:/,"https:")];
+    if(/^https?:\/\//.test(u))return[weservUrl(u,256),u.replace(/^http:/,"https:")];
     var rel="/"+u.replace(/^\//,"");
-    return[LOGO_CDN_MAIN+"/zqwin007"+rel,LOGO_CDN_ALT+"/zqwin007"+rel];
+    return[weservUrl("https://zq.titan007.com"+rel,256)];
   }
-  var list=[LOGO_CDN_MAIN+"/zqwin007"+parts.path];
-  if(parts.titan)list.push(LOGO_CDN_MAIN+"/zqtitan007"+parts.path);
-  list.push(weservUrl("https://zq.titan007.com"+parts.path,256));
-  list.push("https://zq.titan007.com"+parts.path);
-  list.push(LOGO_CDN_ALT+"/zqwin007"+parts.path);
-  if(parts.titan)list.push(LOGO_CDN_ALT+"/zqtitan007"+parts.path);
-  list.push("https://zq."+(parts.titan?"titan007":"win007")+".com"+parts.path);
-  return list.filter(function(x,i){return x&&list.indexOf(x)===i});
+  /* weserv titan007 PERTAMA: cfcdn 400 dari referer tools, titan direct menggantung */
+  return[weservUrl("https://zq.titan007.com"+parts.path,256),LOGO_CDN_MAIN+"/zqwin007"+parts.path];
 }
 function weservUrl(url,w){
   return "https://images.weserv.nl/?url="+encodeURIComponent(String(url).replace(/^https?:\/\//,""))+"&w="+(w||512)+"&output=png";
@@ -12657,7 +12638,7 @@ function attachLogoImgs(root){
         if(settled||!img.parentNode)return;
         if(i<chain.length){
           var _u=chain[i++];try{img.referrerPolicy=/weserv|titan007/.test(_u)?"no-referrer":"origin"}catch(e){}img.src=_u;
-          timer=setTimeout(next,2500);
+          timer=setTimeout(next,9000);
           return;
         }
         resolveLogo(img.dataset.kind,img.dataset.name).then(function(url){
