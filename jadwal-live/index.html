@@ -255,6 +255,21 @@ body.obs-only .obsbar,body.scene-only .obsbar,body.obs-only #backTools,body.scen
   .nextbar .count{font-size:34px}
   .stage .infoleft,.stage .wallclock,.stage .brandline{display:none}
 }
+
+/* Scene terang modern — tidak hitam, video selalu terlihat */
+.stage{background:linear-gradient(160deg,#e8f6ee 0%,#cfe9d8 45%,#a8d8bc 100%)!important;color:#10241a}
+.stage .bg{background:radial-gradient(ellipse 80% 50% at 50% 110%,rgba(255,255,255,.75),transparent 60%),radial-gradient(ellipse 55% 38% at 12% -5%,rgba(240,199,94,.45),transparent 60%),radial-gradient(ellipse 55% 38% at 88% -5%,rgba(120,200,255,.4),transparent 60%),linear-gradient(180deg,#dff3e6 0%,#b7e2c6 55%,#7fc79b 100%)!important}
+.stage .pitch{background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 90px,rgba(20,120,70,.10) 90px 180px),linear-gradient(180deg,#5cb982,#2f9e63)!important;opacity:.85}
+.stage:fullscreen{background:linear-gradient(160deg,#e8f6ee,#a8d8bc)!important}
+body.scene-only .panel,body.obs-only .panel{background:#dff3e6!important}
+.stage.kickoff-plain{background:linear-gradient(160deg,#eef8f1 0%,#cfe9d8 55%,#a8d8bc 100%)!important}
+.stage.kickoff-plain .bg{display:block!important}
+.stage.kickoff-plain .pitch,.stage.kickoff-plain .glow,.stage.kickoff-plain .sweep{display:none!important}
+.stage.has-video .bgvideo{display:block!important;visibility:visible!important;opacity:1!important;z-index:2;background:transparent}
+.stage.has-video .bg,.stage.has-video .pitch,.stage.has-video .glow,.stage.has-video .sweep{display:none!important}
+.stage.kickoff-plain.has-video{background:#dff3e6!important}
+.stage.kickoff-plain.has-video .bgvideo{display:block!important}
+.stage.has-video .pesdisc{display:block!important}
 </style>
 <meta name="description" content="Tools jadwal Premiere YouTube Candil Pro Studio: antrean, paket copy, jam tayang."><link rel="canonical" href="https://tools.tigoals.my.id/jadwal-live/"><meta property="og:title" content="Tools Jadwal Premiere YouTube — Candil Pro Studio"><meta property="og:description" content="Tools jadwal Premiere YouTube Candil Pro Studio: antrean, paket copy, jam tayang."><meta property="og:url" content="https://tools.tigoals.my.id/jadwal-live/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><style>html,body{overflow-x:hidden}img{max-width:100%}*{box-sizing:border-box}</style></head>
 <body>
@@ -861,7 +876,7 @@ function renderScene(){
   $("scInfoK").textContent=inf[0]; $("scInfoV").textContent=inf[1];
   var plainLive=(now>=it.kickoff && st.k!=="done") || (Number(it.state||0)===1||Number(it.state||0)===2||Number(it.state||0)===3);
   $("stage").classList.toggle("kickoff-plain", plainLive);
-  var bv=$("bgVideo"); if(bv&&bv.src){ if(plainLive){ bv.pause(); } else if(bv.paused){ bv.play().catch(function(){}); } }
+  var bv=$("bgVideo"); if(bv&&bv.src&&bv.paused){ bv.play().catch(function(){}); }
   fitStage();
 }
 function fitStage(){
