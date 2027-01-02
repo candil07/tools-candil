@@ -422,6 +422,53 @@ body.obs-only .wrap,body.scene-only .wrap,body.obs-only .panel,body.scene-only .
 body.obs-only .stage .bg,body.obs-only .stage .pitch,body.obs-only .stage .glow,body.obs-only .stage .sweep,body.obs-only .stage .bgvideo,body.obs-only .stage .pesdisc,body.obs-only .stage .brandline,body.obs-only .stage .infoleft,body.obs-only .stage .wallclock,
 body.scene-only .stage .bg,body.scene-only .stage .pitch,body.scene-only .stage .glow,body.scene-only .stage .sweep,body.scene-only .stage .bgvideo,body.scene-only .stage .pesdisc,body.scene-only .stage .brandline,body.scene-only .stage .infoleft,body.scene-only .stage .wallclock{display:none!important}
 body.obs-only .stage:not(.kickoff-plain) .commentpop,body.scene-only .stage:not(.kickoff-plain) .commentpop{display:none!important}
+
+/* ===== PISAH JELAS: REKAMAN transparan selalu | LIVE countdown + animasi, transparan pas kick-off ===== */
+/* --- Versi REKAMAN (?record=1): background transparan total, kapan pun. Hanya overlay scoreboard. --- */
+html:has(body.record-only),body.record-only{background:transparent!important}
+body.record-only .wrap{max-width:none;padding:0}
+body.record-only .topbar,body.record-only .tabs,body.record-only .nextbar,body.record-only .stickybar,
+body.record-only #tabJadwal,body.record-only #tabPanduan,body.record-only .scene-tools,body.record-only .scene-note,
+body.record-only .obsbar,body.record-only .tc-nav{display:none!important}
+body.record-only .wrap,body.record-only .panel,body.record-only .stage,
+body.record-only .stage.kickoff-plain,body.record-only .stage:not(.kickoff-plain),
+body.record-only .stage:fullscreen,body.record-only .stage.kickoff-plain:fullscreen{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important}
+body.record-only .panel{padding:0;margin:0}
+body.record-only .stage{height:100vh;width:100vw;aspect-ratio:auto}
+body.record-only .stage .bg,body.record-only .stage .pitch,body.record-only .stage .glow,body.record-only .stage .sweep,
+body.record-only .stage .bgvideo,body.record-only .stage .pesdisc,body.record-only .stage .brandline,
+body.record-only .stage .infoleft,body.record-only .stage .wallclock,body.record-only .stage .countbig{display:none!important}
+body.record-only .stage:not(.kickoff-plain) .commentpop{display:none!important}
+/* --- Versi LIVE (?obs=1 / scene / fullscreen): sebelum kick-off background animasi + countdown tampil --- */
+body.obs-only .stage:not(.kickoff-plain),body.scene-only .stage:not(.kickoff-plain),
+.stage:fullscreen:not(.kickoff-plain){background:#06281e!important}
+body.obs-only .stage:not(.kickoff-plain) .bg,body.scene-only .stage:not(.kickoff-plain) .bg,
+.stage:fullscreen:not(.kickoff-plain) .bg{display:block!important}
+body.obs-only .stage:not(.kickoff-plain) .pitch,body.scene-only .stage:not(.kickoff-plain) .pitch,
+.stage:fullscreen:not(.kickoff-plain) .pitch{display:block!important}
+body.obs-only .stage:not(.kickoff-plain) .glow,body.scene-only .stage:not(.kickoff-plain) .glow,
+.stage:fullscreen:not(.kickoff-plain) .glow{display:block!important}
+body.obs-only .stage:not(.kickoff-plain) .sweep,body.scene-only .stage:not(.kickoff-plain) .sweep,
+.stage:fullscreen:not(.kickoff-plain) .sweep{display:block!important}
+/* background video PES upload versi live tetap terlihat sebelum kick-off */
+body.obs-only .stage.has-video:not(.kickoff-plain) .bgvideo,body.scene-only .stage.has-video:not(.kickoff-plain) .bgvideo,
+.stage.has-video:not(.kickoff-plain):fullscreen .bgvideo{display:block!important;visibility:visible!important;opacity:1!important}
+body.obs-only .stage.has-video:not(.kickoff-plain) .bg,body.obs-only .stage.has-video:not(.kickoff-plain) .pitch,
+body.obs-only .stage.has-video:not(.kickoff-plain) .glow,body.obs-only .stage.has-video:not(.kickoff-plain) .sweep,
+body.scene-only .stage.has-video:not(.kickoff-plain) .bg,body.scene-only .stage.has-video:not(.kickoff-plain) .pitch,
+body.scene-only .stage.has-video:not(.kickoff-plain) .glow,body.scene-only .stage.has-video:not(.kickoff-plain) .sweep{display:none!important}
+/* --- Versi LIVE pas kick-off: background transparan, countdown hilang, info live saja --- */
+body.obs-only .stage.kickoff-plain,body.scene-only .stage.kickoff-plain,
+.stage.kickoff-plain:fullscreen{background:transparent!important}
+body.obs-only .stage.kickoff-plain .bg,body.obs-only .stage.kickoff-plain .pitch,
+body.obs-only .stage.kickoff-plain .glow,body.obs-only .stage.kickoff-plain .sweep,
+body.obs-only .stage.kickoff-plain .bgvideo,body.obs-only .stage.kickoff-plain .countbig,
+body.scene-only .stage.kickoff-plain .bg,body.scene-only .stage.kickoff-plain .pitch,
+body.scene-only .stage.kickoff-plain .glow,body.scene-only .stage.kickoff-plain .sweep,
+body.scene-only .stage.kickoff-plain .bgvideo,body.scene-only .stage.kickoff-plain .countbig,
+.stage.kickoff-plain:fullscreen .bg,.stage.kickoff-plain:fullscreen .pitch,
+.stage.kickoff-plain:fullscreen .glow,.stage.kickoff-plain:fullscreen .sweep,
+.stage.kickoff-plain:fullscreen .bgvideo,.stage.kickoff-plain:fullscreen .countbig{display:none!important}
 </style>
 <meta name="description" content="Tools jadwal Premiere YouTube Candil Pro Studio: antrean, paket copy, jam tayang."><link rel="canonical" href="https://tools.tigoals.my.id/jadwal-live/"><meta property="og:title" content="Tools Jadwal Premiere YouTube — Candil Pro Studio"><meta property="og:description" content="Tools jadwal Premiere YouTube Candil Pro Studio: antrean, paket copy, jam tayang."><meta property="og:url" content="https://tools.tigoals.my.id/jadwal-live/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><style>html,body{overflow-x:hidden}img{max-width:100%}*{box-sizing:border-box}</style></head>
 <body><style id="tc-nav-css">.tc-nav{position:sticky;top:0;z-index:99998;display:flex;align-items:center;gap:10px;background:#fff;border-bottom:2px solid #16a34a;padding:8px 12px;font:600 14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a}
@@ -431,7 +478,7 @@ body.obs-only .stage:not(.kickoff-plain) .commentpop,body.scene-only .stage:not(
 .tc-nav summary::-webkit-details-marker{display:none}
 .tc-menu{position:absolute;right:0;top:calc(100% + 8px);background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 16px 40px rgba(15,23,42,.18);padding:8px;min-width:230px;display:grid;gap:2px}
 .tc-menu a{padding:10px 12px;border-radius:10px}.tc-menu a:hover{background:#dcfce7}.tc-menu a.tc-on{background:#dcfce7;color:#166534}
-body.obs-only .tc-nav,body.scene-only .tc-nav{display:none!important}@media print{.tc-nav{display:none}}
+body.obs-only .tc-nav,body.scene-only .tc-nav,body.record-only .tc-nav{display:none!important}@media print{.tc-nav{display:none}}
 @media(max-width:560px){.tc-cur{display:none}.tc-home{padding:9px 12px}}</style><nav class="tc-nav" aria-label="Navigasi Tools Candil"><a class="tc-home" href="../">⌂ Tools Candil</a><span class="tc-cur">🗓️ Jadwal Live</span><details><summary>Pindah Tool ▾</summary><div class="tc-menu"><a href="../karyawan/">⚽ Karyawan</a><a href="../thumbnail/">🖼️ Thumbnail</a><a href="../artikel-generator/">📝 Artikel</a><a href="../gambar-generator/">🎨 Gambar</a><a href="../seo-studio/">🔎 SEO Studio</a><a href="../tracker/">📊 Tracker</a><a href="../jadwal-live/" class=tc-on>🗓️ Jadwal Live</a><a href="../fbpro/">📱 FB Pro</a><a href="../jalan-jalan/">🏍️ Jalan-Jalan</a></div></details></nav>
 <div class="wrap">
   <div class="topbar">
@@ -531,7 +578,8 @@ body.obs-only .tc-nav,body.scene-only .tc-nav{display:none!important}@media prin
         <select id="sceneSel" aria-label="Pilih pertandingan untuk scene"></select>
         <button class="btn gold" id="btnFull" type="button">Fullscreen Scene</button>
         <button class="btn ghost" id="btnSceneRefresh" type="button">Refresh Skor</button>
-        <button class="btn gold" id="btnCopyObs" type="button">Salin Link Fullscreen OBS</button>
+        <button class="btn gold" id="btnCopyObs" type="button">Salin Link LIVE OBS (Countdown)</button>
+        <button class="btn gold" id="btnCopyRecord" type="button">Salin Link REKAMAN (Transparan)</button>
       </div>
       <div class="obsbar">
         <label><input type="checkbox" id="voiceOn" checked> Voice 5 menit sebelum kick-off</label>
@@ -578,7 +626,7 @@ body.obs-only .tc-nav,body.scene-only .tc-nav{display:none!important}@media prin
           </div>
         </div>
       </div>
-      <p class="sub scene-note" style="margin-top:12px">Link OBS terpisah dari versi live: background <b>transparan</b>, hanya scoreboard/bug/info yang tampil di OBS. Rekaman pakai OBS saja. Voice otomatis 5 menit sebelum kick-off. Upload background video PES hanya untuk scene versi live di halaman ini, tidak ikut ke link OBS.</p>
+      <p class="sub scene-note" style="margin-top:12px"><b>Dua versi terpisah, jangan dicampur:</b> <b>Link REKAMAN</b> background <b>transparan selalu</b> (sebelum &amp; sesudah kick-off), hanya overlay scoreboard/bug/info live, tanpa countdown — untuk Browser Source OBS di atas rekaman PES. <b>Link LIVE</b> seperti scene ini: sebelum kick-off background animasi + <b>countdown</b>, pas kick-off berubah transparan, info komentar hanya saat live. Voice otomatis 5 menit sebelum kick-off hanya di versi live. Upload background video PES hanya untuk versi live, tidak ikut ke link rekaman.</p>
     </div>
   </section>
 
@@ -604,7 +652,7 @@ body.obs-only .tc-nav,body.scene-only .tc-nav{display:none!important}@media prin
       <div class="note"><b>Jujur dulu:</b> website ini <b>tidak bisa menekan tombol Go Live</b> di YouTube atau Start Streaming di OBS dari browser — itu memang tidak diizinkan browser demi keamanan, dan halaman ini <b>tidak pernah meminta atau menyimpan stream key</b>. Yang otomatis di sini: hitung mundur, scene aktif tepat di jam live pilihan Jalur, bunyi + notifikasi pengingat, dan paket judul/deskripsi siap salin. Tombol Start Streaming tetap ditekan sekali di OBS.</div>
       <ol class="guide">
         <li><b>Jadwalkan stream di YouTube Studio</b> — buka YouTube Studio → Buat → Go Live → Jadwalkan, isi judul dari paket salin di antrean, atur jam mulai sama dengan jam live di antrean. <div class="rowbtns" style="margin:8px 0"><a class="btn gold" style="text-decoration:none;display:inline-block" href="https://studio.youtube.com/" target="_blank" rel="noopener">Buka YouTube Studio</a></div></li>
-        <li><b>Siapkan scene di OBS</b> — tambah sumber <b>Browser</b> (Browser Source), pakai <b>Salin Link Fullscreen OBS</b> (background transparan, terpisah dari versi live), lebar <b>1920</b>, tinggi <b>1080</b>. Scene scoreboard langsung tampil penuh.</li>
+        <li><b>Siapkan scene di OBS</b> — tambah sumber <b>Browser</b> (Browser Source), lebar <b>1920</b>, tinggi <b>1080</b>. Pilih satu: <b>Salin Link REKAMAN (Transparan)</b> untuk overlay transparan selalu di atas rekaman PES, atau <b>Salin Link LIVE OBS (Countdown)</b> untuk live dengan background animasi + countdown sebelum kick-off lalu transparan pas kick-off. Dua versi ini terpisah, jangan dicampur.</li>
         <li><b>Hubungkan OBS ke YouTube</b> — di OBS: Pengaturan → Stream → YouTube, masuk dengan akun channel Candil Pro Studio (stream key hanya dimasukkan di OBS, jangan pernah di website mana pun).</li>
         <li><b>Atur jam Premiere di antrean</b> — default 20 menit sebelum kick-off, bebas diubah per pertandingan.</li>
         <li><b>Saat jam tiba</b> — scene pertandingan itu aktif otomatis, badge berubah LIVE, bunyi + notifikasi muncul. Jalur tinggal menekan <b>Start Streaming</b> di OBS, lalu Go Live di YouTube Studio bila stream terjadwal belum mulai sendiri.</li>
@@ -1156,15 +1204,18 @@ window.addEventListener("resize",fitStage);
 
 
 /* ===== OBS fullscreen + voice + backsound + notifikasi data ===== */
-function obsLink(it){
+function sceneLink(it,mode){
   var u=new URL(location.href); u.search="";
-  u.searchParams.set("obs","1"); if(it&&it.matchId) u.searchParams.set("match",it.matchId);
+  u.searchParams.set(mode,"1"); if(it&&it.matchId) u.searchParams.set("match",it.matchId);
   if(it){ u.searchParams.set("h",it.home);u.searchParams.set("a",it.away);u.searchParams.set("l",it.league||"");
     u.searchParams.set("ko",it.kickoff);u.searchParams.set("hl",it.homeLogo||"");u.searchParams.set("al",it.awayLogo||"");
     u.searchParams.set("ll",it.leagueLogo||"");u.searchParams.set("lang",it.lang||"id");u.searchParams.set("mode",it.mode||"preview"); }
   return u.toString();
 }
-$("btnCopyObs").onclick=function(){ var it=sceneItem(); if(!it){toast("Pilih pertandingan dulu");return;} copyText(obsLink(it),"Link Fullscreen OBS tersalin"); };
+function obsLink(it){ return sceneLink(it,"obs"); }
+function recordLink(it){ return sceneLink(it,"record"); }
+$("btnCopyObs").onclick=function(){ var it=sceneItem(); if(!it){toast("Pilih pertandingan dulu");return;} copyText(obsLink(it),"Link LIVE OBS (countdown) tersalin"); };
+$("btnCopyRecord").onclick=function(){ var it=sceneItem(); if(!it){toast("Pilih pertandingan dulu");return;} copyText(recordLink(it),"Link REKAMAN transparan tersalin"); };
 var spokenMarks={};
 var VOICE_T={
 id:{loc:"id-ID",t:function(it,when){return "Lima menit lagi kick-off. "+it.home+" melawan "+it.away+" di "+it.league+", "+tanggalWIB(it.kickoff)+" pukul "+jamWIB(it.kickoff)+" WIB. Tulis prediksi skor kamu di komentar, subscribe Candil Pro Studio, dan cari di Google: Tigoals Candil untuk jadwal lengkapnya.";},ko:function(it){return "Kick-off dimulai. "+it.home+" melawan "+it.away+". Tulis prediksi kamu di komentar.";}},
@@ -1192,6 +1243,7 @@ function speakInfo(it,when){
     u.onend=u.onerror=function(){duckBgm(false);duckBgVideo(false);}; speechSynthesis.speak(u); }catch(e){}
 }
 function checkVoice(){
+  if(document.body.classList.contains("record-only")) return; /* rekaman: tanpa voice */
   var it=sceneItem(); if(!it) return; var now=Date.now();
   var at=it.kickoff-5*60000, key=it.id+"-5";
   if(now>=at && now<at+120000 && !spokenMarks[key]){ spokenMarks[key]=1; speakInfo(it,"5 menit"); }
@@ -1276,7 +1328,8 @@ renderQueue(); renderSceneOptions(); loadSchedule();
 $("wallJam").textContent=jamDetikWIB(Date.now())+" WIB"; $("wallTgl").textContent=tanggalWIB(Date.now());
 if(params.get("scene")==="1"){ document.body.classList.add("scene-only"); switchTab("scene"); }
 if(params.get("obs")==="1"||params.get("record")==="1"){
-  document.body.classList.add("obs-only");
+  /* PISAH: record=1 transparan selalu, obs=1 live countdown */
+  document.body.classList.add(params.get("record")==="1" ? "record-only" : "obs-only");
   switchTab("scene");
   var mid=params.get("match");
   var found=queue.find(function(q){return String(q.matchId)===String(mid);});
@@ -1302,7 +1355,7 @@ setInterval(function(){
   document.querySelectorAll("[data-count]").forEach(function(el){
     var at=+el.dataset.count;
     el.innerHTML=esc(el.dataset.label)+' dalam <span>'+durShort(at-now)+"</span>"; });
-  if(!$("tabScene").hidden || document.body.classList.contains("scene-only")) renderScene();
+  if(!$("tabScene").hidden || document.body.classList.contains("scene-only") || document.body.classList.contains("obs-only") || document.body.classList.contains("record-only")) renderScene();
 },1000);
 setInterval(function(){ infoIdx++; },6000);
 setInterval(refreshSceneScore,30000);
