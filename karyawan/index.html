@@ -1046,7 +1046,7 @@ body.obs-only .tc-nav,body.scene-only .tc-nav{display:none!important}@media prin
       <div class="ball" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7l3 2.2-1.1 3.6h-3.8L9 9.2 12 7z" fill="currentColor" stroke="none"/><path d="M12 3v4M20.5 9.5L15 9.2M17 19.5l-3.1-6.7M7 19.5l3.1-6.7M3.5 9.5L9 9.2"/></svg>
       </div>
-      <div><b>Karyawan Konten Bola <span class="version-badge">v28-64</span></b><span>Candil Pro Studio • Tigoals • Score808</span></div>
+      <div><b>Karyawan Konten Bola <span class="version-badge">v28-65</span></b><span>Candil Pro Studio • Tigoals • Score808</span></div>
     </div>
     <nav class="main-nav" aria-label="Halaman utama">
       <button type="button" id="navBuat" class="active" aria-current="page">Buat Video</button>
@@ -1511,7 +1511,7 @@ window.KKB_BRAND=(function(){
       <div class="v-opt2">
         <div class="card">
           <h3 style="margin-top:0">Background (opsional)</h3>
-          <p class="hint" style="margin:0 0 10px">Bawaan / gambar / video sendiri</p>
+          <p class="hint" style="margin:0 0 10px">Bawaan / gambar / video sendiri • video PES yang sama otomatis beda potongan tiap match anti-duplikat</p>
           <div class="bg-grid" id="bgGrid"></div>
           <div class="upload-line">
             <input type="file" id="bgFile" accept="image/*,video/*" aria-label="Upload background gambar atau video sendiri">
@@ -2017,7 +2017,7 @@ window.KKB_BRAND=(function(){
 <div class="img-toast" id="img-toast" role="status" aria-live="polite"></div>
 </main>
 
-<footer>Karyawan Konten Bola <span class="version-badge">v28-64</span> • Bukan siaran pertandingan.</footer>
+<footer>Karyawan Konten Bola <span class="version-badge">v28-65</span> • Bukan siaran pertandingan.</footer>
 
 <!-- modal riwayat -->
 <div class="modal-back" id="historyModal" role="dialog" aria-modal="true" aria-label="Riwayat proyek">
@@ -4033,7 +4033,7 @@ function writeScript(){
 }
 
 /* ---------- suara: utama pria/wanita (terbukti jalan) + tambahan Edge TTS ---------- */
-var APP_VERSION="v28-64";
+var APP_VERSION="v28-65";
 var MAIN_VOICES=[
   {id:"backup-en_us_006",label:"Pria — English",lang:"en-US",gender:"pria",backupVoice:"en_us_006",provider:"backup",desc:"Utama • English • global"},
   {id:"backup-en_us_001",label:"Wanita — English",lang:"en-US",gender:"wanita",backupVoice:"en_us_001",provider:"backup",desc:"Utama • English • global"}
@@ -6227,43 +6227,98 @@ function bgSegSave(list){
   bgSegMem[key]=list;
   try{localStorage.setItem(key,JSON.stringify(list))}catch(e){}
 }
-function bgSegFindGap(list,videoDur,dur){
-  var sorted=list.filter(function(iv){return iv&&iv[1]>iv[0]})
-    .sort(function(a,b){return a[0]-b[0]});
-  var cursor=0;
-  for(var i=0;i<sorted.length;i++){
-    if(sorted[i][0]-cursor>=dur)return cursor;
-    cursor=Math.max(cursor,sorted[i][1]+0.5);
+/* v28-65 anti-duplikat: potongan TIDAK lagi urut dari awal.
+   Tiap match mengambil celah acak (seed tim+liga+kick-off+format+
+   nomor potongan) yang tidak tumpang tindih, jeda minimal 2 detik
+   dari potongan lain, plus zoom/pan/kecepatan sedikit berbeda.
+   Catatan per file di localStorage lanjut antar sesi/format; bila
+   background habis, siklus baru mulai dari offset acak lain, bukan
+   mengulang potongan yang sama persis. */
+var bgSegMetaMem={};
+function bgMatchSeed(){
+  try{
+    var d=matchData();
+    return hash([d.home,d.away,d.league,
+      d.parts?(d.parts.y+"-"+d.parts.m+"-"+d.parts.d+" "+d.parts.hh+":"+d.parts.mm):"",
+      state.vformat].join("|"));
+  }catch(e){return hash("pes|"+state.vformat)}
+}
+function bgSegMeta(){
+  var key=bgFileKey();if(!key)return{cycle:0,total:0};
+  try{
+    var raw=localStorage.getItem(key+":meta");
+    if(raw){var m=JSON.parse(raw);if(m&&isFinite(m.total))return{cycle:m.cycle||0,total:m.total||0}}
+  }catch(e){}
+  return bgSegMetaMem[key]||{cycle:0,total:0};
+}
+function bgSegMetaSave(meta){
+  var key=bgFileKey();if(!key)return;
+  bgSegMetaMem[key]=meta;
+  try{localStorage.setItem(key+":meta",JSON.stringify(meta))}catch(e){}
+}
+function bgVariant(seed){
+  var x=(seed>>>0)||1;
+  function rnd(){x=(x*1664525+1013904223)>>>0;return x/4294967296}
+  return{zoom:1.03+rnd()*0.09,panX:rnd()*2-1,panY:rnd()*2-1,
+    rate:0.96+rnd()*0.08,drift:rnd()*2-1,phase:rnd()*6.283,startFrac:rnd()};
+}
+function bgSegCandidate(dur,list,meta){
+  var m=state.bgMedia;
+  if(!m||m.type!=="video")return null;
+  var videoDur=m.video.duration;
+  var seed=hash(bgMatchSeed()+"|"+meta.total+"|"+meta.cycle);
+  var va=bgVariant(seed),need=dur*va.rate;
+  var seg={start:0,end:need,reset:false,short:false,rate:va.rate,zoom:va.zoom,
+    panX:va.panX,panY:va.panY,drift:va.drift,phase:va.phase,no:meta.total+1};
+  if(!isFinite(videoDur)||videoDur<=0){seg.unknown=true;return seg}
+  if(need>=videoDur){
+    seg.short=true;seg.start=va.startFrac*videoDur;seg.end=seg.start+need;
+    return seg;
   }
-  return (videoDur-cursor>=dur)?cursor:-1;
+  var guard=2,sorted=list.filter(function(iv){return iv&&iv[1]>iv[0]})
+    .sort(function(a,b){return a[0]-b[0]}),gaps=[],prevEnd=null;
+  sorted.forEach(function(iv){
+    var gapEnd=iv[0]-guard,gapStart=prevEnd===null?0:prevEnd+guard;
+    if(gapEnd-gapStart>=need)gaps.push([gapStart,gapEnd]);
+    prevEnd=prevEnd===null?iv[1]:Math.max(prevEnd,iv[1]);
+  });
+  var tailStart=prevEnd===null?0:prevEnd+guard;
+  if(videoDur-tailStart>=need)gaps.push([tailStart,videoDur]);
+  if(!gaps.length)return null;
+  var gap=gaps[Math.floor(va.startFrac*gaps.length)%gaps.length];
+  var slack=Math.max(0,(gap[1]-gap[0])-need);
+  /* celah dipilih acak; potongan menempel salah satu tepi celah agar
+     sisa background tidak terpecah sia-sia. Siklus baru (daftar
+     kosong) mulai dari offset acak, jadi grid potongannya bergeser
+     dan tidak mengulang potongan siklus sebelumnya. */
+  seg.start=!sorted.length?gap[0]+((seed%1000)/1000)*slack
+    :(seed%2?gap[0]:gap[0]+slack);
+  seg.end=seg.start+need;
+  return seg;
 }
 function bgSegAllocate(dur){
   var m=state.bgMedia;
   if(!m||m.type!=="video")return null;
-  var videoDur=m.video.duration;
-  if(!isFinite(videoDur)||videoDur<=0)return {start:0,end:dur,reset:false,short:false,unknown:true};
-  if(dur>=videoDur){
-    bgSegSave([[0,videoDur]]);
-    return {start:0,end:videoDur,reset:false,short:true};
+  var meta=bgSegMeta(),list=bgSegLoad();
+  var seg=bgSegCandidate(dur,list,meta);
+  if(!seg){
+    meta.cycle++;list=[];
+    seg=bgSegCandidate(dur,list,meta);seg.reset=true;
   }
-  var list=bgSegLoad();
-  var start=bgSegFindGap(list,videoDur,dur),reset=false;
-  if(start<0){list=[];start=0;reset=true}
-  var seg={start:start,end:start+dur,reset:reset,short:false};
-  list.push([seg.start,seg.end]);
-  bgSegSave(list);
+  if(!seg.short&&!seg.unknown){list.push([seg.start,seg.end]);bgSegSave(list)}
+  meta.total++;bgSegMetaSave(meta);
   return seg;
 }
 function bgSegPeek(dur){
   var m=state.bgMedia;
-  if(!m||m.type!=="video")return 0;
-  var videoDur=m.video.duration;
-  if(!isFinite(videoDur)||videoDur<=0||dur>=videoDur)return 0;
-  var start=bgSegFindGap(bgSegLoad(),videoDur,dur);
-  return start<0?0:start;
+  if(!m||m.type!=="video")return null;
+  var meta=bgSegMeta();
+  var seg=bgSegCandidate(dur,bgSegLoad(),meta);
+  if(!seg){meta={cycle:meta.cycle+1,total:meta.total};seg=bgSegCandidate(dur,[],meta)}
+  return seg;
 }
 function bgSegRelease(seg){
-  if(!seg||seg.unknown)return;
+  if(!seg||seg.unknown||seg.short)return;
   var list=bgSegLoad().filter(function(iv){
     return !(Math.abs(iv[0]-seg.start)<0.01&&Math.abs(iv[1]-seg.end)<0.01);
   });
@@ -6273,12 +6328,12 @@ function bgSegInfoText(){
   var m=state.bgMedia;
   if(!m||m.type!=="video")return "";
   var videoDur=m.video.duration;
-  if(!isFinite(videoDur)||videoDur<=0)return "Potongan background berganti tiap video.";
-  var list=bgSegLoad();
+  if(!isFinite(videoDur)||videoDur<=0)return "Tiap match otomatis potongan background berbeda anti-duplikat.";
+  var list=bgSegLoad(),meta=bgSegMeta();
   var used=list.reduce(function(a,iv){return a+Math.max(0,iv[1]-iv[0])},0);
   var remain=Math.max(0,videoDur-used);
-  return "Tiap video mengambil potongan background berbeda (tercatat per file, lanjut antar sesi): "+
-    list.length+" potongan terpakai, sisa ±"+fmtClock(remain)+" sebelum reset.";
+  return "Anti-duplikat: tiap match otomatis potongan acak berbeda, tidak tumpang tindih (jeda 2 detik), zoom & kecepatan ikut beda. "+
+    meta.total+" potongan sudah dipakai, sisa ±"+fmtClock(remain)+" sebelum siklus baru dari offset lain.";
 }
 function captureBgSnapshot(v){
   var m=state.bgMedia;
@@ -6296,9 +6351,10 @@ function captureBgSnapshot(v){
    background lebih pendek dari durasi video. */
 function bgExpectedPos(seg,t,videoDur){
   if(seg&&isFinite(seg.start)){
-    var len=(seg.end-seg.start)>0?(seg.end-seg.start):0;
-    if(seg.short&&len>0)return seg.start+(t%len);
-    return seg.start+t;
+    var rate=seg.rate||1;
+    if(seg.short&&videoDur&&isFinite(videoDur)&&videoDur>0)
+      return (seg.start+t*rate)%videoDur;
+    return seg.start+t*rate;
   }
   if(videoDur&&isFinite(videoDur)&&videoDur>0)return t%videoDur;
   return t;
@@ -6322,7 +6378,7 @@ function prepareBgVideo(startAt){
   var m=state.bgMedia;
   if(state.bg!=="upload"||!m||m.type!=="video")return Promise.resolve(true);
   var v=m.video;
-  v.muted=true;v.loop=true;v.playsInline=true;v.playbackRate=1;
+  v.muted=true;v.loop=true;v.playsInline=true;v.playbackRate=(state.renderBgSeg&&state.renderBgSeg.rate)||1; /* v28-65 kecepatan potongan anti-duplikat */
   return new Promise(function(resolve){
     var done=false;
     function finish(ok){if(!done){done=true;cleanup();resolve(ok)}}
@@ -6355,8 +6411,10 @@ function prepareBgVideo(startAt){
 function playBgVideo(){
   /* Preview: tampilkan potongan berikutnya TANPA mencatatnya terpakai. */
   if(state.bg==="upload"&&state.bgMedia&&state.bgMedia.type==="video"){
-    var start=bgSegPeek(videoDuration());
+    var peekSeg=bgSegPeek(videoDuration());
+    var start=peekSeg?peekSeg.start:0;
     var v=state.bgMedia.video;
+    try{v.playbackRate=(peekSeg&&peekSeg.rate)||1}catch(e){}
     try{
       v.muted=true;v.loop=true;v.playsInline=true;v.playbackRate=1;
       if(Math.abs(v.currentTime-start)>0.05)v.currentTime=start;
@@ -6573,11 +6631,16 @@ function drawBackground(ctx,W,H,theme,t,progress,vert,alive){
     /* TV Live horizontal: background sendiri terasa hidup — video tetap
        bergerak apa adanya ditambah zoom bernapas + pan sangat pelan;
        gambar diberi Ken Burns halus. Gaya lain seperti biasa. */
+    /* v28-65 framing anti-duplikat: zoom/pan/drift beda tiap match,
+       preview memakai varian potongan berikutnya, render memakai
+       potongan yang benar-benar dialokasikan untuk video ini. */
+    var bgVa=(state.vRendering&&state.renderBgSeg)?state.renderBgSeg
+      :bgVariant(hash(bgMatchSeed()+"|"+bgSegMeta().total+"|"+bgSegMeta().cycle));
     var zoom=state.bgMedia.type==="image"
-      ?(alive?1.05+0.07*progress:1.04+0.05*progress)
-      :(alive?1.035+0.012*Math.sin(t*.21):1.02);
-    var panX=alive?Math.sin(t*.13)*14:0;
-    var panY=alive?Math.cos(t*.09)*7:0;
+      ?(alive?1.05+0.07*progress:1.04+0.05*progress)+(bgVa.zoom-1.07)
+      :bgVa.zoom+0.012*Math.sin(t*.21+bgVa.phase);
+    var panX=bgVa.panX*38+bgVa.drift*12*Math.sin(t*.11+bgVa.phase)+(alive?Math.sin(t*.13)*8:0);
+    var panY=bgVa.panY*20+6*Math.cos(t*.09+bgVa.phase);
     if(mw&&mh&&(state.bgMedia.type==="image"||media.readyState>=2)){
       var scale=Math.max(W/mw,H/mh)*zoom;
       ctx.drawImage(media,(W-mw*scale)/2+panX,(H-mh*scale)/2+panY,mw*scale,mh*scale);
@@ -10169,6 +10232,22 @@ function drawPesVerticalChrome(ctx,o,topH,botY){
   ctx.fillStyle="#ffc531";
   if(o.progress>0){rr(ctx,mPad,H-20,Math.max(9,(W-mPad*2)*o.progress),9,5);ctx.fill()}
 }
+/* v28-65 varian animasi PES bawaan anti-duplikat: seed dari match +
+   format + nomor render tersimpan, jadi tiap match (dan generate
+   ulang match yang sama) kamera/tribun/formasi/bola berbeda.
+   Preview menunjukkan varian render berikutnya. */
+function pesSeedTotal(){
+  try{return parseInt(localStorage.getItem("kkb-pes-variant-total")||"0",10)||0}catch(e){return state.pesSeedTotalMem||0}
+}
+function pesSeedBump(){
+  var n=pesSeedTotal()+1;state.pesSeedTotalMem=n;
+  try{localStorage.setItem("kkb-pes-variant-total",String(n))}catch(e){}
+  return n;
+}
+function pesVariantSeed(o){
+  if(state.vRendering&&state.renderPesSeed)return state.renderPesSeed;
+  return hash([o.home,o.away,o.league,o.vert?"v":"h",pesSeedTotal()].join("|"));
+}
 function drawPesFrame(ctx,o){
   var W=o.W,H=o.H,vert=o.vert,t=o.t,theme=o.theme;
   /* v28-56: video/gambar sendiri tampil penuh di dalam PES,
@@ -10184,16 +10263,19 @@ function drawPesFrame(ctx,o){
   if(hasUpload){
     drawBackground(ctx,W,midH,theme,t,o.progress,vert,true);
   }else{
-  var cam=Math.sin(t*.16)*(vert?26:70);
+  var pseed=pesVariantSeed(o);
+  var pt=t+(pseed%113)+((pseed>>7)%100)/16; /* fase animasi beda tiap match */
+  var camDir=(pseed%2)?-1:1;
+  var cam=camDir*Math.sin(pt*(.13+((pseed>>5)%5)*.015))*(vert?26:70);
   /* tribun + langit stadion */
   var sky=ctx.createLinearGradient(0,0,0,midH);sky.addColorStop(0,"#04122b");sky.addColorStop(.28,"#0a2a4a");sky.addColorStop(.3,"#065f46");sky.addColorStop(1,"#052e1b");
   ctx.fillStyle=sky;ctx.fillRect(0,0,W,midH);
   var standH=vert?330:250;
   for(var i=0;i<380;i++){ /* v28-63 tribun ringan */
-    var cx=(hash("crowd"+i)%1000)/1000*W, cy=30+(hash("crowdy"+i)%1000)/1000*(standH-50);
-    ctx.globalAlpha=.35+.5*Math.abs(Math.sin(t*2+i));
-    ctx.fillStyle=["#ffffff","#ffc531","#7dd3fc","#fca5a5"][i%4];
-    ctx.fillRect(cx+Math.sin(t*3+i)*2,cy,vert?7:6,vert?7:6);
+    var cx=(hash("crowd"+pseed+"-"+i)%1000)/1000*W, cy=30+(hash("crowdy"+pseed+"-"+i)%1000)/1000*(standH-50);
+    ctx.globalAlpha=.35+.5*Math.abs(Math.sin(pt*2+i));
+    ctx.fillStyle=["#ffffff","#ffc531","#7dd3fc","#fca5a5"][(i+pseed)%4];
+    ctx.fillRect(cx+Math.sin(pt*3+i)*2,cy,vert?7:6,vert?7:6);
   }
   ctx.globalAlpha=1;
   ctx.fillStyle="rgba(2,10,22,.72)";ctx.fillRect(0,standH-54,W,54);
@@ -10210,7 +10292,7 @@ function drawPesFrame(ctx,o){
   function px(u,v){var y=topY+(bottomY-topY)*v;var l=topL+(botL-topL)*v,r=topR+(botR-topR)*v;return{x:l+(r-l)*u,y:y,s:.45+v*1.15}}
   for(var band=0;band<10;band++){
     var v1=band/10,v2=(band+1)/10,a=px(0,v1),b=px(1,v1),c=px(1,v2),d=px(0,v2);
-    ctx.fillStyle=band%2?"#128a4c":"#0d7a40";
+    ctx.fillStyle=((band+pseed)%2)?["#128a4c","#149a52","#0f8a5c"][pseed%3]:["#0d7a40","#0b6e3c","#0a7a4e"][pseed%3];
     ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.closePath();ctx.fill();
   }
   ctx.strokeStyle="rgba(255,255,255,.88)";ctx.lineWidth=vert?6:5;
@@ -10224,21 +10306,26 @@ function drawPesFrame(ctx,o){
   var form=[[0.5,0.08],[0.18,0.22],[0.4,0.18],[0.62,0.18],[0.84,0.22],[0.25,0.38],[0.5,0.34],[0.75,0.38],[0.2,0.55],[0.5,0.52],[0.8,0.55]];
   var players=[];
   form.forEach(function(f,i){
-    var attack=.5+.5*Math.sin(t*.22);
-    var u=f[0]+Math.sin(t*.7+i*1.7)*.025, v=f[1]+attack*.10+Math.cos(t*.6+i)*.018;
+    var attack=.5+.5*Math.sin(pt*.22);
+    var ju=((hash("pu"+pseed+"-"+i)%1000)/1000-.5)*.06,
+        jv=((hash("pv"+pseed+"-"+i)%1000)/1000-.5)*.045;
+    var u=f[0]+ju+Math.sin(pt*.7+i*1.7)*.025, v=f[1]+jv+attack*.10+Math.cos(pt*.6+i)*.018;
     players.push({u:u,v:v,team:0,i:i});
-    players.push({u:1-f[0]+Math.cos(t*.65+i*2.1)*.025,v:1-f[1]-attack*.10+Math.sin(t*.55+i)*.018,team:1,i:i});
+    players.push({u:1-f[0]-ju+Math.cos(pt*.65+i*2.1)*.025,v:1-f[1]-jv-attack*.10+Math.sin(pt*.55+i)*.018,team:1,i:i});
   });
   players.sort(function(a,b){return a.v-b.v});
   var homeKit=logoColors(o.home)[0],awayKit=logoColors(o.away)[0];
   if(homeKit===awayKit)awayKit="#ffffff";
   /* bola berpindah antar pemain terdekat tengah */
-  var seq=[15,9,17,11,19,13,7,21,5,15],step=Math.floor(t/1.15)%(seq.length-1),fr=(t/1.15)%1;
+  var seq0=[15,9,17,11,19,13,7,21,5,15],rot=pseed%(seq0.length-1),
+      seq=seq0.slice(rot).concat(seq0.slice(0,rot+1)),
+      stepDur=.95+((pseed>>9)%5)*.1,
+      step=Math.floor(pt/stepDur)%(seq.length-1),fr=(pt/stepDur)%1;
   var pa=players[seq[step]],pb=players[seq[step+1]];
   var ballU=pa.u+(pb.u-pa.u)*fr,ballV=pa.v+(pb.v-pa.v)*fr;
   players.forEach(function(pl){
     var pos=px(pl.u,pl.v),sc=(vert?.72:.62)*pos.s;
-    drawPesPlayer(ctx,pos.x,pos.y,sc,pl.team?awayKit:homeKit,pl.team?"#111827":"#ffffff",t*7+pl.i*1.3+pl.team*2,pl.team===1);
+    drawPesPlayer(ctx,pos.x,pos.y,sc,pl.team?awayKit:homeKit,pl.team?"#111827":"#ffffff",pt*7+pl.i*1.3+pl.team*2+(pseed%17),pl.team===1);
   });
   var bp=px(ballU,ballV),bs=(vert?17:15)*bp.s,bounce=Math.abs(Math.sin(fr*Math.PI))*18*bp.s;
   ctx.fillStyle="rgba(0,0,0,.35)";ctx.beginPath();ctx.ellipse(bp.x,bp.y+4,bs,bs*.35,0,0,Math.PI*2);ctx.fill();
@@ -11665,10 +11752,17 @@ function renderWithAudio(buffer,voiceLabel,retryMime,onDone,opts){
     bgSeg=bgSegAllocate(dur);opts.bgSeg=bgSeg;
   }
   state.renderBgSeg=bgSeg;
-  var bgSegShort=bgSeg?" Background mulai "+fmtClock(bgSeg.start)+" (detik "+Math.round(bgSeg.start)+").":"";
+  /* v28-65 seed varian PES untuk render ini (retry memakai yang sama) */
+  if(styleCfg().layout==="pes"){
+    if(!opts.pesSeed)opts.pesSeed=hash([d.home,d.away,d.league,state.vformat,pesSeedBump()].join("|"));
+    state.renderPesSeed=opts.pesSeed;
+  }
+  var bgSegShort=bgSeg?" Potongan anti-duplikat #"+(bgSeg.no||1)+" mulai "+fmtClock(bgSeg.start)+
+    " (detik "+Math.round(bgSeg.start)+", zoom "+(bgSeg.zoom||1).toFixed(2)+
+    "×, kecepatan "+Math.round((bgSeg.rate||1)*100)+"%).":"";
   var bgSegTxt=bgSeg?bgSegShort+
-    (bgSeg.reset?" Potongan direset karena background sudah habis terpakai.":"")+
-    (bgSeg.short?" Background lebih pendek dari video, jadi berulang.":""):"";
+    (bgSeg.reset?" Background sudah habis, siklus baru mulai dari offset acak lain.":"")+
+    (bgSeg.short?" Background lebih pendek dari video, berulang dari titik acak berbeda.":""):"";
   if(bgSeg){
     updateBgStatus();
     if(state.queueRunning)queueStage("background mulai "+fmtClock(bgSeg.start)+
