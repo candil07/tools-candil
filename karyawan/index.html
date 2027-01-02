@@ -1138,7 +1138,7 @@ body.obs-only .tc-nav,body.scene-only .tc-nav{display:none!important}@media prin
       <div class="ball" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7l3 2.2-1.1 3.6h-3.8L9 9.2 12 7z" fill="currentColor" stroke="none"/><path d="M12 3v4M20.5 9.5L15 9.2M17 19.5l-3.1-6.7M7 19.5l3.1-6.7M3.5 9.5L9 9.2"/></svg>
       </div>
-      <div><b>Karyawan Konten Bola <span class="version-badge">v28-74</span></b><span>Candil Pro Studio • Tigoals • Score808 • Adisports</span></div>
+      <div><b>Karyawan Konten Bola <span class="version-badge">v28-75</span></b><span>Candil Pro Studio • Tigoals • Score808 • Adisports</span></div>
     </div>
     <nav class="main-nav" aria-label="Halaman utama">
       <button type="button" id="navBuat" class="active" aria-current="page">Buat Video</button>
@@ -2125,7 +2125,7 @@ window.KKB_BRAND=(function(){
 <div class="img-toast" id="img-toast" role="status" aria-live="polite"></div>
 </main>
 
-<footer>Karyawan Konten Bola <span class="version-badge">v28-74</span> • Bukan siaran pertandingan.</footer>
+<footer>Karyawan Konten Bola <span class="version-badge">v28-75</span> • Bukan siaran pertandingan.</footer>
 
 <!-- modal riwayat -->
 <div class="modal-back" id="historyModal" role="dialog" aria-modal="true" aria-label="Riwayat proyek">
@@ -4304,7 +4304,7 @@ function writeScript(){
 }
 
 /* ---------- suara: utama pria/wanita (terbukti jalan) + tambahan Edge TTS ---------- */
-var APP_VERSION="v28-74";
+var APP_VERSION="v28-75";
 var MAIN_VOICES=[
   {id:"backup-en_us_006",label:"Pria — English",lang:"en-US",gender:"pria",backupVoice:"en_us_006",provider:"backup",desc:"Utama • English • global"},
   {id:"backup-en_us_001",label:"Wanita — English",lang:"en-US",gender:"wanita",backupVoice:"en_us_001",provider:"backup",desc:"Utama • English • global"}
@@ -11008,7 +11008,7 @@ function drawVideoFrame(t,targetCanvas){
       if(sbDesc&&sbDesc.get&&sbDesc.set){
         Object.defineProperty(ctx,"shadowBlur",{configurable:true,
           get:function(){return sbDesc.get.call(this)},
-          set:function(v){sbDesc.set.call(this,state.offlineRender?Math.min(v||0,10):v)}});
+          set:function(v){sbDesc.set.call(this,(state.offlineRender||state.vRendering)?Math.min(v||0,10):v)}}); /* v28-75 jalur HP juga */
         ctx.__sbClamp=true;
       }
     }catch(e){}
@@ -12381,9 +12381,13 @@ async function seekBgFrameOffline(t,vel){
   await new Promise(function(resolve){
     var done=false;
     function finish(){if(!done){done=true;v.removeEventListener("seeked",finish);clearTimeout(timer);resolve()}}
-    var timer=setTimeout(finish,180); /* v28-68 jangan tunggu seek lama */
+    var timer=setTimeout(finish,900); /* v28-75 tunggu frame tepatnya */
     v.addEventListener("seeked",finish);
-    try{if(v.fastSeek)v.fastSeek(target);else v.currentTime=target}catch(e){finish()}
+    /* v28-75: JANGAN fastSeek — fastSeek loncat ke keyframe terdekat,
+       frame yang sama berulang berkali-kali lalu meloncat jauh, itu
+       penyebab utama background patah-patah di hasil download.
+       Seek tepat ke posisi frame ini. */
+    try{v.currentTime=target}catch(e){finish()}
   });
 }
 async function renderOffline(buffer,voiceLabel,onDone,opts,dur,d,pkg,hasMusic){
@@ -12407,7 +12411,7 @@ async function renderOffline(buffer,voiceLabel,onDone,opts,dur,d,pkg,hasMusic){
   var codecs=["avc1.42E01F","avc1.4D4028","avc1.640028"],cfg=null;
   for(var ci=0;ci<codecs.length&&!cfg;ci++){
     var c={codec:codecs[ci],width:W,height:H,bitrate:vertR?5000000:5500000,
-      framerate:fps,hardwareAcceleration:"prefer-hardware",latencyMode:"realtime",
+      framerate:fps,hardwareAcceleration:"prefer-hardware",latencyMode:"quality", /* v28-75 realtime bisa membuang frame */
       avc:{format:"avc"}};
     try{var sup=await VideoEncoder.isConfigSupported(c);if(sup.supported)cfg=c}catch(e){}
   }
@@ -12423,6 +12427,12 @@ async function renderOffline(buffer,voiceLabel,onDone,opts,dur,d,pkg,hasMusic){
       if(meta&&meta.decoderConfig&&meta.decoderConfig.description&&!avcC)
         avcC=new Uint8Array(meta.decoderConfig.description);
       var b=new Uint8Array(chunk.byteLength);chunk.copyTo(b);
+      /* v28-75: bila encoder membuang frame, isi celah timestamp dengan
+         duplikat frame terakhir agar garis waktu tidak meloncat
+         (loncatan = patah-patah di hasil download). */
+      var idx=Math.round((chunk.timestamp||0)*fps/1e6);
+      while(samples.length<idx&&samples.length)
+        samples.push({data:samples[samples.length-1].data,key:false});
       samples.push({data:b,key:chunk.type==="key"});
     },
     error:function(e){encErr=e}
@@ -12451,7 +12461,7 @@ async function renderOffline(buffer,voiceLabel,onDone,opts,dur,d,pkg,hasMusic){
       });
       if(!(bgClone.readyState>=2)){bgClone=null}
       else{
-        bgNextSeek=seekBgFrameOffline(2/fps,bgClone);
+        bgNextSeek=seekBgFrameOffline(1/fps,bgClone); /* v28-75 frame berikutnya */
         await seekBgFrameOffline(0,bgOrig);
       }
     }catch(e){bgClone=null;bgNextSeek=null}
@@ -12462,14 +12472,17 @@ async function renderOffline(buffer,voiceLabel,onDone,opts,dur,d,pkg,hasMusic){
     if(state.vCancel)throw new Error("render dibatalkan");
     if(encErr)throw encErr;
     var t=i/fps;
+    /* v28-75: background di-seek TIAP frame (sebelumnya tiap 2 frame =
+       gerakan background cuma 15fps, terlihat patah-patah). Clone
+       men-seek frame berikutnya sambil frame ini digambar. */
     if(i===0&&!bgClone)await seekBgFrameOffline(0);
-    if(i%2===0&&i>0){
+    if(i>0){
       if(bgClone&&bgNextSeek){
         await bgNextSeek;
         var swapV=state.bgMedia.video;
         state.bgMedia.video=bgClone;bgClone=swapV;
-        bgNextSeek=(i+2<total)?seekBgFrameOffline((i+2)/fps,bgClone):null;
-      }else{
+        bgNextSeek=(i+1<total)?seekBgFrameOffline((i+1)/fps,bgClone):null;
+      }else if(!bgClone){
         await seekBgFrameOffline(t);
       }
     }
@@ -12508,7 +12521,10 @@ async function renderOffline(buffer,voiceLabel,onDone,opts,dur,d,pkg,hasMusic){
   await enc.flush();enc.close();audio=await audioPromise;
   try{canvas.style.visibility=""}catch(e){}
   if(encErr)throw encErr;
-  if(!avcC||samples.length<total*0.9)throw new Error("encode video tidak lengkap");
+  while(samples.length<total&&samples.length)
+    samples.push({data:samples[samples.length-1].data,key:false});
+  if(samples.length>total)samples.length=total;
+  if(!avcC||samples.length<total)throw new Error("encode video tidak lengkap");
   var blob=mp4Mux({width:W,height:H,avcC:avcC,video:samples,fps:fps,audio:audio});
   if(blob.size<30000)throw new Error("file hasil terlalu kecil");
   var fileName=videoFileName(d,"mp4");
@@ -12603,7 +12619,10 @@ function renderWithAudio(buffer,voiceLabel,retryMime,onDone,opts){
     var bAvg=(performance.now()-bt0)/8;
     var heavyBg=state.bg==="upload"&&state.bgMedia&&state.bgMedia.type==="video"&&
       (state.bgMedia.video.videoWidth>1920||state.bgMedia.video.videoHeight>1920);
-    if(bAvg>9||heavyBg)state.renderScale=1/2;
+    /* v28-75: jalur realtime (HP) frame yang telat digambar = frame
+       hilang = patah-patah, jadi turun skala lebih awal. */
+    if(bAvg>14)state.renderScale=3/8;
+    else if(bAvg>6||heavyBg)state.renderScale=1/2;
     opts.renderScale=state.renderScale;
   }
   var scaleTxt=state.renderScale<1
