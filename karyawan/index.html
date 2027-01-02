@@ -1046,7 +1046,7 @@ body.obs-only .tc-nav,body.scene-only .tc-nav{display:none!important}@media prin
       <div class="ball" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7l3 2.2-1.1 3.6h-3.8L9 9.2 12 7z" fill="currentColor" stroke="none"/><path d="M12 3v4M20.5 9.5L15 9.2M17 19.5l-3.1-6.7M7 19.5l3.1-6.7M3.5 9.5L9 9.2"/></svg>
       </div>
-      <div><b>Karyawan Konten Bola <span class="version-badge">v28-62</span></b><span>Candil Pro Studio • Tigoals • Score808</span></div>
+      <div><b>Karyawan Konten Bola <span class="version-badge">v28-63</span></b><span>Candil Pro Studio • Tigoals • Score808</span></div>
     </div>
     <nav class="main-nav" aria-label="Halaman utama">
       <button type="button" id="navBuat" class="active" aria-current="page">Buat Video</button>
@@ -2017,7 +2017,7 @@ window.KKB_BRAND=(function(){
 <div class="img-toast" id="img-toast" role="status" aria-live="polite"></div>
 </main>
 
-<footer>Karyawan Konten Bola <span class="version-badge">v28-62</span> • Bukan siaran pertandingan.</footer>
+<footer>Karyawan Konten Bola <span class="version-badge">v28-63</span> • Bukan siaran pertandingan.</footer>
 
 <!-- modal riwayat -->
 <div class="modal-back" id="historyModal" role="dialog" aria-modal="true" aria-label="Riwayat proyek">
@@ -4033,7 +4033,7 @@ function writeScript(){
 }
 
 /* ---------- suara: utama pria/wanita (terbukti jalan) + tambahan Edge TTS ---------- */
-var APP_VERSION="v28-62";
+var APP_VERSION="v28-63";
 var MAIN_VOICES=[
   {id:"backup-en_us_006",label:"Pria — English",lang:"en-US",gender:"pria",backupVoice:"en_us_006",provider:"backup",desc:"Utama • English • global"},
   {id:"backup-en_us_001",label:"Wanita — English",lang:"en-US",gender:"wanita",backupVoice:"en_us_001",provider:"backup",desc:"Utama • English • global"}
@@ -10194,7 +10194,7 @@ function drawPesFrame(ctx,o){
   var sky=ctx.createLinearGradient(0,0,0,midH);sky.addColorStop(0,"#04122b");sky.addColorStop(.28,"#0a2a4a");sky.addColorStop(.3,"#065f46");sky.addColorStop(1,"#052e1b");
   ctx.fillStyle=sky;ctx.fillRect(0,0,W,midH);
   var standH=vert?330:250;
-  for(var i=0;i<900;i++){
+  for(var i=0;i<380;i++){ /* v28-63 tribun ringan */
     var cx=(hash("crowd"+i)%1000)/1000*W, cy=30+(hash("crowdy"+i)%1000)/1000*(standH-50);
     ctx.globalAlpha=.35+.5*Math.abs(Math.sin(t*2+i));
     ctx.fillStyle=["#ffffff","#ffc531","#7dd3fc","#fca5a5"][i%4];
@@ -10315,7 +10315,7 @@ function drawVideoFrame(t,targetCanvas){
   var canvas=targetCanvas||$("videoCanvas");if(!canvas)return;
   var vert=state.vformat==="vertical";
   var W=vert?1080:1920,H=vert?1920:1080;
-  var rs=(!targetCanvas&&state.vRendering&&state.renderScale)?state.renderScale:1;
+  var rs=(!targetCanvas&&(state.vRendering||state.vPlaying)&&state.renderScale)?state.renderScale:1; /* v28-63 preview ikut skala ringan */
   var dW=Math.round(W*rs),dH=Math.round(H*rs);
   if(!targetCanvas&&(canvas.width!==dW||canvas.height!==dH)){canvas.width=dW;canvas.height=dH}
   var ctx=canvas.getContext("2d",{alpha:false,desynchronized:true});
@@ -10688,7 +10688,7 @@ function refreshVideoPanel(){
 }
 function stopPreview(silent){
   if(state.vRaf)cancelAnimationFrame(state.vRaf);
-  state.vRaf=0;state.vPlaying=false;
+  state.vRaf=0;state.vPlaying=false;state.renderScale=1;
   stopPreviewMusic();pauseBgVideo();
   if(!silent)$("videoStatus").textContent="Preview dihentikan.";
 }
@@ -10697,7 +10697,7 @@ function playPreview(withNarration,startAt){
   if(!ensureVideoReady())return;
   stopPreview(true);stopNarration();
   var dur=videoDuration(),elapsed=startAt||0,lastTs=null;
-  state.vPlaying=true;
+  state.vPlaying=true;state.renderScale=2/3; /* v28-63 preview 720p agar tidak error/patah */
   var bgStart=playBgVideo();startPreviewMusic(dur);
   $("videoStatus").textContent=startAt
     ?"Preview outro: "+outroText()
@@ -10708,15 +10708,17 @@ function playPreview(withNarration,startAt){
   var lastDrawP=0;
   function frame(now){
     if(!state.vPlaying)return;
-    if(now-lastDrawP<1000/60-1){state.vRaf=requestAnimationFrame(frame);return}
+    if(now-lastDrawP<1000/30-1) /* v28-63 preview 30fps ringan */{state.vRaf=requestAnimationFrame(frame);return}
     lastDrawP=now;
     if(lastTs!==null)elapsed+=Math.min(now-lastTs,100)/1000;
     lastTs=now;
     var t=elapsed;
-    drawVideoFrame(Math.min(t,dur));
+    try{drawVideoFrame(Math.min(t,dur))}
+    catch(e){state.vPlaying=false;stopPreviewMusic();pauseBgVideo();
+      $("videoStatus").textContent="Preview error: "+(e&&e.message?e.message:e)+". Coba refresh Ctrl+F5 lalu preview lagi.";return}
     $("renderBar").style.width=(clamp(t/dur,0,1)*100)+"%";
     if(t<dur)state.vRaf=requestAnimationFrame(frame);
-    else{state.vPlaying=false;stopPreviewMusic();pauseBgVideo();$("videoStatus").textContent="Preview selesai. Kalau sudah cocok, tekan Buat Video Bersuara."}
+    else{state.vPlaying=false;state.renderScale=1;stopPreviewMusic();pauseBgVideo();drawVideoFrame(1.4);$("videoStatus").textContent="Preview selesai. Kalau sudah cocok, tekan Buat Video Bersuara."}
   }
   state.vRaf=requestAnimationFrame(frame);
   if(withNarration)playNarration();
@@ -11540,9 +11542,9 @@ async function seekBgFrameOffline(t){
   await new Promise(function(resolve){
     var done=false;
     function finish(){if(!done){done=true;v.removeEventListener("seeked",finish);clearTimeout(timer);resolve()}}
-    var timer=setTimeout(finish,700);
+    var timer=setTimeout(finish,350);
     v.addEventListener("seeked",finish);
-    try{v.currentTime=target}catch(e){finish()}
+    try{if(v.fastSeek)v.fastSeek(target);else v.currentTime=target}catch(e){finish()}
   });
 }
 async function renderOffline(buffer,voiceLabel,onDone,opts,dur,d,pkg,hasMusic){
@@ -11554,8 +11556,8 @@ async function renderOffline(buffer,voiceLabel,onDone,opts,dur,d,pkg,hasMusic){
   canvas.height=Math.round((vertR?1920:1080)*state.renderScale);
   drawVideoFrame(1.2);
   var bt0=performance.now();
-  for(var bi=0;bi<6;bi++)drawVideoFrame(1.6+bi*0.41);
-  if((performance.now()-bt0)/6>20)state.renderScale=1/2;
+  for(var bi=0;bi<3;bi++)drawVideoFrame(1.6+bi*0.41);
+  if((performance.now()-bt0)/3>16)state.renderScale=1/2;
   var W=Math.round((vertR?1080:1920)*state.renderScale),
       H=Math.round((vertR?1920:1080)*state.renderScale);
   W-=W%2;H-=H%2;canvas.width=W;canvas.height=H;
@@ -11570,8 +11572,8 @@ async function renderOffline(buffer,voiceLabel,onDone,opts,dur,d,pkg,hasMusic){
   $("btnMakeVideo").disabled=true;$("btnMakeVideo").textContent="Merender video bersuara…";
   $("btnCancelRender").hidden=false;$("videoResultCard").hidden=true;
   $("videoStatus").textContent="Merender cepat anti patah "+W+"×"+H+" 30fps…";
-  var audio=null;
-  if(buffer||hasMusic)audio=await encodeAac(await mixAudioOffline(buffer,hasMusic,dur));
+  var audio=null,audioPromise=(buffer||hasMusic)
+    ?mixAudioOffline(buffer,hasMusic,dur).then(encodeAac):Promise.resolve(null); /* v28-63 audio paralel */
   var samples=[],avcC=null,encErr=null;
   var enc=new VideoEncoder({
     output:function(chunk,meta){
@@ -11589,13 +11591,13 @@ async function renderOffline(buffer,voiceLabel,onDone,opts,dur,d,pkg,hasMusic){
     if(state.vCancel)throw new Error("render dibatalkan");
     if(encErr)throw encErr;
     var t=i/fps;
-    await seekBgFrameOffline(t);
+    if(i%2===0)await seekBgFrameOffline(t); /* v28-63 seek bg tiap 2 frame, 2x lebih cepat */
     drawVideoFrame(Math.min(t,dur));
     if(!thumb&&t>=Math.min(2.2,dur*0.25))thumb=captureThumb(canvas);
     var vf=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/fps),
       duration:Math.round(1e6/fps)});
-    enc.encode(vf,{keyFrame:i%60===0});vf.close();
-    while(enc.encodeQueueSize>10){
+    enc.encode(vf,{keyFrame:i%90===0});vf.close();
+    while(enc.encodeQueueSize>16){
       await new Promise(function(r){setTimeout(r,1)});
       if(encErr)throw encErr;
       if(state.vCancel)throw new Error("render dibatalkan");
@@ -11615,7 +11617,7 @@ async function renderOffline(buffer,voiceLabel,onDone,opts,dur,d,pkg,hasMusic){
       await new Promise(function(r){setTimeout(r,0)});
     }
   }
-  await enc.flush();enc.close();
+  await enc.flush();enc.close();audio=await audioPromise;
   try{canvas.style.visibility=""}catch(e){}
   if(encErr)throw encErr;
   if(!avcC||samples.length<total*0.9)throw new Error("encode video tidak lengkap");
