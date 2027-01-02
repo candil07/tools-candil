@@ -1015,6 +1015,14 @@ body.pkg-modal-open{overflow:hidden}
    generate manual, multi, maupun Auto Generate jam 09.00. Hanya
    membisukan suara yang terdengar di browser; audio file hasil tetap
    utuh. Status tersimpan di localStorage. */
+.video-stickybar{position:fixed;left:0;right:0;bottom:0;z-index:85;background:#fff;border-top:2px solid var(--navy);box-shadow:0 -10px 30px rgba(10,32,66,.18);padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.video-stickybar .vs-inner{max-width:1180px;margin:0 auto;display:flex;gap:12px;align-items:center}
+.video-stickybar .vs-info{flex:1;min-width:0;font-weight:700;font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.video-stickybar .vs-info b{color:var(--ink)}
+.video-stickybar button{flex:0 0 auto;min-height:54px;font-size:16px;padding:12px 26px}
+body.has-video-sticky{padding-bottom:92px}
+body.has-video-sticky .mute-fab{bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(max-width:620px){.video-stickybar .vs-info{display:none}.video-stickybar button{flex:1}}
 .mute-fab{position:fixed;right:18px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:90;display:inline-flex;align-items:center;gap:10px;min-height:60px;max-width:calc(100vw - 24px);padding:14px 22px;border-radius:999px;border:3px solid #fff;background:var(--navy);color:#fff;font-weight:800;font-size:16.5px;line-height:1.2;box-shadow:0 16px 38px rgba(6,26,61,.45);cursor:pointer}
 .mute-fab:hover{background:var(--blue-dark)}
 .mute-fab .mute-ico{display:grid;place-items:center;flex:0 0 auto}
@@ -1046,7 +1054,7 @@ body.obs-only .tc-nav,body.scene-only .tc-nav{display:none!important}@media prin
       <div class="ball" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7l3 2.2-1.1 3.6h-3.8L9 9.2 12 7z" fill="currentColor" stroke="none"/><path d="M12 3v4M20.5 9.5L15 9.2M17 19.5l-3.1-6.7M7 19.5l3.1-6.7M3.5 9.5L9 9.2"/></svg>
       </div>
-      <div><b>Karyawan Konten Bola <span class="version-badge">v28-68</span></b><span>Candil Pro Studio • Tigoals • Score808</span></div>
+      <div><b>Karyawan Konten Bola <span class="version-badge">v28-69</span></b><span>Candil Pro Studio • Tigoals • Score808 • Adisports</span></div>
     </div>
     <nav class="main-nav" aria-label="Halaman utama">
       <button type="button" id="navBuat" class="active" aria-current="page">Buat Video</button>
@@ -1077,6 +1085,16 @@ body.obs-only .tc-nav,body.scene-only .tc-nav{display:none!important}@media prin
   <span class="mute-ico" aria-hidden="true"></span><span class="mute-label">Mute suara generate</span>
 </button>
 
+<!-- v28-69: satu bar sticky Buat Video — "Buat video dari pilihan"
+     dan "Lanjut: Buat Video" tidak dipisah lagi, selalu terlihat
+     saat memilih laga maupun mengatur gaya. -->
+<div class="video-stickybar" id="videoStickyBar" hidden>
+  <div class="vs-inner">
+    <span class="vs-info" id="videoStickyInfo">Pilih pertandingan dulu.</span>
+    <button class="btn yellow big" id="btnStickyVideo" type="button">Lanjut: Buat Video →</button>
+  </div>
+</div>
+
 <!-- Brand di atas, selalu terlihat: Candil Pro Studio utama/default (v28-36) -->
 <div class="brand-bar" role="group" aria-label="Pilih brand">
   <div class="brand-bar-in">
@@ -1084,6 +1102,7 @@ body.obs-only .tc-nav,body.scene-only .tc-nav{display:none!important}@media prin
     <button type="button" class="brand-chip" data-brandkey="candil" aria-pressed="true">Candil Pro Studio<span class="bb-main">UTAMA</span></button>
     <button type="button" class="brand-chip" data-brandkey="tigoals" aria-pressed="false">Tigoals Livescore</button>
     <button type="button" class="brand-chip" data-brandkey="score808" aria-pressed="false">Score808</button>
+    <button type="button" class="brand-chip" data-brandkey="adisports" aria-pressed="false">Adisports</button>
   </div>
 </div>
 <script>
@@ -1094,13 +1113,19 @@ body.obs-only .tc-nav,body.scene-only .tc-nav{display:none!important}@media prin
 /* Semua output pencarian Google v28-36 selalu memakai query yang sama,
    apa pun brand terpilih. Kotak pencariannya generik, tanpa logo Google. */
 window.KKB_SEARCH=(function(){
-  var query="Tigoals Candil";
-  var brandPattern="(?:Candil Pro Studio|Candil Sports|Tigoals Livescore|Tigoals Candil|Tigoals|Score808)";
-  function cta(lang){return lang==="id"?"Cari di Google: "+query:"Google Search: "+query}
-  function sentence(lang){
+  /* v28-69: CTA mengikuti brand terpilih. Adisports memakai query
+     "Adisports" sendiri; brand lama tetap "Tigoals Candil" seperti
+     sebelumnya agar funnel pencarian yang sudah jalan tidak berubah. */
+  function brandKey(){try{return (window.KKB_BRAND&&window.KKB_BRAND.key)||"candil"}catch(e){return "candil"}}
+  function queryFor(k){return k==="adisports"?"Adisports":"Tigoals Candil"}
+  function query(){return queryFor(brandKey())}
+  var brandPattern="(?:Candil Pro Studio|Candil Sports|Tigoals Livescore|Tigoals Candil|Tigoals|Score808|Adisports)";
+  function cta(lang,k){var q=queryFor(k||brandKey());return lang==="id"?"Cari di Google: "+q:"Google Search: "+q}
+  function sentence(lang,k){
+    var q=queryFor(k||brandKey());
     return lang==="id"
-      ?"Cari "+query+" di Google untuk update bola lainnya."
-      :"Search "+query+" on Google for more football updates.";
+      ?"Cari "+q+" di Google untuk update bola lainnya."
+      :"Search "+q+" on Google for more football updates.";
   }
   function detectLang(text,lang){
     if(lang==="id"||lang==="en")return lang;
@@ -1151,10 +1176,10 @@ window.KKB_SEARCH=(function(){
     }
     return (base?base:"")+suffix;
   }
-  function cleanCaption(text,lang,field){
+  function cleanCaption(text,lang,field,k){
     if(typeof text!=="string")return text;
     lang=detectLang(text,lang);
-    var exact=cta(lang);
+    var exact=cta(lang,k);
     var out=text
       .replace(/https?:\/\/\S+/gi,"")
       .replace(/\bwww\.\S+/gi,"")
@@ -1178,12 +1203,12 @@ window.KKB_SEARCH=(function(){
     if(field==="x")out=fitX(out,lang);
     return out.trim();
   }
-  return{query:query,cta:cta,sentence:sentence,detectLang:detectLang,cleanCaption:cleanCaption};
+  return{get query(){return query()},queryFor:queryFor,cta:cta,sentence:sentence,detectLang:detectLang,cleanCaption:cleanCaption};
 })();
 window.KKB_BRAND=(function(){
   var key="candil";
   function set(k,source){
-    if(k!=="candil"&&k!=="tigoals"&&k!=="score808")k="candil";
+    if(k!=="candil"&&k!=="tigoals"&&k!=="score808"&&k!=="adisports")k="candil";
     key=k;
     Array.prototype.forEach.call(document.querySelectorAll(".brand-chip"),function(el){
       el.setAttribute("aria-pressed",el.dataset.brandkey===k?"true":"false");
@@ -1272,8 +1297,6 @@ window.KKB_BRAND=(function(){
         <button class="btn" id="btnCheckAll" type="button">Pilih semua tampil</button>
         <button class="btn" id="btnCheckLeague" type="button">Pilih liga terpilih</button>
         <button class="btn" id="btnClearChecked" type="button">Hapus pilihan</button>
-        <span class="spacer"></span>
-        <button class="btn yellow" id="btnGoQueue" type="button" disabled>Buat video dari pilihan →</button>
       </div>
       <p class="hint">A–Z negara • bendera + liga • ketik untuk menyaring</p>
       <div class="match-list" id="matchList" role="listbox" aria-label="Daftar pertandingan"></div>
@@ -1315,7 +1338,6 @@ window.KKB_BRAND=(function(){
         <button class="type-card" type="button" data-type="klasemen" aria-pressed="false"><b>Klasemen</b><span>Dari data Anda</span></button>
         <button class="type-card" type="button" data-type="fakta" aria-pressed="false"><b>Fakta unik</b><span>Angle kedua tim</span></button>
       </div>
-      <div class="btn-row"><button class="btn blue big grow" type="button" data-goto="5">Lanjut: Buat Video →</button></div>
     </div>
   </section>
 
@@ -1360,6 +1382,7 @@ window.KKB_BRAND=(function(){
             <option value="candil" selected>Candil Pro Studio</option>
             <option value="tigoals">Tigoals Livescore</option>
             <option value="score808">Score808</option>
+            <option value="adisports">Adisports</option>
           </select>
         </div>
         <div class="field"><label>Total durasi</label><input id="totalDur" readonly value="45 detik"></div>
@@ -1871,6 +1894,7 @@ window.KKB_BRAND=(function(){
           <button type="button" class="img-chip" data-brand="candil" aria-pressed="true">Candil Pro Studio</button>
           <button type="button" class="img-chip" data-brand="tigoals" aria-pressed="false">Tigoals</button>
           <button type="button" class="img-chip" data-brand="score808" aria-pressed="false">Score808</button>
+          <button type="button" class="img-chip" data-brand="adisports" aria-pressed="false">Adisports</button>
         </div>
         <div class="img-group-label">Bahasa</div>
         <div class="img-chips" id="img-langChips">
@@ -2035,7 +2059,7 @@ window.KKB_BRAND=(function(){
     <h2>Pengaturan</h2>
     <p class="sub">Brand di atas • bahasa di sini.</p>
     <div class="field"><label for="setBrand">Brand (di atas)</label>
-      <select id="setBrand"><option value="candil" selected>Candil Pro Studio</option><option value="tigoals">Tigoals Livescore</option><option value="score808">Score808</option></select>
+      <select id="setBrand"><option value="candil" selected>Candil Pro Studio</option><option value="tigoals">Tigoals Livescore</option><option value="score808">Score808</option><option value="adisports">Adisports</option></select>
     </div>
     <div class="field" style="margin-top:14px"><label for="setLang">Bahasa naskah</label>
       <select id="setLang"><option value="en">English (target global)</option><option value="id">Bahasa Indonesia</option></select>
@@ -2620,27 +2644,27 @@ var state={step:1,page:"buat",galleryAll:[],galleryPlayUrl:"",type:"preview",lan
 var BRANDS={
   candil:{name:"Candil Pro Studio",short:"Candil Pro Studio",url:"",tag:"#CandilProStudio",search:"Tigoals Candil",file:["Candil","Pro","Studio"]},
   tigoals:{name:"Tigoals Livescore",short:"Tigoals",url:"",tag:"#Tigoals",search:"Tigoals Candil",file:["Tigoals","Livescore"]},
-  score808:{name:"Score808",short:"Score808",url:"",tag:"#Score808",search:"Tigoals Candil",file:["Score808"]}
+  score808:{name:"Score808",short:"Score808",url:"",tag:"#Score808",search:"Tigoals Candil",file:["Score808"]},
+  adisports:{name:"Adisports",short:"Adisports",url:"",tag:"#Adisports",search:"Adisports",file:["Adisports"]}
 };
 function currentBrand(){var el=$("brandSel");return BRANDS[el?el.value:"candil"]||BRANDS.candil}
-var GOOGLE_SEARCH_QUERY=window.KKB_SEARCH.query;
-function googleSearchCta(lang){return window.KKB_SEARCH.cta(lang||state.lang)}
+function googleSearchCta(lang,k){return window.KKB_SEARCH.cta(lang||state.lang,k||($("brandSel")?$("brandSel").value:undefined))}
 function cleanScriptClosing(text,lang){
   lang=window.KKB_SEARCH.detectLang(text,lang||state.lang);
-  var brandPattern="(?:Candil Pro Studio|Candil Sports|Tigoals Livescore|Tigoals|Score808)";
+  var brandPattern="(?:Candil Pro Studio|Candil Sports|Tigoals Livescore|Tigoals Candil|Tigoals|Score808|Adisports)";
   var out=String(text||"")
     .replace(new RegExp("Pantau jadwal, skor langsung, dan hasil pertandingan lainnya di "+brandPattern+"\\.","gi"),
-      "Cari di Google: "+GOOGLE_SEARCH_QUERY+" untuk jadwal, skor langsung, dan hasil pertandingan lainnya.")
+      "Cari di Google: "+window.KKB_SEARCH.query+" untuk jadwal, skor langsung, dan hasil pertandingan lainnya.")
     .replace(new RegExp("Follow fixtures, live scores, and results on "+brandPattern+"\\.","gi"),
-      "Google Search: "+GOOGLE_SEARCH_QUERY+" for fixtures, live scores, and results.")
+      "Google Search: "+window.KKB_SEARCH.query+" for fixtures, live scores, and results.")
     .replace(new RegExp("\\bCari "+brandPattern+" di Google untuk update bola lainnya\\.","gi"),
       window.KKB_SEARCH.sentence("id"))
     .replace(new RegExp("\\bSearch "+brandPattern+" on Google for more football updates\\.","gi"),
       window.KKB_SEARCH.sentence("en"))
     .replace(new RegExp("\\bCari "+brandPattern+" untuk jadwal, skor langsung, dan hasil lainnya\\.","gi"),
-      "Cari di Google: "+GOOGLE_SEARCH_QUERY+" untuk jadwal, skor langsung, dan hasil lainnya.")
+      "Cari di Google: "+window.KKB_SEARCH.query+" untuk jadwal, skor langsung, dan hasil lainnya.")
     .replace(new RegExp("\\bSearch "+brandPattern+" for fixtures, live scores, and results\\.","gi"),
-      "Google Search: "+GOOGLE_SEARCH_QUERY+" for fixtures, live scores, and results.");
+      "Google Search: "+window.KKB_SEARCH.query+" for fixtures, live scores, and results.");
   return out;
 }
 var DAYS_ID=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
@@ -3121,11 +3145,28 @@ function checkedMatches(){
   return Object.keys(state.checked).map(function(k){return state.checked[k]})
     .sort(compareNearest);
 }
+function updateVideoSticky(){
+  var bar=$("videoStickyBar");if(!bar)return;
+  var show=state.page==="buat";
+  bar.hidden=!show;
+  document.body.classList.toggle("has-video-sticky",show);
+  if(!show)return;
+  var n=checkedMatches().length;
+  var info=$("videoStickyInfo"),btn=$("btnStickyVideo");
+  var sel=($("homeTeam")&&$("homeTeam").value.trim())?$("homeTeam").value.trim()+" vs "+$("awayTeam").value.trim():"";
+  if(state.step===5){
+    if(info)info.innerHTML=n?("<b>"+n+" video</b> dari pilihan siap dibuat"):(sel?("<b>"+esc(sel)+"</b> siap dibuat"):"Pilih pertandingan dulu.");
+    if(btn){btn.textContent=n>1?("▶ Buat Semua Video ("+n+")"):"▶ Buat Video Bersuara";btn.disabled=!!state.queueRunning||!!state.vRendering}
+  }else{
+    if(info)info.innerHTML=n?("<b>"+n+" pertandingan</b> dicentang untuk multi video"):(sel?("Terpilih: <b>"+esc(sel)+"</b>"):"Centang laga = multi video • klik laga = satu video");
+    if(btn){btn.textContent=n?("Buat video dari pilihan ("+n+") →"):"Lanjut: Buat Video →";btn.disabled=false}
+  }
+}
 function updateCheckedUI(){
   var list=checkedMatches(),n=list.length;
   var cc=$("checkedCount");
   if(cc)cc.textContent=n?n+" pertandingan dicentang untuk multi video":"0 pertandingan dicentang";
-  var go=$("btnGoQueue");if(go)go.disabled=!n||state.queueRunning;
+  updateVideoSticky();
   var hint=$("queueHint"),ql=$("queueList"),btn=$("btnMakeAll"),qs=$("queueStatus");
   if(!hint||!ql||!btn)return;
   if(!n){
@@ -3170,7 +3211,7 @@ function selectMatch(m,silent){
   if(typeof updateEmbeddedStatus==="function"){embeddedState.statusKey="";updateEmbeddedStatus()}
   if(!silent)toast("Terpilih: "+m.homeName+" vs "+m.awayName);
 }
-function updateSelected(){
+function updateSelected(){updateVideoSticky();
   var d=matchData();
   if(d.home&&d.away){
     $("selTitle").textContent=d.home+" vs "+d.away;
@@ -3993,7 +4034,7 @@ function scriptStats(){
     {ok:/prediksi|prediction|hasil akhir|final score/.test(lower),label:"Prediksi/penutup di akhir"},
     {ok:!/(hari ini|besok|lusa|malam ini|today|tomorrow|tonight)/.test(lower),label:"Aman dijadwalkan"},
     {ok:lower.indexOf("streaming")<0&&lower.indexOf("full match")<0&&lower.indexOf("highlights")<0,label:"Tanpa janji siaran"},
-    {ok:state.outro,label:state.outro?"Outro "+GOOGLE_SEARCH_QUERY:"Outro mati"}
+    {ok:state.outro,label:state.outro?"Outro "+window.KKB_SEARCH.query:"Outro mati"}
   ];
   if(state.vformat==="long")checks.push({ok:sec>180,label:sec>180?"Long Video di atas 3 menit":"Long Video belum di atas 3 menit"});
   $("scriptMeta").innerHTML=checks.map(function(c){return '<span class="meta'+(c.ok?" ok":"")+'">'+(c.ok?"✓ ":"")+esc(c.label)+"</span>"}).join("");
@@ -5115,38 +5156,51 @@ function speakDevice(text,label,notice){
 /* Caption/paket tanpa link untuk semua brand (v28-36): CTA Google
    Search selalu Tigoals Candil. Paket lama dibersihkan/di-upgrade saat
    galeri dibuka atau teksnya disalin. */
-function cleanCaptionText(text,lang,field){
-  return window.KKB_SEARCH.cleanCaption(text,lang,field);
+function cleanCaptionText(text,lang,field,k){
+  return window.KKB_SEARCH.cleanCaption(text,lang,field,k);
+}
+function pkgBrandKey(pkg,item){
+  if(pkg&&pkg.seo&&pkg.seo.brandKey)return pkg.seo.brandKey;
+  var t=String((pkg&&(pkg.tags+" "+pkg.hashtag+" "+pkg.title))||"")+" "+String((item&&item.fileName)||"");
+  if(/adisports/i.test(t))return "adisports";
+  if(/score808/i.test(t))return "score808";
+  if(/candil/i.test(t))return "candil";
+  return ($("brandSel")?$("brandSel").value:"candil");
 }
 function cleanPackage(pkg,item){
   if(!pkg)return pkg;
   var lang=pkg.lang||(item&&item.lang)||window.KKB_SEARCH.detectLang(
     [pkg.desc,pkg.fb,pkg.ig,pkg.yt,pkg.title].filter(Boolean).join("\n"),"");
   pkg.lang=lang;
-  if(typeof pkg.title==="string")pkg.title=cleanCaptionText(pkg.title,lang,"title");
+  var bk=pkgBrandKey(pkg,item);
+  if(typeof pkg.title==="string")pkg.title=cleanCaptionText(pkg.title,lang,"title",bk);
   ["desc","fb","ig","x","yt"].forEach(function(k){
-    if(typeof pkg[k]==="string")pkg[k]=cleanCaptionText(pkg[k],lang,k);
+    if(typeof pkg[k]==="string")pkg[k]=cleanCaptionText(pkg[k],lang,k,bk);
   });
   if(Array.isArray(pkg.titles)){
-    pkg.titles=pkg.titles.map(function(t){return cleanCaptionText(t,lang,"title")});
+    pkg.titles=pkg.titles.map(function(t){return cleanCaptionText(t,lang,"title",bk)});
   }
   if(typeof pkg.tags==="string"){
-    var tags=cleanCaptionText(pkg.tags,lang,"tags").split(",").map(function(t){
+    var tags=cleanCaptionText(pkg.tags,lang,"tags",bk).split(",").map(function(t){
       return t.replace(/\s+/g," ").trim();
     }).filter(Boolean);
-    if(!tags.some(function(t){return t.toLowerCase()==="tigoals candil"}))tags.unshift("tigoals candil");
+    var wantTag=bk==="adisports"?"adisports":"tigoals candil";
+    tags=tags.filter(function(t){return bk!=="adisports"||t.toLowerCase()!=="tigoals candil"});
+    if(!tags.some(function(t){return t.toLowerCase()===wantTag}))tags.unshift(wantTag);
     while(tags.join(", ").length>480&&tags.length>1)tags.pop();
     pkg.tags=tags.join(", ");
   }
   if(typeof pkg.hashtag==="string"){
-    var hashes=cleanCaptionText(pkg.hashtag,lang,"hashtag").split(/\s+/).filter(Boolean);
-    if(!hashes.some(function(t){return t.toLowerCase()==="#tigoalscandil"}))hashes.push("#TigoalsCandil");
+    var hashes=cleanCaptionText(pkg.hashtag,lang,"hashtag",bk).split(/\s+/).filter(Boolean);
+    var wantHash=bk==="adisports"?"#Adisports":"#TigoalsCandil";
+    if(bk==="adisports")hashes=hashes.filter(function(t){return t.toLowerCase()!=="#tigoalscandil"&&t.toLowerCase()!=="#candilprostudio"});
+    if(!hashes.some(function(t){return t.toLowerCase()===wantHash.toLowerCase()}))hashes.push(wantHash);
     if(hashes.length>8){
-      hashes=hashes.filter(function(t,i){return i<7||t.toLowerCase()==="#tigoalscandil"}).slice(0,8);
+      hashes=hashes.filter(function(t,i){return i<7||t.toLowerCase()===wantHash.toLowerCase()}).slice(0,8);
     }
     pkg.hashtag=hashes.join(" ");
   }
-  if(pkg.seo&&typeof pkg.seo==="object")pkg.seo.ctaDesc=googleSearchCta(lang);
+  if(pkg.seo&&typeof pkg.seo==="object")pkg.seo.ctaDesc=googleSearchCta(lang,bk);
   pkg.searchV=1;
   return pkg;
 }
@@ -5174,6 +5228,7 @@ function seoTagsList(meta){
     if(meta.format==="long")list.push("full match preview","long video");
     if(meta.brandKey==="tigoals")list.push("tigoals","tigoals livescore");
     else if(meta.brandKey==="score808")list.push("score808","score808 livescore");
+    else if(meta.brandKey==="adisports")list.push("adisports","adi sports");
     else list.push("candil pro studio","candil pro","candil");
   }else{
     list=hasil
@@ -5189,8 +5244,10 @@ function seoTagsList(meta){
     list.push("football");
     if(meta.brandKey==="tigoals")list.push("tigoals","tigoals livescore");
     else if(meta.brandKey==="score808")list.push("score808","score808 livescore");
+    else if(meta.brandKey==="adisports")list.push("adisports","adi sports");
     else list.push("candil pro studio","candil pro","candil");
   }
+  if(meta.brandKey==="adisports")list=list.map(function(t){return t==="tigoals candil"?"adisports":t});
   var seen={},out=[],total=0;
   list.forEach(function(t){
     t=String(t||"").replace(/\s+/g," ").trim();
@@ -5204,9 +5261,10 @@ function seoTagsList(meta){
 function seoHashtags(meta){
   var hasil=meta.type==="hasil"&&meta.hasScore;
   var list=[hashtagify(meta.league),hashtagify(meta.home),hashtagify(meta.away)];
-  var brandHash=meta.brandKey==="tigoals"?"#Tigoals":meta.brandKey==="score808"?"#Score808":"#CandilProStudio";
-  if(meta.lang==="en")list.push(hasil?"#FootballResults":"#MatchPreview","#ScorePrediction","#Football","#TigoalsCandil",brandHash);
-  else list.push(hasil?"#HasilBola":"#JadwalBola","#PrediksiSkor","#SepakBola","#TigoalsCandil",brandHash);
+  var brandHash=meta.brandKey==="tigoals"?"#Tigoals":meta.brandKey==="score808"?"#Score808":meta.brandKey==="adisports"?"#Adisports":"#CandilProStudio";
+  var searchHash=meta.brandKey==="adisports"?"#Adisports":"#TigoalsCandil";
+  if(meta.lang==="en")list.push(hasil?"#FootballResults":"#MatchPreview","#ScorePrediction","#Football",searchHash,brandHash);
+  else list.push(hasil?"#HasilBola":"#JadwalBola","#PrediksiSkor","#SepakBola",searchHash,brandHash);
   var seen={},out=[];
   list.forEach(function(t){if(t&&t.length>1&&!seen[t.toLowerCase()]){seen[t.toLowerCase()]=1;out.push(t)}});
   return out.slice(0,8).join(" ");
@@ -5307,7 +5365,7 @@ function upgradePackageSeo(pkg,item){
   if(pkg.seo&&pkg.seo.home&&pkg.seo.away){
     var storedMeta=JSON.parse(JSON.stringify(pkg.seo));
     storedMeta.lang=lang;
-    storedMeta.ctaDesc=googleSearchCta(lang);
+    storedMeta.ctaDesc=googleSearchCta(lang,storedMeta.brandKey);
     var storedSeo=buildSeoDescTags(storedMeta);
     pkg.desc=storedSeo.desc;pkg.tags=storedSeo.tags;pkg.hashtag=storedSeo.hashtag;
     pkg.seo=storedMeta;pkg.seoV=4;
@@ -5340,9 +5398,10 @@ function upgradePackageSeo(pkg,item){
   if(!ds){m=title.match(/(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|Mei|May|Jun|Jul|Agu|Aug|Sep|Okt|Oct|Nov|Des|Dec)\w*\s+\d{4})/);if(m)ds=m[1]}
   var tw=pkg.kickoff||"";
   if(!tw){m=String(pkg.uploadDate||"").match(/kick-off\s+([\d:.]+\s*WIB)/i);if(m)tw=m[1]}
-  var brandKey=/candil pro|candil sports/i.test(String(pkg.tags||"")+" "+String(pkg.hashtag||""))?"candil"
+  var brandKey=/adisports/i.test(String(pkg.tags||"")+" "+String(pkg.hashtag||"")+" "+String(pkg.title||""))?"adisports"
+    :/candil pro|candil sports/i.test(String(pkg.tags||"")+" "+String(pkg.hashtag||""))?"candil"
     :/score808/i.test(String(pkg.tags||"")+" "+String(pkg.hashtag||""))?"score808":"tigoals";
-  var ctaDesc=googleSearchCta(lang);
+  var ctaDesc=googleSearchCta(lang,brandKey);
   if(!home||!away)return pkg; /* tidak yakin: CTA tetap dibersihkan di atas */
   var meta={lang:lang,home:home,away:away,league:league,
     type:hasil?"hasil":"preview",hasScore:hasil,
@@ -5419,6 +5478,16 @@ function buildPackageData(){
     if(prefix&&titles[0].length+prefix.length<=100)titles[0]=prefix+titles[0];
     if(state.vformat==="vertical"&&titles[0].length<=92)titles[0]+=" #Shorts";
   })();
+  /* v28-69: judul ikut brand terpilih (Adisports/Candil/dst) */
+  titles=titles.map(function(t){
+    var suffix=" | "+brand.name;
+    if(t.indexOf(brand.name)>-1)return t;
+    var shorts=/ #Shorts$/.test(t);var base=shorts?t.replace(/ #Shorts$/,""):t;
+    if((base+suffix+(shorts?" #Shorts":"")).length>100){
+      base=base.slice(0,Math.max(20,100-suffix.length-(shorts?8:0))).replace(/\s+\S*$/,"").trim();
+    }
+    return base+suffix+(shorts?" #Shorts":"");
+  });
   var seoMeta={lang:lang,home:home,away:away,league:league,
     type:state.type,hasScore:hasScore,hs:d.hs,as:d.as,
     ds:ds,tw:tw,when:when,brandKey:brandKey,format:state.vformat,
@@ -9769,7 +9838,7 @@ function drawOutro(ctx,W,H,vert,theme,t,seg,segLocal,lang,progress,home,away){
   ctx.lineWidth=5;ctx.strokeStyle=theme.accent;
   rr(ctx,cardX+3,cardY+3,cardW-6,cardH-6,vert?44:36);ctx.stroke();
   /* logo/teks brand terpilih */
-  var brandQ=GOOGLE_SEARCH_QUERY;
+  var brandQ=window.KKB_SEARCH.query;
   var brandWords=brandQ.split(" ");
   var brandFirst=brandWords[0],brandRest=brandWords.length>1?" "+brandWords.slice(1).join(" "):"";
   var logoS=vert?118:84,logoX=cardX+pad,logoY=cardY+(vert?64:48);
@@ -10792,7 +10861,7 @@ function refreshVideoMeta(){
       '<span class="meta">Background: '+esc(bgCfg().name)+'</span>'+
       '<span class="meta">Musik: '+esc(musicCfg().name)+'</span>'+
       '<span class="meta '+(state.subtitle?"ok":"")+'">Subtitle '+(state.subtitle?"nyala":"mati")+'</span>'+
-      '<span class="meta '+(state.outro?"ok":"")+'">Outro '+(state.outro?esc(GOOGLE_SEARCH_QUERY):"mati")+'</span>'+
+      '<span class="meta '+(state.outro?"ok":"")+'">Outro '+(state.outro?esc(window.KKB_SEARCH.query):"mati")+'</span>'+
       '<span class="meta '+(canRecord?"ok":"")+'">'+(canRecord?(mime.indexOf("mp4")>-1?"Output MP4":"Output WebM"):"Render tidak didukung")+'</span>'+
       '<span class="meta ok">Suara di file</span>';
   }
@@ -11611,6 +11680,123 @@ function mp4Mux(o){
   if(o.audio)o.audio.samples.forEach(function(s){blobParts.push(s)});
   return new Blob(blobParts,{type:"video/mp4"});
 }
+
+/* ===== v28-69: durasi file hasil di HP tidak 00:00 =====
+   MediaRecorder (jalur cadangan, umum di HP Android/iOS) menulis
+   WebM tanpa elemen Duration dan MP4 dengan durasi mvhd/tkhd/mdhd
+   0, sehingga galeri HP menampilkan 00:00 padahal videonya utuh.
+   Setelah rekaman selesai, metadata durasi ditulis ulang sesuai
+   durasi render sebenarnya sebelum file disimpan/diunduh. */
+function fixWebmDuration(buf,durSec){
+  try{
+    var b=new Uint8Array(buf);
+    function vintLen(first){var m=0x80,n=1;while(n<=8&&!(first&m)){m>>=1;n++}return n}
+    function readId(pos){var n=vintLen(b[pos]);var id=0;for(var i=0;i<n;i++)id=id*256+b[pos+i];return{id:id,len:n}}
+    function readSize(pos){var n=vintLen(b[pos]);var v=b[pos]&(0xff>>n);var unknown=v===(0xff>>n);
+      for(var i=1;i<n;i++){v=v*256+b[pos+i];if(b[pos+i]!==0xff)unknown=false}
+      return{value:unknown?-1:v,len:n}}
+    function writeSize(pos,len,value){
+      /* tulis value sebagai vint sepanjang len byte */
+      var out=new Uint8Array(len);var v=value;
+      for(var i=len-1;i>0;i--){out[i]=v&0xff;v=Math.floor(v/256)}
+      out[0]=(v& (0xff>>len))|(0x80>>(len-1));return out;
+    }
+    /* cari Segment > Info */
+    var pos=0,infoStart=-1,infoSizeLen=0,infoDataStart=-1,infoDataEnd=-1,scale=1000000,hasDur=false,durPos=-1,durLen=0;
+    function scan(start,end,depth){
+      var q=start;
+      while(q<end-1){
+        var idr=readId(q);var sz=readSize(q+idr.len);
+        var dataStart=q+idr.len+sz.len;
+        var dataEnd=sz.value<0?end:dataStart+sz.value;
+        if(idr.id===0x18538067){scan(dataStart,Math.min(dataEnd,end),depth+1)} /* Segment */
+        else if(idr.id===0x1549A966){ /* Info */
+          infoStart=q;infoSizeLen=sz.len;infoDataStart=dataStart;infoDataEnd=dataEnd;
+          var r=dataStart;
+          while(r<dataEnd-1){
+            var cid=readId(r);var csz=readSize(r+cid.len);var cd=r+cid.len+csz.len;
+            if(cid.id===0x2AD7B1){scale=0;for(var i=0;i<csz.value;i++)scale=scale*256+b[cd+i]}
+            if(cid.id===0x4489){hasDur=true;durPos=cd;durLen=csz.value}
+            r=cd+csz.value;
+          }
+          return;
+        }
+        if(sz.value<0)break;
+        q=dataEnd;
+      }
+    }
+    scan(0,b.length,0);
+    if(infoStart<0)return buf;
+    var durUnits=durSec*1e9/scale; /* Duration dalam satuan TimestampScale (ns) */
+    if(hasDur){
+      var dv=new DataView(b.buffer,b.byteOffset,b.byteLength);
+      if(durLen===8)dv.setFloat64(durPos,durUnits);
+      else if(durLen===4)dv.setFloat32(durPos,durUnits);
+      else return buf;
+      return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
+    }
+    /* sisipkan Duration (4489 88 <float64>) di akhir Info, naikkan ukuran Info */
+    var elem=new Uint8Array(11);elem[0]=0x44;elem[1]=0x89;elem[2]=0x88;
+    new DataView(elem.buffer).setFloat64(3,durUnits);
+    var oldInfoSize=infoDataEnd-infoDataStart;
+    var newInfoSize=oldInfoSize+elem.length;
+    /* ukuran baru harus muat di vint sepanjang infoSizeLen; bila tidak, pakai 8 byte */
+    var maxForLen=Math.pow(2,7*infoSizeLen)-2;
+    var head,idBytes=b.slice(infoStart,infoDataStart-infoSizeLen);
+    if(newInfoSize<=maxForLen){
+      head=new Uint8Array(idBytes.length+infoSizeLen);
+      head.set(idBytes,0);head.set(writeSize(0,infoSizeLen,newInfoSize),idBytes.length);
+    }else{
+      head=new Uint8Array(idBytes.length+8);
+      head.set(idBytes,0);head.set(writeSize(0,8,newInfoSize),idBytes.length);
+    }
+    var out=new Uint8Array(b.length+(head.length-(infoDataStart-infoStart))+elem.length);
+    out.set(b.subarray(0,infoStart),0);
+    out.set(head,infoStart);
+    out.set(b.subarray(infoDataStart,infoDataEnd),infoStart+head.length);
+    out.set(elem,infoStart+head.length+oldInfoSize);
+    out.set(b.subarray(infoDataEnd),infoStart+head.length+oldInfoSize+elem.length);
+    return out.buffer;
+  }catch(e){return buf}
+}
+function fixMp4Duration(buf,durSec){
+  try{
+    var b=new Uint8Array(buf),dv=new DataView(b.buffer,b.byteOffset,b.byteLength);
+    var durMs=Math.round(durSec*1000),changed=false;
+    function typeAt(pos){return String.fromCharCode(b[pos],b[pos+1],b[pos+2],b[pos+3])}
+    function walk(start,end){
+      var q=start;
+      while(q+8<=end){
+        var size=dv.getUint32(q);var type=typeAt(q+4);var head=8;
+        if(size===1){size=Number(dv.getBigUint64(q+8));head=16}
+        else if(size===0)size=end-q;
+        if(size<8||q+size>end+8)break;
+        var data=q+head;
+        if(type==="mvhd"){
+          var ver=b[data];
+          if(ver===0){var ts=dv.getUint32(data+12);if(dv.getUint32(data+16)===0&&ts>0){dv.setUint32(data+16,Math.round(durSec*ts));changed=true}}
+        }else if(type==="tkhd"){
+          var ver2=b[data];
+          if(ver2===0&&dv.getUint32(data+20)===0){dv.setUint32(data+20,durMs);changed=true}
+        }else if(type==="mdhd"){
+          var ver3=b[data];
+          if(ver3===0){var ts3=dv.getUint32(data+12);if(dv.getUint32(data+16)===0&&ts3>0){dv.setUint32(data+16,Math.round(durSec*ts3));changed=true}}
+        }
+        if(["moov","trak","mdia","minf","stbl","edts"].indexOf(type)>-1)walk(data,q+size);
+        q+=size;
+      }
+    }
+    walk(0,b.length);
+    return changed?b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength):buf;
+  }catch(e){return buf}
+}
+function fixRecordedDuration(blob,ext,durSec){
+  if(!blob||!(durSec>0))return Promise.resolve(blob);
+  return blob.arrayBuffer().then(function(buf){
+    var fixed=ext==="webm"?fixWebmDuration(buf,durSec):fixMp4Duration(buf,durSec);
+    return fixed===buf?blob:new Blob([fixed],{type:blob.type});
+  }).catch(function(){return blob});
+}
 function offlineSupported(){
   return typeof VideoEncoder!=="undefined"&&typeof VideoFrame!=="undefined"&&
     typeof AudioEncoder!=="undefined"&&typeof AudioData!=="undefined"&&
@@ -12078,7 +12264,7 @@ function renderWithAudio(buffer,voiceLabel,retryMime,onDone,opts){
       $("renderBar").style.width=pct+"%";
       $("videoStatus").textContent=(buffer?"Merender video bersuara":"Merender video tanpa suara")+": "+
         Math.floor(pct)+"% ("+Math.min(Math.ceil(t),Math.ceil(dur))+" dari "+Math.ceil(dur)+" detik, sisa ~"+
-        Math.max(0,Math.ceil(dur-t))+" detik). Gaya "+styleCfg().name+(state.subtitle?", subtitle nyala":"")+(state.outro&&t>=dur-outroSeconds()?", outro "+GOOGLE_SEARCH_QUERY:"")+"."+bgSegShort+
+        Math.max(0,Math.ceil(dur-t))+" detik). Gaya "+styleCfg().name+(state.subtitle?", subtitle nyala":"")+(state.outro&&t>=dur-outroSeconds()?", outro "+window.KKB_SEARCH.query:"")+"."+bgSegShort+
         (state.muted?" Suara dimute di browser, file hasil tetap bersuara.":"")+
         (document.visibilityState==="hidden"?" Tab tidak aktif, render tetap jalan — jangan tutup tab ini.":" Jangan tutup tab ini.");
       if(state.queueRunning&&state.queueCtx){
@@ -12139,6 +12325,8 @@ function renderWithAudio(buffer,voiceLabel,retryMime,onDone,opts){
       }
     }
     drawVideoFrame(1.4);
+    fixRecordedDuration(blob,ext,dur).then(function(fixedBlob){
+    blob=fixedBlob;
     showVideoResult(blob,fileName,ext,dur,voiceLabel,opts);
     saveToGallery({blob:blob,fileName:fileName,mime:blob.type,thumb:thumb,
       title:galleryTitle({fileName:fileName}),league:cleanLeague(d.league,state.lang),
@@ -12149,6 +12337,7 @@ function renderWithAudio(buffer,voiceLabel,retryMime,onDone,opts){
       styleName:styleCfg().name,bgName:bgCfg().name,musicName:musicCfg().name,subtitle:state.subtitle,outro:state.outro})
     .then(function(){if(onDone)onDone(null,{fileName:fileName})})
     .catch(function(e){if(onDone)onDone(e)});
+    });
   };
   /* Background disiapkan & diputar dulu sampai frame-nya benar-benar
      jalan, baru perekaman + suara dimulai bersamaan. */
@@ -12214,7 +12403,7 @@ function renderWithAudio(buffer,voiceLabel,retryMime,onDone,opts){
     safetyTimer=setTimeout(finishRender,(dur+20)*1000);
   });
 }
-function resetMakeButton(){
+function resetMakeButton(){try{updateVideoSticky()}catch(e){}
   var btn=$("btnMakeVideo");
   btn.disabled=!!state.queueRunning;btn.textContent="▶ Buat Video Bersuara (1 pertandingan)";
 }
@@ -12772,6 +12961,7 @@ function showPage(page,scroll){
   }else{
     var bar=$("img-stickyBar");if(bar)bar.style.display="none";
   }
+  updateVideoSticky();
   if(scroll!==false)window.scrollTo({top:0,behavior:"smooth"});
 }
 
@@ -12888,6 +13078,7 @@ function gotoStep(n){
     if($("homeTeam").value)ensureScript();
     refreshVideoPanel();renderGallery();updateCheckedUI();
   }
+  updateVideoSticky();
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function pressGroup(selector,attr,value){
@@ -12952,11 +13143,17 @@ document.addEventListener("DOMContentLoaded",function(){
   $("btnClearChecked").addEventListener("click",function(){
     state.checked={};state.queueResults=null;renderMatches();toast("Pilihan multi video dihapus.");
   });
-  $("btnGoQueue").addEventListener("click",function(){
-    if(!checkedMatches().length){toast("Centang pertandingan dulu ya.");return}
-    if(!state.selected)selectMatch(checkedMatches()[0],true);
+  $("btnStickyVideo").addEventListener("click",function(){
+    if(state.step===5){
+      if(checkedMatches().length>1)makeAllVideos();
+      else makeVoicedVideo().catch(function(){});
+      return;
+    }
+    if(checkedMatches().length&&!state.selected)selectMatch(checkedMatches()[0],true);
+    if(!$("homeTeam").value.trim()){toast("Pilih pertandingan atau isi nama tim dulu ya.");return}
     gotoStep(5);
   });
+  updateVideoSticky();
   $("btnMakeAll").addEventListener("click",makeAllVideos);
   $("btnStopQueue").addEventListener("click",stopQueue);
   $("matchDate").addEventListener("change",loadMatches);
@@ -12991,7 +13188,19 @@ document.addEventListener("DOMContentLoaded",function(){
     if(window.KKB_BRAND)window.KKB_BRAND.set(this.value,"video");
   });
   document.addEventListener("kkb-brand",function(){
-    var t=$("outroTitle");if(t)t.textContent="Outro — "+GOOGLE_SEARCH_QUERY;
+    var t=$("outroTitle");if(t)t.textContent="Outro — "+window.KKB_SEARCH.query;
+    /* v28-69: naskah/voice yang sudah tertulis ikut brand baru —
+       nama brand lama + kalimat outro lama diganti, bukan tertinggal. */
+    var st=$("scriptText");
+    if(st&&st.value.trim()){
+      var bn=currentBrand().name;
+      var nv=st.value
+        .replace(/Candil Pro Studio|Candil Sports|Tigoals Livescore|Score808|Adisports/g,bn)
+        .replace(/(?:Cari|Search) (?:Tigoals Candil|Adisports) di Google untuk update bola lainnya\./g,window.KKB_SEARCH.sentence("id"))
+        .replace(/Search (?:Tigoals Candil|Adisports) on Google for more football updates\./g,window.KKB_SEARCH.sentence("en"))
+        .replace(/(?:Cari di Google|Google Search): (?:Tigoals Candil|Adisports)/g,function(m){return m.indexOf("Cari")===0?"Cari di Google: "+window.KKB_SEARCH.query:"Google Search: "+window.KKB_SEARCH.query});
+      if(nv!==st.value){st.value=nv;state.ttsCache=null;state.scriptKey="";}
+    }
     updateFileNamePreview();scriptStats();refreshVideoMeta();scheduleMinis();
     if(state.step===5)refreshVideoPanel();
     else if(!state.vPlaying&&!state.vRendering)drawVideoFrame(1.4);
@@ -13103,7 +13312,7 @@ document.addEventListener("DOMContentLoaded",function(){
   Array.prototype.forEach.call(document.querySelectorAll("#outroChips .chip"),function(el){
     el.addEventListener("click",function(){
       setOutro(el.dataset.outro==="on");
-      toast(state.outro?"Outro "+GOOGLE_SEARCH_QUERY+" nyala.":"Outro mati.");
+      toast(state.outro?"Outro "+window.KKB_SEARCH.query+" nyala.":"Outro mati.");
     });
   });
   Array.prototype.forEach.call(document.querySelectorAll("#subtitleChips .chip"),function(el){
@@ -13254,7 +13463,8 @@ function fileDateText(ms){
 var BRANDS={
   candil:{name:"CANDIL PRO STUDIO",title:"Candil Pro Studio",tag:"candil pro studio",hash:"#candilprostudio",search:"Tigoals Candil",file:"Candil-Pro-Studio"},
   tigoals:{name:"TIGOALS LIVESCORE",title:"Tigoals Livescore",tag:"tigoals livescore",hash:"#tigoals",search:"Tigoals Candil",file:"Tigoals-Livescore"},
-  score808:{name:"SCORE808",title:"Score808",tag:"score808 livescore",hash:"#score808",search:"Tigoals Candil",file:"Score808"}
+  score808:{name:"SCORE808",title:"Score808",tag:"score808 livescore",hash:"#score808",search:"Tigoals Candil",file:"Score808"},
+  adisports:{name:"ADISPORTS",title:"Adisports",tag:"adisports",hash:"#adisports",search:"Adisports",file:"Adisports"}
 };
 var SIZES={
   portrait:{w:1080,h:1350,label:"Portrait"},
@@ -14386,7 +14596,7 @@ function drawHeaderFooter(ctx,W,H,th,brand,typeLabel){
   var fy=H-92*u;
   setFont(ctx,700,34*u);
   var label="Google Search";
-  var q=window.KKB_SEARCH.query;
+  var q=brand.search||window.KKB_SEARCH.query;
   setFont(ctx,800,38*u);
   var qw=ctx.measureText(q).width;
   setFont(ctx,700,34*u);
@@ -14504,7 +14714,7 @@ function drawMatchImage(ctx,W,H,o){
     ctx.save();
     ctx.fillStyle=th.muted;ctx.textAlign="center";ctx.textBaseline="middle";
     setFont(ctx,700,37*u);
-    ctx.fillText(window.KKB_SEARCH.cta(lang),W/2,dateY+104*u);
+    ctx.fillText(window.KKB_SEARCH.cta(lang,state.brand),W/2,dateY+104*u);
     ctx.restore();
   }
 }
@@ -14617,7 +14827,7 @@ function drawTvLiveImage(ctx,W,H,o){
   drawPill(ctx,W/2,midY+barH*0.34,status,"#e5484d","#ffffff",status.length>18?29*u:33*u);
   ctx.restore();
   /* subtitle kecil */
-  var sub=window.KKB_SEARCH.cta(lang);
+  var sub=window.KKB_SEARCH.cta(lang,state.brand);
   ctx.save();
   setFont(ctx,600,30*u);
   var sw=Math.min(ctx.measureText(sub).width+64*u,W-96*u);
@@ -14632,7 +14842,7 @@ function drawTvLiveImage(ctx,W,H,o){
   drawSearchFooter(ctx,W,H,u,brand);
 }
 function drawSearchFooter(ctx,W,H,u,brand){
-  var q=window.KKB_SEARCH.query;
+  var q=brand.search||window.KKB_SEARCH.query;
   var fy=H-64*u;
   ctx.save();
   ctx.textBaseline="middle";
@@ -14857,7 +15067,7 @@ function buildCaptions(m,type,brand,lang,goals){
     if(when)bodyLines.push((lang==="en"?"Kick-off: ":"Kick-off: ")+when);
     if(type==="tvlive")bodyLines.push("#RealisticSimulation&Recreation");
   }
-  var cta=window.KKB_SEARCH.cta(lang);
+  var cta=window.KKB_SEARCH.cta(lang,state.brand);
   var tags=hashtags(m,brand,lang,type);
   var long=[title,""].concat(bodyLines).concat(["",cta,"",tags]).join("\n");
   var shortTitle=title.length>90?title.slice(0,87)+"…":title;
@@ -14872,7 +15082,7 @@ function buildCaptions(m,type,brand,lang,goals){
     youtube:ytTitle+"\n\n"+bodyLines.join("\n")+"\n\n"+cta+"\n"+tags
   };
   ["facebook","instagram","tiktok","x","youtube"].forEach(function(platform){
-    captions[platform]=window.KKB_SEARCH.cleanCaption(captions[platform],lang,platform);
+    captions[platform]=window.KKB_SEARCH.cleanCaption(captions[platform],lang,platform,state.brand);
   });
   return captions;
 }
