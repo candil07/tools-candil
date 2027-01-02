@@ -1046,7 +1046,7 @@ body.obs-only .tc-nav,body.scene-only .tc-nav{display:none!important}@media prin
       <div class="ball" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7l3 2.2-1.1 3.6h-3.8L9 9.2 12 7z" fill="currentColor" stroke="none"/><path d="M12 3v4M20.5 9.5L15 9.2M17 19.5l-3.1-6.7M7 19.5l3.1-6.7M3.5 9.5L9 9.2"/></svg>
       </div>
-      <div><b>Karyawan Konten Bola <span class="version-badge">v28-66</span></b><span>Candil Pro Studio • Tigoals • Score808</span></div>
+      <div><b>Karyawan Konten Bola <span class="version-badge">v28-67</span></b><span>Candil Pro Studio • Tigoals • Score808</span></div>
     </div>
     <nav class="main-nav" aria-label="Halaman utama">
       <button type="button" id="navBuat" class="active" aria-current="page">Buat Video</button>
@@ -2017,7 +2017,7 @@ window.KKB_BRAND=(function(){
 <div class="img-toast" id="img-toast" role="status" aria-live="polite"></div>
 </main>
 
-<footer>Karyawan Konten Bola <span class="version-badge">v28-66</span> • Bukan siaran pertandingan.</footer>
+<footer>Karyawan Konten Bola <span class="version-badge">v28-67</span> • Bukan siaran pertandingan.</footer>
 
 <!-- modal riwayat -->
 <div class="modal-back" id="historyModal" role="dialog" aria-modal="true" aria-label="Riwayat proyek">
@@ -4033,7 +4033,7 @@ function writeScript(){
 }
 
 /* ---------- suara: utama pria/wanita (terbukti jalan) + tambahan Edge TTS ---------- */
-var APP_VERSION="v28-66";
+var APP_VERSION="v28-67";
 var MAIN_VOICES=[
   {id:"backup-en_us_006",label:"Pria — English",lang:"en-US",gender:"pria",backupVoice:"en_us_006",provider:"backup",desc:"Utama • English • global"},
   {id:"backup-en_us_001",label:"Wanita — English",lang:"en-US",gender:"wanita",backupVoice:"en_us_001",provider:"backup",desc:"Utama • English • global"}
@@ -6733,13 +6733,13 @@ function drawBackground(ctx,W,H,theme,t,progress,vert,alive){
   return light;
 }
 var subLayoutCache={};
-function drawSubtitle(ctx,seg,local,W,H,vert,theme,stage){
+function drawSubtitle(ctx,seg,local,W,H,vert,theme,stage,boxYOverride){
   /* TV Live Realistis: subtitle kecil ala siaran TV, latar semi transparan */
   var small=theme.layout==="tvlive"||theme.layout==="pes";
   var tvH=small&&!vert; /* v28-29: subtitle TV horizontal jauh lebih kecil */
   var pad=tvH?460:(small?64:(vert?56:110));
   var boxW=W-pad*2,boxH=tvH?(theme.layout==="pes"?56:84):(small?148:(vert?238:168));
-  var boxX=pad,boxY=H-boxH-(tvH?(theme.layout==="pes"?68:54):(small?104:(vert?86:64))); /* v28-62 subtitle PES strip paling bawah, background tengah bebas */
+  var boxX=pad,boxY=(boxYOverride!==undefined&&boxYOverride!==null)?boxYOverride:H-boxH-(tvH?(theme.layout==="pes"?68:54):(small?104:(vert?86:64))); /* v28-67 PES horizontal subtitle di atas info */
   var enter=easeOut(local/.10);
   ctx.save();
   ctx.globalAlpha=enter;
@@ -10133,10 +10133,10 @@ function drawPesVerticalChrome(ctx,o,topH,botY){
   rr(ctx,W-mPad-ww,topH+16,ww,40,20);ctx.fill();
   ctx.fillStyle="rgba(255,255,255,.92)";ctx.textAlign="center";
   ctx.fillText(wm,W-mPad-ww/2,topH+37);
-  /* ---- v28-66 informasi DI DALAM video bagian bawah (overlay
+  /* ---- v28-67 informasi DI DALAM video bagian bawah (overlay
      lower-third di atas background), bukan panel hitam di bawah video.
      Strip di bawah video hanya logo+nama liga. ---- */
-  var oy=botY-346,oh=322;
+  var oy=botY-286,oh=262; /* v28-67 panel info lebih pendek: subtitle pindah ke atas panel, tidak menumpuk di dalam */
   ctx.save();
   ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=28;ctx.shadowOffsetY=10;
   var pg=ctx.createLinearGradient(0,oy,0,oy+oh);
@@ -10197,14 +10197,19 @@ function drawPesVerticalChrome(ctx,o,topH,botY){
   fitFont(ctx,info?info.detail:(o.home+" vs "+o.away),W-mPad*2-26,"700",40,24,"'Plus Jakarta Sans',sans-serif");
   ctx.fillText(info?info.detail:(o.home+" vs "+o.away),mPad+26,oy+232);
   ctx.restore();
-  grp(.78,20);
-  /* subtitle karaoke di dalam panel bawah */
+  /* v28-67 subtitle karaoke DI ATAS panel info (strip sendiri di
+     dalam video, jeda jelas dari panel) — sebelumnya di dalam panel
+     bawah sehingga menumpuk dengan info dan teks 2 baris overflow */
   if(state.subtitle&&o.seg&&o.seg.words&&o.seg.words.length){
-    var sy=oy+250,sh=54;
-    ctx.fillStyle="rgba(255,255,255,.08)";rr(ctx,mPad,sy,W-mPad*2,sh,18);ctx.fill();
-    ctx.lineWidth=2;ctx.strokeStyle="rgba(255,255,255,.30)";
-    rr(ctx,mPad+1,sy+1,W-mPad*2-2,sh-2,17);ctx.stroke();
-    var fs=35;ctx.font="700 "+fs+"px 'Plus Jakarta Sans',sans-serif";
+    var sa=inAnim(.62);
+    ctx.save();ctx.globalAlpha=sa;ctx.translate(0,(1-sa)*22);
+    var sy=oy-112,sh=96;
+    ctx.shadowColor="rgba(0,0,0,.5)";ctx.shadowBlur=20;ctx.shadowOffsetY=6;
+    ctx.fillStyle="rgba(2,8,18,.82)";rr(ctx,mPad,sy,W-mPad*2,sh,20);ctx.fill();
+    ctx.shadowColor="transparent";
+    ctx.lineWidth=2;ctx.strokeStyle="rgba(255,197,49,.75)";
+    rr(ctx,mPad+1,sy+1,W-mPad*2-2,sh-2,19);ctx.stroke();
+    var fs=34;ctx.font="700 "+fs+"px 'Plus Jakarta Sans',sans-serif";
     var maxW=W-mPad*2-56,lines=[],cur=[],curW=0,spaceW=ctx.measureText(" ").width;
     o.seg.words.forEach(function(w,wi){
       var wdt=ctx.measureText(w).width;
@@ -10212,6 +10217,15 @@ function drawPesVerticalChrome(ctx,o,topH,botY){
       cur.push({w:w,wi:wi,width:wdt});curW+=(cur.length>1?spaceW:0)+wdt;
     });
     if(cur.length)lines.push(cur);
+    while(lines.length>2&&fs>24){fs-=3;ctx.font="700 "+fs+"px 'Plus Jakarta Sans',sans-serif";
+      maxW=W-mPad*2-56;lines=[];cur=[];curW=0;spaceW=ctx.measureText(" ").width;
+      o.seg.words.forEach(function(w,wi){
+        var wdt=ctx.measureText(w).width;
+        if(cur.length&&curW+spaceW+wdt>maxW){lines.push(cur);cur=[];curW=0}
+        cur.push({w:w,wi:wi,width:wdt});curW+=(cur.length>1?spaceW:0)+wdt;
+      });
+      if(cur.length)lines.push(cur);
+    }
     var spoken=Math.floor(clamp(o.segLocal,0,1)*o.seg.words.length+0.0001);
     var shown=lines.slice(0,2),lineH=fs*1.3;
     shown.forEach(function(line,li){
@@ -10223,9 +10237,9 @@ function drawPesVerticalChrome(ctx,o,topH,botY){
         ctx.fillText(item.w,x,y);x+=item.width+spaceW;
       });
     });
+    ctx.restore();
   }
-  ctx.restore();
-  /* v28-66 strip paling bawah HANYA logo + nama liga */
+  /* v28-67 strip paling bawah HANYA logo + nama liga */
   ctx.fillStyle="#000000";ctx.fillRect(0,botY,W,H-botY);
   ctx.fillStyle="#ffc531";ctx.fillRect(0,botY,W,5);
   ctx.font="800 38px Sora,'Plus Jakarta Sans',sans-serif";
@@ -10234,7 +10248,7 @@ function drawPesVerticalChrome(ctx,o,topH,botY){
   ctx.fillStyle="#ffc531";ctx.textAlign="center";
   fitFont(ctx,o.league.toUpperCase(),W-mPad*2-140,"800",38,22,"Sora,'Plus Jakarta Sans',sans-serif");
   ctx.fillText(o.league.toUpperCase(),W/2+34,botY+60);
-  /* v28-66 tanpa progress di strip bawah: hanya logo+nama liga */
+  /* v28-67 tanpa progress di strip bawah: hanya logo+nama liga */
 }
 /* v28-65 varian animasi PES bawaan anti-duplikat: seed dari match +
    format + nomor render tersimpan, jadi tiap match (dan generate
@@ -10260,7 +10274,7 @@ function drawPesFrame(ctx,o){
      band skor di atas dan panel informasi di bawah tidak menutup
      background video. */
   var hasUpload=state.bg==="upload"&&!!state.bgMedia;
-  var topH=vert?320:0,botY=vert?H-118:H,midH=botY-topH; /* v28-66 info di DALAM video bagian bawah; strip paling bawah hanya logo+nama liga */
+  var topH=vert?320:0,botY=vert?H-118:H,midH=botY-topH; /* v28-67 info di DALAM video bagian bawah; strip paling bawah hanya logo+nama liga */
   ctx.fillStyle="#000000";ctx.fillRect(0,0,W,H);
   ctx.save();ctx.beginPath();ctx.rect(0,topH,W,midH);ctx.clip();
   ctx.translate(0,topH);
@@ -10392,7 +10406,7 @@ function drawPesFrame(ctx,o){
   ctx.fillStyle="#fff";fitFont(ctx,info?info.detail:(o.home+" vs "+o.away),lw-60,"700",vert?34:31,20,"'Plus Jakarta Sans',sans-serif");
   ctx.fillText(info?info.detail:(o.home+" vs "+o.away),lx+30,ly+(vert?80:72),lw-60);
   }
-  if(state.subtitle)drawSubtitle(ctx,o.seg,o.segLocal,W,H,vert,theme,o.stage);
+  if(state.subtitle)drawSubtitle(ctx,o.seg,o.segLocal,W,H,vert,theme,o.stage,(hasUpload?H-300:H-236)-56-16); /* v28-67 subtitle di atas info/scoreboard PES, tidak menumpuk di bawah */
   /* v28-64 paling bawah hanya logo + nama liga */
   ctx.font="800 28px Sora,'Plus Jakarta Sans',sans-serif";
   var lgTxt=o.league.toUpperCase(),lgW2=Math.min(760,ctx.measureText(lgTxt).width),barW=lgW2+150;
