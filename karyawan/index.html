@@ -1046,7 +1046,7 @@ body.obs-only .tc-nav,body.scene-only .tc-nav{display:none!important}@media prin
       <div class="ball" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7l3 2.2-1.1 3.6h-3.8L9 9.2 12 7z" fill="currentColor" stroke="none"/><path d="M12 3v4M20.5 9.5L15 9.2M17 19.5l-3.1-6.7M7 19.5l3.1-6.7M3.5 9.5L9 9.2"/></svg>
       </div>
-      <div><b>Karyawan Konten Bola <span class="version-badge">v28-67</span></b><span>Candil Pro Studio • Tigoals • Score808</span></div>
+      <div><b>Karyawan Konten Bola <span class="version-badge">v28-68</span></b><span>Candil Pro Studio • Tigoals • Score808</span></div>
     </div>
     <nav class="main-nav" aria-label="Halaman utama">
       <button type="button" id="navBuat" class="active" aria-current="page">Buat Video</button>
@@ -2017,7 +2017,7 @@ window.KKB_BRAND=(function(){
 <div class="img-toast" id="img-toast" role="status" aria-live="polite"></div>
 </main>
 
-<footer>Karyawan Konten Bola <span class="version-badge">v28-67</span> • Bukan siaran pertandingan.</footer>
+<footer>Karyawan Konten Bola <span class="version-badge">v28-68</span> • Bukan siaran pertandingan.</footer>
 
 <!-- modal riwayat -->
 <div class="modal-back" id="historyModal" role="dialog" aria-modal="true" aria-label="Riwayat proyek">
@@ -4033,7 +4033,7 @@ function writeScript(){
 }
 
 /* ---------- suara: utama pria/wanita (terbukti jalan) + tambahan Edge TTS ---------- */
-var APP_VERSION="v28-67";
+var APP_VERSION="v28-68";
 var MAIN_VOICES=[
   {id:"backup-en_us_006",label:"Pria — English",lang:"en-US",gender:"pria",backupVoice:"en_us_006",provider:"backup",desc:"Utama • English • global"},
   {id:"backup-en_us_001",label:"Wanita — English",lang:"en-US",gender:"wanita",backupVoice:"en_us_001",provider:"backup",desc:"Utama • English • global"}
@@ -4574,7 +4574,7 @@ function backupSynthesize(text,lang,onProgress,voiceId){
     });
   }
   var workers=[];
-  for(var w=0;w<Math.min(3,chunks.length);w++)workers.push(worker());
+  for(var w=0;w<Math.min(5,chunks.length);w++)workers.push(worker()); /* v28-68 voice paralel 5 jalur */
   return Promise.all(workers).then(function(){
     return {blob:new Blob(blobs,{type:"audio/mpeg"}),parts:blobs};
   });
@@ -10428,6 +10428,20 @@ function drawVideoFrame(t,targetCanvas){
   var dW=Math.round(W*rs),dH=Math.round(H*rs);
   if(!targetCanvas&&(canvas.width!==dW||canvas.height!==dH)){canvas.width=dW;canvas.height=dH}
   var ctx=canvas.getContext("2d",{alpha:false,desynchronized:true});
+  /* v28-68 render cepat: shadowBlur besar adalah biaya gambar termahal
+     di canvas software. Saat render offline dibatasi maks 10 (tampilan
+     tetap ber-shadow, preview tidak diubah sama sekali). */
+  if(!ctx.__sbClamp&&window.CanvasRenderingContext2D){
+    try{
+      var sbDesc=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,"shadowBlur");
+      if(sbDesc&&sbDesc.get&&sbDesc.set){
+        Object.defineProperty(ctx,"shadowBlur",{configurable:true,
+          get:function(){return sbDesc.get.call(this)},
+          set:function(v){sbDesc.set.call(this,state.offlineRender?Math.min(v||0,10):v)}});
+        ctx.__sbClamp=true;
+      }
+    }catch(e){}
+  }
   ctx.save();
   ctx.scale(canvas.width/W,canvas.height/H);
   var theme=styleCfg();
@@ -11585,9 +11599,17 @@ function mp4Mux(o){
   for(i=0;i<vSizes.length;i++){vOff.push(pos);pos+=vSizes[i]}
   for(i=0;i<aSizes.length;i++){aOff.push(pos);pos+=aSizes[i]}
   var moov=buildMoov(vOff,aOff);
-  var mdatParts=[];o.video.forEach(function(s){mdatParts.push(s.data)});
-  if(o.audio)o.audio.samples.forEach(function(s){mdatParts.push(s)});
-  return new Blob([ftyp,moov,mp4Box("mdat",mp4Cat(mdatParts))],{type:"video/mp4"});
+  /* v28-68: Blob langsung dari potongan sample, tanpa menyalin seluruh
+     mdat (puluhan MB) ke satu Uint8Array dulu. */
+  var mdatLen=8;vSizes.forEach(function(n){mdatLen+=n});
+  aSizes.forEach(function(n){mdatLen+=n});
+  var mdatHead=new Uint8Array(8),mdv=new DataView(mdatHead.buffer);
+  mdv.setUint32(0,mdatLen);
+  mdatHead.set([109,100,97,116],4); /* "mdat" */
+  var blobParts=[ftyp,moov,mdatHead];
+  o.video.forEach(function(s){blobParts.push(s.data)});
+  if(o.audio)o.audio.samples.forEach(function(s){blobParts.push(s)});
+  return new Blob(blobParts,{type:"video/mp4"});
 }
 function offlineSupported(){
   return typeof VideoEncoder!=="undefined"&&typeof VideoFrame!=="undefined"&&
@@ -11609,6 +11631,26 @@ async function mixAudioOffline(buffer,hasMusic,dur){
   }
   return oc.startRendering();
 }
+/* v28-68: tunggu antrean encoder longgar lewat event dequeue (tanpa
+   polling setTimeout yang menambah latensi tiap frame). */
+function encWaitRoom(enc,limit){
+  if(enc.encodeQueueSize<=limit)return Promise.resolve();
+  return new Promise(function(resolve){
+    var done=false;
+    function finish(){if(!done){done=true;resolve()}}
+    if("ondequeue" in enc){
+      enc.addEventListener("dequeue",function h(){
+        if(enc.encodeQueueSize<=limit){enc.removeEventListener("dequeue",h);finish()}
+      });
+      setTimeout(finish,2000); /* pengaman, tidak boleh macet */
+    }else{
+      (function poll(){
+        if(enc.encodeQueueSize<=limit)finish();
+        else setTimeout(poll,1);
+      })();
+    }
+  });
+}
 async function encodeAac(mixed){
   var rate=mixed.sampleRate,ch=2,samples=[],asc=null,err=null;
   var enc=new AudioEncoder({
@@ -11628,7 +11670,7 @@ async function encodeAac(mixed){
     var ad=new AudioData({format:"f32",sampleRate:rate,numberOfFrames:n,
       numberOfChannels:ch,timestamp:Math.round(off/rate*1e6),data:data});
     enc.encode(ad);ad.close();
-    if(enc.encodeQueueSize>16)await new Promise(function(r){setTimeout(r,0)});
+    if(enc.encodeQueueSize>32)await encWaitRoom(enc,32); /* v28-68 */
     if(err)throw err;
   }
   await enc.flush();enc.close();
@@ -11641,9 +11683,9 @@ async function encodeAac(mixed){
    upload ke posisi tepat tiap frame 30fps lalu encode dengan timestamp
    tetap. Tidak realtime, jadi frame hasil tidak drop/dobel walau PC
    lambat. Seek gagal/timeout tetap lanjut dengan frame terakhir. */
-async function seekBgFrameOffline(t){
+async function seekBgFrameOffline(t,vel){
   if(!(state.bg==="upload"&&state.bgMedia&&state.bgMedia.type==="video"))return;
-  var v=state.bgMedia.video;
+  var v=vel||state.bgMedia.video;
   try{v.pause()}catch(e){}
   var target=bgExpectedPos(state.renderBgSeg,t,v.duration);
   if(isFinite(v.duration)&&v.duration>0)target=Math.min(target,Math.max(0,v.duration-0.05));
@@ -11651,7 +11693,7 @@ async function seekBgFrameOffline(t){
   await new Promise(function(resolve){
     var done=false;
     function finish(){if(!done){done=true;v.removeEventListener("seeked",finish);clearTimeout(timer);resolve()}}
-    var timer=setTimeout(finish,350);
+    var timer=setTimeout(finish,180); /* v28-68 jangan tunggu seek lama */
     v.addEventListener("seeked",finish);
     try{if(v.fastSeek)v.fastSeek(target);else v.currentTime=target}catch(e){finish()}
   });
@@ -11663,16 +11705,20 @@ async function renderOffline(buffer,voiceLabel,onDone,opts,dur,d,pkg,hasMusic){
   state.renderScale=2/3;
   canvas.width=Math.round((vertR?1080:1920)*state.renderScale);
   canvas.height=Math.round((vertR?1920:1080)*state.renderScale);
-  drawVideoFrame(1.2);
+  drawVideoFrame(1.2);drawVideoFrame(1.6); /* pemanasan JIT */
   var bt0=performance.now();
-  for(var bi=0;bi<3;bi++)drawVideoFrame(1.6+bi*0.41);
-  if((performance.now()-bt0)/3>16)state.renderScale=1/2;
+  for(var bi=0;bi<6;bi++)drawVideoFrame(1.6+bi*0.41);
+  /* v28-68: gambar >12ms/frame saja sudah >40 detik untuk video 2 menit,
+     jadi perangkat segitu langsung 540p agar total render jauh lebih cepat. */
+  if((performance.now()-bt0)/6>12)state.renderScale=1/2;
   var W=Math.round((vertR?1080:1920)*state.renderScale),
       H=Math.round((vertR?1920:1080)*state.renderScale);
   W-=W%2;H-=H%2;canvas.width=W;canvas.height=H;
-  var codecs=["avc1.640028","avc1.4D4028","avc1.42E01F"],cfg=null;
+  /* v28-68: baseline profile dulu — di encoder software jauh lebih cepat
+     dari high profile, bitrate dinaikkan sedikit untuk menjaga kualitas. */
+  var codecs=["avc1.42E01F","avc1.4D4028","avc1.640028"],cfg=null;
   for(var ci=0;ci<codecs.length&&!cfg;ci++){
-    var c={codec:codecs[ci],width:W,height:H,bitrate:vertR?4500000:5000000,
+    var c={codec:codecs[ci],width:W,height:H,bitrate:vertR?5000000:5500000,
       framerate:fps,hardwareAcceleration:"prefer-hardware",latencyMode:"realtime",
       avc:{format:"avc"}};
     try{var sup=await VideoEncoder.isConfigSupported(c);if(sup.supported)cfg=c}catch(e){}
@@ -11696,18 +11742,56 @@ async function renderOffline(buffer,voiceLabel,onDone,opts,dur,d,pkg,hasMusic){
   enc.configure(cfg);
   var total=Math.max(1,Math.round(dur*fps)),thumb="",lastStatus=0;
   try{canvas.style.visibility="hidden"}catch(e){}
+  /* v28-68 PIPELINE SEEK BACKGROUND: seek video upload adalah penunggu
+     terlama (decode dari keyframe tiap 2 frame, loop berhenti total).
+     Sekarang elemen video kedua (clone) men-seek posisi BERIKUTNYA sambil
+     frame sekarang digambar+di-encode, lalu ditukar. Latensi seek
+     tertutup kerja encode, bukan lagi antre di depan loop. */
+  var bgOrig=null,bgClone=null,bgNextSeek=null;
+  if(state.bg==="upload"&&state.bgMedia&&state.bgMedia.type==="video"&&state.bgMedia.url){
+    try{
+      bgOrig=state.bgMedia.video;
+      bgClone=document.createElement("video");
+      bgClone.muted=true;bgClone.playsInline=true;bgClone.preload="auto";
+      bgClone.src=state.bgMedia.url;
+      await new Promise(function(resolve){
+        var done=false;
+        function fin(){if(!done){done=true;resolve()}}
+        bgClone.addEventListener("loadeddata",fin);
+        bgClone.addEventListener("error",fin);
+        setTimeout(fin,2500);
+      });
+      if(!(bgClone.readyState>=2)){bgClone=null}
+      else{
+        bgNextSeek=seekBgFrameOffline(2/fps,bgClone);
+        await seekBgFrameOffline(0,bgOrig);
+      }
+    }catch(e){bgClone=null;bgNextSeek=null}
+  }
+  var renderT0=performance.now();
+  try{
   for(var i=0;i<total;i++){
     if(state.vCancel)throw new Error("render dibatalkan");
     if(encErr)throw encErr;
     var t=i/fps;
-    if(i%2===0)await seekBgFrameOffline(t); /* v28-63 seek bg tiap 2 frame, 2x lebih cepat */
+    if(i===0&&!bgClone)await seekBgFrameOffline(0);
+    if(i%2===0&&i>0){
+      if(bgClone&&bgNextSeek){
+        await bgNextSeek;
+        var swapV=state.bgMedia.video;
+        state.bgMedia.video=bgClone;bgClone=swapV;
+        bgNextSeek=(i+2<total)?seekBgFrameOffline((i+2)/fps,bgClone):null;
+      }else{
+        await seekBgFrameOffline(t);
+      }
+    }
     drawVideoFrame(Math.min(t,dur));
     if(!thumb&&t>=Math.min(2.2,dur*0.25))thumb=captureThumb(canvas);
     var vf=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/fps),
-      duration:Math.round(1e6/fps)});
-    enc.encode(vf,{keyFrame:i%90===0});vf.close();
-    while(enc.encodeQueueSize>16){
-      await new Promise(function(r){setTimeout(r,1)});
+      duration:Math.round(1e6/fps),alpha:"discard"});
+    enc.encode(vf,{keyFrame:i%150===0});vf.close();
+    if(enc.encodeQueueSize>24){
+      await encWaitRoom(enc,16);
       if(encErr)throw encErr;
       if(state.vCancel)throw new Error("render dibatalkan");
     }
@@ -11715,9 +11799,12 @@ async function renderOffline(buffer,voiceLabel,onDone,opts,dur,d,pkg,hasMusic){
     if(now-lastStatus>300){
       lastStatus=now;
       var pct=Math.round(i/total*100);
+      var elapsed=(now-renderT0)/1000;
+      var eta=i>10?Math.max(0,Math.round(elapsed/i*(total-i))):0;
       $("renderBar").style.width=pct+"%";
       $("videoStatus").textContent="Merender cepat anti patah: "+pct+"% ("+
-        Math.ceil(t)+" dari "+Math.ceil(dur)+" detik) "+W+"×"+H+" 30fps. "+
+        Math.ceil(t)+" dari "+Math.ceil(dur)+" detik) "+W+"×"+H+" 30fps"+
+        (eta?" • ±"+eta+" detik lagi":"")+". "+
         "Tanpa suara di browser, file hasil tetap bersuara. Jangan tutup tab ini.";
       if(state.queueRunning&&state.queueCtx){
         queueStage("merender "+pct+"%…");
@@ -11725,6 +11812,10 @@ async function renderOffline(buffer,voiceLabel,onDone,opts,dur,d,pkg,hasMusic){
       }
       await new Promise(function(r){setTimeout(r,0)});
     }
+  }
+  }finally{
+    if(bgOrig&&state.bgMedia)state.bgMedia.video=bgOrig; /* v28-68 kembalikan elemen asli */
+    if(bgClone&&bgClone!==bgOrig){try{bgClone.removeAttribute("src");bgClone.load()}catch(e){}}
   }
   await enc.flush();enc.close();audio=await audioPromise;
   try{canvas.style.visibility=""}catch(e){}
