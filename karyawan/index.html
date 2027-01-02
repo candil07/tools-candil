@@ -1138,7 +1138,7 @@ body.obs-only .tc-nav,body.scene-only .tc-nav{display:none!important}@media prin
       <div class="ball" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7l3 2.2-1.1 3.6h-3.8L9 9.2 12 7z" fill="currentColor" stroke="none"/><path d="M12 3v4M20.5 9.5L15 9.2M17 19.5l-3.1-6.7M7 19.5l3.1-6.7M3.5 9.5L9 9.2"/></svg>
       </div>
-      <div><b>Karyawan Konten Bola <span class="version-badge">v28-71</span></b><span>Candil Pro Studio • Tigoals • Score808 • Adisports</span></div>
+      <div><b>Karyawan Konten Bola <span class="version-badge">v28-72</span></b><span>Candil Pro Studio • Tigoals • Score808 • Adisports</span></div>
     </div>
     <nav class="main-nav" aria-label="Halaman utama">
       <button type="button" id="navBuat" class="active" aria-current="page">Buat Video</button>
@@ -2125,7 +2125,7 @@ window.KKB_BRAND=(function(){
 <div class="img-toast" id="img-toast" role="status" aria-live="polite"></div>
 </main>
 
-<footer>Karyawan Konten Bola <span class="version-badge">v28-71</span> • Bukan siaran pertandingan.</footer>
+<footer>Karyawan Konten Bola <span class="version-badge">v28-72</span> • Bukan siaran pertandingan.</footer>
 
 <!-- modal riwayat -->
 <div class="modal-back" id="historyModal" role="dialog" aria-modal="true" aria-label="Riwayat proyek">
@@ -4158,7 +4158,7 @@ function writeScript(){
 }
 
 /* ---------- suara: utama pria/wanita (terbukti jalan) + tambahan Edge TTS ---------- */
-var APP_VERSION="v28-71";
+var APP_VERSION="v28-72";
 var MAIN_VOICES=[
   {id:"backup-en_us_006",label:"Pria — English",lang:"en-US",gender:"pria",backupVoice:"en_us_006",provider:"backup",desc:"Utama • English • global"},
   {id:"backup-en_us_001",label:"Wanita — English",lang:"en-US",gender:"wanita",backupVoice:"en_us_001",provider:"backup",desc:"Utama • English • global"}
@@ -10256,7 +10256,7 @@ function drawPesVerticalChrome(ctx,o,topH,botY){
   ctx.fillStyle=g;ctx.fillRect(0,0,W,topH);
   ctx.fillStyle="#ffc531";ctx.fillRect(0,topH-6,W,6);
   ctx.save();ctx.globalAlpha=enter;
-  var sbY=64; /* v28-71 scoreboard diturunkan, tidak nempel atas */
+  var sbY=170; /* v28-72 scoreboard turun lagi jelas, jauh dari tepi atas */
   /* chip PES 21 tengah atas */
   ctx.fillStyle="#e5484d";rr(ctx,W/2-82,16+sbY,164,46,23);ctx.fill();
   ctx.fillStyle="#ffffff";ctx.textAlign="center";
@@ -10279,17 +10279,19 @@ function drawPesVerticalChrome(ctx,o,topH,botY){
   rr(ctx,W/2-75,253+sbY,150,48,24);ctx.stroke();
   ctx.fillStyle="#7CFC9A";ctx.font="800 32px Sora,'Plus Jakarta Sans',sans-serif";
   ctx.fillText(minute+"'",W/2,278+sbY);
-  /* v28-71 tanda tanya kecil tebak skor di samping skor (laga belum
-     hasil): lingkaran emas berdenyut halus, tidak menumpuk logo */
+  /* v28-72 tanda tanya tebak skor di KEDUA skor (laga belum hasil):
+     lingkaran emas berdenyut di atas angka skor kandang dan tandang */
   if(state.type!=="hasil"){
     var qp=1+.08*Math.sin(o.t*3.2);
-    ctx.save();ctx.translate(W/2+215,104+sbY);ctx.scale(qp,qp);
-    ctx.shadowColor="rgba(255,197,49,.55)";ctx.shadowBlur=18;
-    ctx.fillStyle="#ffc531";ctx.beginPath();ctx.arc(0,0,30,0,Math.PI*2);ctx.fill();
-    ctx.shadowBlur=0;ctx.lineWidth=3;ctx.strokeStyle="#ffffff";
-    ctx.beginPath();ctx.arc(0,0,28,0,Math.PI*2);ctx.stroke();
-    ctx.fillStyle="#0a1f3c";ctx.font="800 42px Sora,'Plus Jakarta Sans',sans-serif";
-    ctx.fillText("?",0,3);ctx.restore();
+    [W/2-118,W/2+118].forEach(function(qx){
+      ctx.save();ctx.translate(qx,62+sbY);ctx.scale(qp,qp);
+      ctx.shadowColor="rgba(255,197,49,.55)";ctx.shadowBlur=18;
+      ctx.fillStyle="#ffc531";ctx.beginPath();ctx.arc(0,0,30,0,Math.PI*2);ctx.fill();
+      ctx.shadowBlur=0;ctx.lineWidth=3;ctx.strokeStyle="#ffffff";
+      ctx.beginPath();ctx.arc(0,0,28,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle="#0a1f3c";ctx.font="800 42px Sora,'Plus Jakarta Sans',sans-serif";
+      ctx.fillText("?",0,3);ctx.restore();
+    });
   }
   ctx.restore();
   /* watermark simulasi kecil di tepi atas video */
@@ -10302,7 +10304,7 @@ function drawPesVerticalChrome(ctx,o,topH,botY){
   /* ---- v28-67 informasi DI DALAM video bagian bawah (overlay
      lower-third di atas background), bukan panel hitam di bawah video.
      Strip di bawah video hanya logo+nama liga. ---- */
-  var oy=botY-220,oh=196; /* v28-71 panel bawah hanya brand+tim+jadwal; animasi informasi pindah DI ATAS subtitle */
+  var oy=botY-220,oh=196; /* v28-72 panel bawah hanya brand+tim+jadwal; animasi informasi pindah DI ATAS subtitle */
   ctx.save();
   ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=28;ctx.shadowOffsetY=10;
   var pg=ctx.createLinearGradient(0,oy,0,oy+oh);
@@ -10348,7 +10350,7 @@ function drawPesVerticalChrome(ctx,o,topH,botY){
     ctx.fillText(dateTxt,W/2,oy+148);
   }
   ctx.restore();
-  /* v28-71 animasi informasi DI ATAS subtitle (strip sendiri di dalam
+  /* v28-72 animasi informasi DI ATAS subtitle (strip sendiri di dalam
      video): urutan dari atas = info mengikuti voice, lalu subtitle,
      lalu panel brand/tim/jadwal. Muncul beranimasi seperti biasa
      (geser dari kiri + fade + bar merah tumbuh) tiap ganti bahasan. */
@@ -10383,7 +10385,7 @@ function drawPesVerticalChrome(ctx,o,topH,botY){
     ctx.fillText("?",0,3);ctx.restore();
   }
   ctx.restore();
-  /* v28-71 subtitle karaoke di bawah animasi informasi, di atas panel
+  /* v28-72 subtitle karaoke di bawah animasi informasi, di atas panel
      brand/tim/jadwal (strip sendiri, jeda jelas, tidak menumpuk) */
   if(state.subtitle&&o.seg&&o.seg.words&&o.seg.words.length){
     var sa=inAnim(.62);
@@ -10459,7 +10461,7 @@ function drawPesFrame(ctx,o){
      band skor di atas dan panel informasi di bawah tidak menutup
      background video. */
   var hasUpload=state.bg==="upload"&&!!state.bgMedia;
-  var topH=vert?384:0,botY=vert?H-118:H,midH=botY-topH; /* v28-71 scoreboard vertikal diturunkan (band atas lebih tinggi, isi digeser turun); strip paling bawah hanya logo+nama liga */
+  var topH=vert?490:0,botY=vert?H-118:H,midH=botY-topH; /* v28-72 scoreboard vertikal turun lagi (band atas 490, isi digeser turun 170); strip paling bawah hanya logo+nama liga */
   ctx.fillStyle="#000000";ctx.fillRect(0,0,W,H);
   ctx.save();ctx.beginPath();ctx.rect(0,topH,W,midH);ctx.clip();
   ctx.translate(0,topH);
