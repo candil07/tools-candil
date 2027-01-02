@@ -418,6 +418,29 @@ body.obs-only .stage:not(.kickoff-plain),body.scene-only .stage:not(.kickoff-pla
 .stage .livebadge:not(.wait) i{background:#fff!important;width:.55em!important;height:.55em!important;animation:pulse 1s infinite!important}
 .badge.live{background:#ff0000!important;color:#fff!important;border-radius:4px!important}
 .stage .livebadge .ytlive{width:2.1em;height:1.55em;display:none;flex:none;overflow:visible}.stage .livebadge:not(.wait) .ytlive{display:block}.stage .livebadge:not(.wait) i{display:none!important}.stage .livebadge .ytlive .w{fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;animation:ytwave 1.2s ease-in-out infinite}.stage .livebadge .ytlive .w2{animation-delay:.18s}.stage .livebadge .ytlive .w3{animation-delay:.36s}@keyframes ytwave{0%,100%{opacity:.28}45%{opacity:1}}
+
+/* ===== Versi Rekaman: scoreboard profesional PES + branding Candil Pro ===== */
+.stage .recbrand,.stage .peschip{display:none;position:absolute;z-index:8;font-weight:900;letter-spacing:1.2px;text-transform:uppercase}
+.stage .recbrand{left:3.2%;bottom:2.2%;background:linear-gradient(135deg,#071a2e,#0a5c3f);color:#fff;border:2px solid #c9a227;border-radius:999px;padding:.34em 1em;font-size:.78em;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.stage .recbrand b{color:#ffe066}
+.stage .peschip{left:50%;top:3.2%;transform:translateX(-50%);background:#d90429;color:#fff;border:2px solid #fff;border-radius:999px;padding:.3em 1em;font-size:.72em;box-shadow:0 10px 26px rgba(0,0,0,.45);white-space:nowrap}
+body.record-mode .stage .recbrand,body.record-mode .stage .peschip,.stage.recording .recbrand,.stage.recording .peschip{display:block}
+body.record-mode .stage .brandline{display:none!important}
+body.record-mode .stage .pesdisc,.stage.recording .pesdisc{display:block!important;right:3.2%;bottom:2.2%;background:rgba(7,26,46,.92)!important;color:#ffe066!important;border:1px solid #c9a227!important;font-size:.68em}
+body.record-mode .stage .lower{bottom:6.5%;width:min(92%,1560px)}
+body.record-mode .stage .bar{border:2px solid #c9a227!important;border-radius:18px!important;box-shadow:0 26px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.25)!important;background:#071a2e!important}
+body.record-mode .stage .side,body.record-mode .stage .side.away{background:linear-gradient(135deg,#0b2e4f,#0a5c3f 78%)!important;color:#fff!important;padding:.85em 1.2em!important}
+body.record-mode .stage .side .nm{color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 2px 6px rgba(0,0,0,.55)!important;white-space:normal!important;line-height:1.15}
+body.record-mode .stage .side img{width:3.6em;height:3.6em;border:2px solid #c9a227!important}
+body.record-mode .stage .mid{background:linear-gradient(180deg,#071a2e,#040d18)!important;min-width:8.2em;padding:1.15em 1.1em .55em!important}
+body.record-mode .stage .mid .sc{color:#ffe066!important;-webkit-text-fill-color:#ffe066!important}
+body.record-mode .stage .mid .mn{background:#d90429!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-radius:999px;padding:.08em .8em}
+body.record-mode .stage .compstrip{background:#071a2e!important;color:#ffe066!important;-webkit-text-fill-color:#ffe066!important;border:2px solid #c9a227!important}
+body.record-mode .stage .datestrip{background:#fff!important;color:#071a2e!important;-webkit-text-fill-color:#071a2e!important}
+body.record-mode .stage .bug{background:linear-gradient(135deg,#071a2e,#0a5c3f)!important;color:#fff!important}
+body.record-mode .stage .bug .bteam{background:transparent!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+body.record-mode .stage .bug .bt{background:#d90429!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+body.record-mode .stage .bug .bsc{background:#c9a227!important;color:#071a2e!important;-webkit-text-fill-color:#071a2e!important}
 </style>
 <meta name="description" content="Tools jadwal Premiere YouTube Candil Pro Studio: antrean, paket copy, jam tayang."><link rel="canonical" href="https://tools.tigoals.my.id/jadwal-live/"><meta property="og:title" content="Tools Jadwal Premiere YouTube — Candil Pro Studio"><meta property="og:description" content="Tools jadwal Premiere YouTube Candil Pro Studio: antrean, paket copy, jam tayang."><meta property="og:url" content="https://tools.tigoals.my.id/jadwal-live/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><style>html,body{overflow-x:hidden}img{max-width:100%}*{box-sizing:border-box}</style></head>
 <body><style id="tc-nav-css">.tc-nav{position:sticky;top:0;z-index:99998;display:flex;align-items:center;gap:10px;background:#fff;border-bottom:2px solid #16a34a;padding:8px 12px;font:600 14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a}
@@ -551,7 +574,7 @@ body.obs-only .tc-nav,body.scene-only .tc-nav{display:none!important}@media prin
       </div>
       <div class="stage" id="stage">
         <video class="bgvideo" id="bgVideo" loop playsinline preload="auto"></video><div class="bg"></div><div class="pitch"></div><div class="glow"></div><div class="sweep"></div><div class="pesdisc">Simulasi gameplay PES • bukan siaran resmi</div>
-        <div class="brandline" id="scBrand">Candil Pro Studio</div>
+        <div class="brandline" id="scBrand">Candil Pro Studio</div><div class="peschip">PES 21 • Simulasi</div><div class="recbrand"><b>Candil Pro</b> Studio</div>
         <div class="bug" id="scBug">
           <div class="bt" id="scBugTime">--:--</div>
           <div class="bteam"><img id="scBugHomeLogo" alt="" referrerpolicy="origin"><span id="scBugHome">HOME</span></div>
@@ -1034,7 +1057,7 @@ function renderScene(){
   var inf=infos[infoIdx%infos.length];
   $("scInfoK").textContent=inf[0]; $("scInfoV").textContent=inf[1];
   var plainLive=(now>=it.kickoff && st.k!=="done") || (Number(it.state||0)===1||Number(it.state||0)===2||Number(it.state||0)===3);
-  $("stage").classList.toggle("kickoff-plain", plainLive);
+  $("stage").classList.toggle("kickoff-plain", plainLive && !document.body.classList.contains("record-mode"));
   var bv=$("bgVideo"); if(bv&&bv.src&&bv.paused){ bv.play().catch(function(){}); }
   fitStage();
 }
@@ -1202,7 +1225,7 @@ async function recStart(){
   recorder.onstop=function(){
     clearInterval(recTimer); recTimer=null;
     if(recStream){recStream.getTracks().forEach(function(t){t.stop();});recStream=null;}
-    var btn=$("btnRecord"); btn.textContent="● Rekam Scene"; btn.classList.remove("on");
+    var btn=$("btnRecord"); btn.textContent="● Rekam Scene"; btn.classList.remove("on"); $("stage").classList.remove("recording"); if(!(window.params&&params.get("record")==="1"))document.body.classList.remove("record-mode"); renderScene();
     if(document.fullscreenElement)document.exitFullscreen().catch(function(){});
     if(!recChunks.length){$("recStatus").textContent="Rekaman kosong";return;}
     var blob=new Blob(recChunks,{type:recorder.mimeType||mime||"video/webm"});
@@ -1215,6 +1238,7 @@ async function recStart(){
     toast("Rekaman scene terdownload: "+fname);
   };
   stream.getVideoTracks().forEach(function(t){t.onended=function(){recStop();};});
+  document.body.classList.add("record-mode"); $("stage").classList.add("recording"); renderScene();
   recorder.start(1000); recStart=Date.now(); recTick();
   recTimer=setInterval(recTick,500);
   var btn=$("btnRecord"); btn.textContent="■ Stop Rekaman"; btn.classList.add("on");
@@ -1339,7 +1363,7 @@ if(params.get("scene")==="1"){ document.body.classList.add("scene-only"); switch
 if(params.get("obs")==="1"||params.get("record")==="1"){
   if(params.get("obs")==="1")document.body.classList.add("obs-only");
   switchTab("scene");
-  if(params.get("record")==="1")setTimeout(function(){toast("Versi Rekaman: tekan ● Rekam Scene, pilih Tab ini + Share tab audio");$("btnRecord").focus();},600);
+  if(params.get("record")==="1"){document.body.classList.add("record-mode");renderScene();} if(params.get("record")==="1")setTimeout(function(){toast("Versi Rekaman: tekan ● Rekam Scene, pilih Tab ini + Share tab audio");$("btnRecord").focus();},600);
   var mid=params.get("match");
   var found=queue.find(function(q){return String(q.matchId)===String(mid);});
   if(found){ sceneId=found.id; renderSceneOptions(); }
