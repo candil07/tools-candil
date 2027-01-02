@@ -531,6 +531,30 @@ body.scene-only .stage.kickoff-plain .bgvideo,body.scene-only .stage.kickoff-pla
 .commentpop{border:0!important;border-left:6px solid var(--pl-pink)!important;border-radius:0!important;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
 .commentpop .ck2{color:var(--pl-pink)!important;-webkit-text-fill-color:var(--pl-pink)!important}
 .commentpop .cv2{color:var(--pl-purple)!important;-webkit-text-fill-color:var(--pl-purple)!important}
+/* ===== Modern ramping ala broadcast PL/MUN-ARS: TANPA sudut miring/clip-path.
+   Bar tipis segmented: kandang ungu, tandang putih, skor tengah gelap,
+   menit pill kecil di bawah skor, logo lingkaran di ujung. ===== */
+.stage .lower{width:min(56%,880px)!important;bottom:3.6%!important;filter:drop-shadow(0 14px 30px rgba(20,0,25,.5))!important}
+.stage .bar{clip-path:none!important;border-radius:10px!important;overflow:hidden!important;background:#fff!important}
+.stage .bar::before{height:3px!important}
+.stage .side{background:linear-gradient(90deg,#4a0e52,var(--pl-purple))!important;padding:.42em .95em!important;gap:.65em!important}
+.stage .side.away{background:linear-gradient(90deg,#fff,#f3eef7)!important}
+.stage .side .nm{font-size:1.02em!important;font-weight:800!important;letter-spacing:.2px!important}
+.stage .side.away .nm{color:var(--pl-purple)!important;-webkit-text-fill-color:var(--pl-purple)!important}
+.stage .side img{width:1.9em!important;height:1.9em!important;padding:.18em!important;border:2px solid rgba(255,255,255,.95)!important;box-shadow:0 4px 12px rgba(0,0,0,.35)!important}
+.stage .side.away img{border-color:rgba(55,0,60,.18)!important}
+.stage .mid{min-width:4.6em!important;padding:.3em .6em .34em!important;background:#1c0021!important}
+.stage .mid .sc{font-size:1.7em!important;line-height:1!important}
+.stage .mid .mn{border-radius:999px!important;font-size:.78em!important;padding:.1em .85em!important;margin-top:.28em!important}
+.stage .compstrip{clip-path:none!important;border-radius:8px 0 0 8px!important;padding:.22em .7em .22em 1em!important;margin-bottom:.35em!important;font-size:.78em!important;letter-spacing:1.1px!important}
+.stage .datestrip{clip-path:none!important;border-radius:0 8px 8px 0!important;padding:.22em 1em .22em .7em!important;margin-bottom:.35em!important;font-size:.78em!important}
+.stage .compstrip .complogo{width:1.2em!important;height:1.2em!important}
+.stage .bug{clip-path:none!important;border-radius:8px!important;overflow:hidden!important}
+.stage .bug .bt{padding:.42em .7em!important}
+.stage .bug .bteam{padding:.38em .6em!important}
+.stage .bug .bsc{padding:.3em .55em!important}
+.stage .countbig{clip-path:none!important;border-radius:14px!important}
+.commentpop{clip-path:none!important;border-radius:10px!important}
 </style>
 <meta name="description" content="Tools jadwal Premiere YouTube Candil Pro Studio: antrean, paket copy, jam tayang."><link rel="canonical" href="https://tools.tigoals.my.id/jadwal-live/"><meta property="og:title" content="Tools Jadwal Premiere YouTube — Candil Pro Studio"><meta property="og:description" content="Tools jadwal Premiere YouTube Candil Pro Studio: antrean, paket copy, jam tayang."><meta property="og:url" content="https://tools.tigoals.my.id/jadwal-live/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><style>html,body{overflow-x:hidden}img{max-width:100%}*{box-sizing:border-box}</style></head>
 <body><style id="tc-nav-css">.tc-nav{position:sticky;top:0;z-index:99998;display:flex;align-items:center;gap:10px;background:#fff;border-bottom:2px solid #16a34a;padding:8px 12px;font:600 14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a}
