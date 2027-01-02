@@ -1138,7 +1138,7 @@ body.obs-only .tc-nav,body.scene-only .tc-nav{display:none!important}@media prin
       <div class="ball" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7l3 2.2-1.1 3.6h-3.8L9 9.2 12 7z" fill="currentColor" stroke="none"/><path d="M12 3v4M20.5 9.5L15 9.2M17 19.5l-3.1-6.7M7 19.5l3.1-6.7M3.5 9.5L9 9.2"/></svg>
       </div>
-      <div><b>Karyawan Konten Bola <span class="version-badge">v28-72</span></b><span>Candil Pro Studio • Tigoals • Score808 • Adisports</span></div>
+      <div><b>Karyawan Konten Bola <span class="version-badge">v28-73</span></b><span>Candil Pro Studio • Tigoals • Score808 • Adisports</span></div>
     </div>
     <nav class="main-nav" aria-label="Halaman utama">
       <button type="button" id="navBuat" class="active" aria-current="page">Buat Video</button>
@@ -2125,7 +2125,7 @@ window.KKB_BRAND=(function(){
 <div class="img-toast" id="img-toast" role="status" aria-live="polite"></div>
 </main>
 
-<footer>Karyawan Konten Bola <span class="version-badge">v28-72</span> • Bukan siaran pertandingan.</footer>
+<footer>Karyawan Konten Bola <span class="version-badge">v28-73</span> • Bukan siaran pertandingan.</footer>
 
 <!-- modal riwayat -->
 <div class="modal-back" id="historyModal" role="dialog" aria-modal="true" aria-label="Riwayat proyek">
@@ -4158,7 +4158,7 @@ function writeScript(){
 }
 
 /* ---------- suara: utama pria/wanita (terbukti jalan) + tambahan Edge TTS ---------- */
-var APP_VERSION="v28-72";
+var APP_VERSION="v28-73";
 var MAIN_VOICES=[
   {id:"backup-en_us_006",label:"Pria — English",lang:"en-US",gender:"pria",backupVoice:"en_us_006",provider:"backup",desc:"Utama • English • global"},
   {id:"backup-en_us_001",label:"Wanita — English",lang:"en-US",gender:"wanita",backupVoice:"en_us_001",provider:"backup",desc:"Utama • English • global"}
@@ -10201,40 +10201,81 @@ function drawPesPlayer(ctx,x,y,scale,kit,shorts,phase,flip){
    bar broadcast bawah (logo kompetisi + liga, logo+nama tim, VS,
    menit, tanggal kick-off) di atas video upload boskuh. */
 function drawPesProScoreboard(ctx,o,padX,minute){
-  var W=o.W,H=o.H,vert=o.vert;
-  var bw=vert?W-padX*2:1240,bh=vert?232:172,bx=(W-bw)/2,by=H-(vert?652:300) /* v28-62 scoreboard PES turun jelas ke tepi bawah */;
+  /* v28-73 Horizontal PES profesional seperti scoreboard REKAMAN
+     transparan (jadwal-live): bar ramping segmented sudut membulat
+     tanpa miring — kandang navy teks putih, tandang putih teks navy,
+     skor besar panel tengah gelap, menit pill navy teks putih di
+     bawah skor, strip atas logo kompetisi + liga kiri dan tanggal
+     kanan, garis emas tipis di atas bar. */
+  var W=o.W,H=o.H;
+  var hs=(state.type==="hasil"&&o.d&&o.d.hs!==null&&o.d.hs!==undefined)?o.d.hs:0;
+  var as=(state.type==="hasil"&&o.d&&o.d.as!==null&&o.d.as!==undefined)?o.d.as:0;
+  var bw=1120,bx=(W-bw)/2,barH=92,barY=H-146,stripH=42,stripY=barY-stripH-8;
   var enter=easeOut(o.t/.7);
-  ctx.save();ctx.globalAlpha=enter;ctx.translate(0,(1-enter)*46);
-  ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=30;ctx.shadowOffsetY=12;
-  var g=ctx.createLinearGradient(bx,by,bx,by+bh);
-  g.addColorStop(0,"rgba(10,31,60,.96)");g.addColorStop(1,"rgba(4,14,28,.96)");
-  ctx.fillStyle=g;rr(ctx,bx,by,bw,bh,22);ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
-  ctx.lineWidth=3;ctx.strokeStyle="#ffc531";rr(ctx,bx+2,by+2,bw-4,bh-4,20);ctx.stroke();
-  ctx.fillStyle="#e5484d";rr(ctx,bx,by,14,bh,7);ctx.fill();ctx.fillRect(bx+7,by,7,bh);
-  /* v28-64 logo+nama liga tidak di scoreboard, paling bawah video */
-  var cy=by+bh/2,logoS=vert?104:84;
-  drawLogoBadge(ctx,effectiveLogoImg("home"),bx+(vert?92:96),cy,logoS,teamCode(o.home),o.home,"#ffc531");
-  drawLogoBadge(ctx,effectiveLogoImg("away"),bx+bw-(vert?92:96),cy,logoS,teamCode(o.away),o.away,"#ffc531");
-  ctx.fillStyle="#ffffff";ctx.textAlign="left";
-  fitFont(ctx,o.home.toUpperCase(),bw/2-(vert?300:290),"800",vert?40:36,20,"Sora,'Plus Jakarta Sans',sans-serif");
-  ctx.fillText(o.home.toUpperCase(),bx+(vert?164:164),cy-14);
-  ctx.textAlign="right";
-  fitFont(ctx,o.away.toUpperCase(),bw/2-(vert?300:290),"800",vert?40:36,20,"Sora,'Plus Jakarta Sans',sans-serif");
-  ctx.fillText(o.away.toUpperCase(),bx+bw-(vert?164:164),cy-14);
+  ctx.save();ctx.globalAlpha=enter;ctx.translate(0,(1-enter)*34);
+  ctx.textBaseline="middle";
+  ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=26;ctx.shadowOffsetY=10;
+  /* strip atas: liga kiri, tanggal kanan */
   var d=o.d,dateTxt=d&&d.parts
     ?(o.lang==="en"?DAYS_EN[d.parts.wd]+", "+MON_EN[d.parts.m-1]+" "+d.parts.d+", "+d.parts.y+" • "+pad(d.parts.hh)+":"+pad(d.parts.mm)+" WIB"
-                   :DAYS_ID[d.parts.wd]+", "+d.parts.d+" "+MON_ID[d.parts.m-1]+" "+d.parts.y+" • Pukul "+pad(d.parts.hh)+"."+pad(d.parts.mm)+" WIB")
+                   :DAYS_ID[d.parts.wd]+", "+d.parts.d+" "+MON_ID[d.parts.m-1]+" "+d.parts.y+" • "+pad(d.parts.hh)+"."+pad(d.parts.mm)+" WIB")
     :"";
-  ctx.fillStyle="#b8c7d9";ctx.font="700 "+(vert?27:24)+"px 'Plus Jakarta Sans',sans-serif";
-  ctx.textAlign="left";if(dateTxt)ctx.fillText(dateTxt,bx+(vert?164:164),cy+34);
-  ctx.textAlign="right";ctx.fillText(teamCode(o.away),bx+bw-(vert?164:164),cy+34);
-  /* tengah VS + menit */
-  ctx.textAlign="center";
-  ctx.fillStyle="#ffc531";ctx.font="800 "+(vert?54:48)+"px Sora,sans-serif";
-  ctx.fillText("VS",bx+bw/2,cy-16);
-  ctx.fillStyle="#e5484d";rr(ctx,bx+bw/2-56,cy+16,112,40,20);ctx.fill();
-  ctx.fillStyle="#ffffff";ctx.font="800 28px Sora,sans-serif";
-  ctx.fillText(minute+"'",bx+bw/2,cy+37);
+  ctx.font="800 25px Sora,'Plus Jakarta Sans',sans-serif";
+  var dateW=dateTxt?ctx.measureText(dateTxt).width+56:0;
+  ctx.fillStyle="rgba(10,31,61,.96)";rr(ctx,bx,stripY,bw-dateW,stripH,9);ctx.fill();
+  ctx.fillRect(bx+bw-dateW-9,stripY,9,stripH);
+  if(dateTxt){
+    var dg=ctx.createLinearGradient(bx+bw-dateW,stripY,bx+bw,stripY+stripH);
+    dg.addColorStop(0,"#1b4479");dg.addColorStop(1,"#0a1f3d");
+    ctx.fillStyle=dg;rr(ctx,bx+bw-dateW,stripY,dateW,stripH,9);ctx.fill();
+    ctx.fillRect(bx+bw-dateW,stripY,9,stripH);
+  }
+  ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+  drawLogoBadge(ctx,effectiveLogoImg("comp"),bx+34,stripY+stripH/2,36,teamCode(o.league),o.league,"#f0c75e");
+  ctx.fillStyle="#ffffff";ctx.textAlign="left";
+  fitFont(ctx,o.league.toUpperCase(),bw-dateW-96,"800",25,16,"Sora,'Plus Jakarta Sans',sans-serif");
+  ctx.fillText(o.league.toUpperCase(),bx+64,stripY+stripH/2+1);
+  if(dateTxt){ctx.font="800 25px Sora,'Plus Jakarta Sans',sans-serif";ctx.textAlign="center";
+    ctx.fillText(dateTxt,bx+bw-dateW/2,stripY+stripH/2+1)}
+  /* bar segmented */
+  var midW=224,midX=W/2-midW/2;
+  ctx.save();
+  ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=26;ctx.shadowOffsetY=10;
+  rr(ctx,bx,barY,bw,barH,12);ctx.clip();
+  var hg=ctx.createLinearGradient(bx,barY,midX,barY);
+  hg.addColorStop(0,"#12325e");hg.addColorStop(1,"#0a1f3d");
+  ctx.fillStyle=hg;ctx.fillRect(bx,barY,midX-bx,barH);
+  var ag=ctx.createLinearGradient(midX+midW,barY,bx+bw,barY);
+  ag.addColorStop(0,"#ffffff");ag.addColorStop(1,"#eef2f7");
+  ctx.fillStyle=ag;ctx.fillRect(midX+midW,barY,bx+bw-midX-midW,barH);
+  ctx.fillStyle="#04101f";ctx.fillRect(midX,barY,midW,barH);
+  ctx.fillStyle="rgba(212,160,23,.9)";
+  ctx.fillRect(midX-2,barY,2,barH);ctx.fillRect(midX+midW,barY,2,barH);
+  var gl=ctx.createLinearGradient(bx,barY,bx+bw,barY);
+  gl.addColorStop(0,"#d4a017");gl.addColorStop(.5,"#f0c75e");gl.addColorStop(1,"#d4a017");
+  ctx.fillStyle=gl;ctx.fillRect(bx,barY,bw,3);
+  ctx.restore();
+  var cy=barY+barH/2;
+  drawLogoBadge(ctx,effectiveLogoImg("home"),bx+60,cy,72,teamCode(o.home),o.home,"#f0c75e");
+  drawLogoBadge(ctx,effectiveLogoImg("away"),bx+bw-60,cy,72,teamCode(o.away),o.away,"#d4a017");
+  ctx.fillStyle="#ffffff";ctx.textAlign="left";
+  fitFont(ctx,o.home.toUpperCase(),midX-bx-128,"800",38,20,"Sora,'Plus Jakarta Sans',sans-serif");
+  ctx.fillText(o.home.toUpperCase(),bx+112,cy+1);
+  ctx.fillStyle="#0a1f3d";ctx.textAlign="right";
+  fitFont(ctx,o.away.toUpperCase(),bx+bw-midX-midW-128,"800",38,20,"Sora,'Plus Jakarta Sans',sans-serif");
+  ctx.fillText(o.away.toUpperCase(),bx+bw-112,cy+1);
+  ctx.fillStyle="#ffffff";ctx.textAlign="center";
+  ctx.font="800 56px Sora,'Plus Jakarta Sans',sans-serif";
+  ctx.fillText(hs+" : "+as,W/2,cy-8);
+  /* menit pill navy teks putih menempel bawah skor */
+  var mnTxt=minute+"'",mnW=104,mnH=34,mnY=barY+barH-mnH/2;
+  var mg=ctx.createLinearGradient(W/2-mnW/2,mnY,W/2+mnW/2,mnY+mnH);
+  mg.addColorStop(0,"#1b4479");mg.addColorStop(1,"#0a1f3d");
+  ctx.fillStyle=mg;rr(ctx,W/2-mnW/2,mnY,mnW,mnH,mnH/2);ctx.fill();
+  ctx.lineWidth=1.5;ctx.strokeStyle="rgba(255,255,255,.4)";
+  rr(ctx,W/2-mnW/2+1,mnY+1,mnW-2,mnH-2,mnH/2);ctx.stroke();
+  ctx.fillStyle="#ffffff";ctx.font="800 26px Sora,'Plus Jakarta Sans',sans-serif";
+  ctx.fillText(mnTxt,W/2,mnY+mnH/2+1);
   ctx.restore();
 }
 /* v28-59 PES vertikal seperti contoh boskuh: band hitam atas berisi
@@ -10256,7 +10297,7 @@ function drawPesVerticalChrome(ctx,o,topH,botY){
   ctx.fillStyle=g;ctx.fillRect(0,0,W,topH);
   ctx.fillStyle="#ffc531";ctx.fillRect(0,topH-6,W,6);
   ctx.save();ctx.globalAlpha=enter;
-  var sbY=170; /* v28-72 scoreboard turun lagi jelas, jauh dari tepi atas */
+  var sbY=170; /* v28-73 scoreboard turun lagi jelas, jauh dari tepi atas */
   /* chip PES 21 tengah atas */
   ctx.fillStyle="#e5484d";rr(ctx,W/2-82,16+sbY,164,46,23);ctx.fill();
   ctx.fillStyle="#ffffff";ctx.textAlign="center";
@@ -10279,7 +10320,7 @@ function drawPesVerticalChrome(ctx,o,topH,botY){
   rr(ctx,W/2-75,253+sbY,150,48,24);ctx.stroke();
   ctx.fillStyle="#7CFC9A";ctx.font="800 32px Sora,'Plus Jakarta Sans',sans-serif";
   ctx.fillText(minute+"'",W/2,278+sbY);
-  /* v28-72 tanda tanya tebak skor di KEDUA skor (laga belum hasil):
+  /* v28-73 tanda tanya tebak skor di KEDUA skor (laga belum hasil):
      lingkaran emas berdenyut di atas angka skor kandang dan tandang */
   if(state.type!=="hasil"){
     var qp=1+.08*Math.sin(o.t*3.2);
@@ -10304,7 +10345,7 @@ function drawPesVerticalChrome(ctx,o,topH,botY){
   /* ---- v28-67 informasi DI DALAM video bagian bawah (overlay
      lower-third di atas background), bukan panel hitam di bawah video.
      Strip di bawah video hanya logo+nama liga. ---- */
-  var oy=botY-220,oh=196; /* v28-72 panel bawah hanya brand+tim+jadwal; animasi informasi pindah DI ATAS subtitle */
+  var oy=botY-220,oh=196; /* v28-73 panel bawah hanya brand+tim+jadwal; animasi informasi pindah DI ATAS subtitle */
   ctx.save();
   ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=28;ctx.shadowOffsetY=10;
   var pg=ctx.createLinearGradient(0,oy,0,oy+oh);
@@ -10350,7 +10391,7 @@ function drawPesVerticalChrome(ctx,o,topH,botY){
     ctx.fillText(dateTxt,W/2,oy+148);
   }
   ctx.restore();
-  /* v28-72 animasi informasi DI ATAS subtitle (strip sendiri di dalam
+  /* v28-73 animasi informasi DI ATAS subtitle (strip sendiri di dalam
      video): urutan dari atas = info mengikuti voice, lalu subtitle,
      lalu panel brand/tim/jadwal. Muncul beranimasi seperti biasa
      (geser dari kiri + fade + bar merah tumbuh) tiap ganti bahasan. */
@@ -10385,7 +10426,7 @@ function drawPesVerticalChrome(ctx,o,topH,botY){
     ctx.fillText("?",0,3);ctx.restore();
   }
   ctx.restore();
-  /* v28-72 subtitle karaoke di bawah animasi informasi, di atas panel
+  /* v28-73 subtitle karaoke di bawah animasi informasi, di atas panel
      brand/tim/jadwal (strip sendiri, jeda jelas, tidak menumpuk) */
   if(state.subtitle&&o.seg&&o.seg.words&&o.seg.words.length){
     var sa=inAnim(.62);
@@ -10461,7 +10502,7 @@ function drawPesFrame(ctx,o){
      band skor di atas dan panel informasi di bawah tidak menutup
      background video. */
   var hasUpload=state.bg==="upload"&&!!state.bgMedia;
-  var topH=vert?490:0,botY=vert?H-118:H,midH=botY-topH; /* v28-72 scoreboard vertikal turun lagi (band atas 490, isi digeser turun 170); strip paling bawah hanya logo+nama liga */
+  var topH=vert?490:0,botY=vert?H-118:H,midH=botY-topH; /* v28-73 scoreboard vertikal turun lagi (band atas 490, isi digeser turun 170); strip paling bawah hanya logo+nama liga */
   ctx.fillStyle="#000000";ctx.fillRect(0,0,W,H);
   ctx.save();ctx.beginPath();ctx.rect(0,topH,W,midH);ctx.clip();
   ctx.translate(0,topH);
@@ -10539,72 +10580,89 @@ function drawPesFrame(ctx,o){
   } /* akhir animasi PES tanpa upload */
   ctx.restore();
   if(vert){drawPesVerticalChrome(ctx,o,topH,botY);return}
-  /* scorebug PES kiri atas (horizontal) */
-  var pad=vert?44:52,bugY=vert?44:36,bugH=vert?86:72;
-  ctx.save();ctx.shadowColor="rgba(0,0,0,.5)";ctx.shadowBlur=24;ctx.shadowOffsetY=8;
-  ctx.fillStyle="rgba(4,14,28,.94)";rr(ctx,pad,bugY,vert?620:660,bugH,16);ctx.fill();ctx.restore();
-  ctx.fillStyle="#e5484d";rr(ctx,pad,bugY,vert?132:124,bugH,16);ctx.fill();ctx.fillRect(pad+90,bugY,42,bugH);
-  ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="800 "+(vert?34:30)+"px Sora,sans-serif";
-  ctx.fillText("PES 21",pad+(vert?66:62),bugY+bugH/2+2);
-  drawLogoBadge(ctx,effectiveLogoImg("home"),pad+(vert?178:168),bugY+bugH/2,vert?58:50,teamCode(o.home),o.home,theme.gold);
-  ctx.fillStyle="#fff";ctx.font="800 "+(vert?36:32)+"px Sora,sans-serif";
-  ctx.fillText(teamCode(o.home),pad+(vert?252:238),bugY+bugH/2+2);
-  ctx.fillStyle="#ffc531";ctx.fillText("VS",pad+(vert?330:316),bugY+bugH/2+2);
-  ctx.fillStyle="#fff";ctx.fillText(teamCode(o.away),pad+(vert?410:394),bugY+bugH/2+2);
-  drawLogoBadge(ctx,effectiveLogoImg("away"),pad+(vert?486:466),bugY+bugH/2,vert?58:50,teamCode(o.away),o.away,theme.gold);
+  /* v28-73 bug skor kiri atas sekeluarga REKAMAN: segmented ramping
+     PES 21 merah, tim navy, skor putih teks navy, menit navy putih */
+  var pad=52,bugY=36,bugH=58;
   var minute=Math.min(90,Math.floor(o.progress*90));
-  ctx.fillStyle="rgba(255,255,255,.16)";rr(ctx,pad+(vert?532:516),bugY+12,vert?72:118,bugH-24,12);ctx.fill();
-  ctx.fillStyle="#7CFC9A";ctx.font="800 "+(vert?30:28)+"px Sora,sans-serif";
-  ctx.fillText(minute+"'",pad+(vert?568:575),bugY+bugH/2+2);
-  /* v28-57 label atas rapi, tidak menumpuk: horizontal disclaimer
-     sejajar scorebug di kanan; vertikal disclaimer satu baris rapi
-     di bawah scorebug kiri. Watermark pindah kecil ke kanan bawah. */
+  var bhs=(state.type==="hasil"&&o.d&&o.d.hs!==null&&o.d.hs!==undefined)?o.d.hs:0;
+  var bas=(state.type==="hasil"&&o.d&&o.d.as!==null&&o.d.as!==undefined)?o.d.as:0;
+  ctx.textBaseline="middle";
+  ctx.save();
+  ctx.shadowColor="rgba(0,0,0,.5)";ctx.shadowBlur=22;ctx.shadowOffsetY=8;
+  rr(ctx,pad,bugY,660,bugH,10);ctx.clip();
+  ctx.fillStyle="#e5484d";ctx.fillRect(pad,bugY,118,bugH);
+  var bg1=ctx.createLinearGradient(pad+118,bugY,pad+330,bugY);
+  bg1.addColorStop(0,"#12325e");bg1.addColorStop(1,"#0a1f3d");
+  ctx.fillStyle=bg1;ctx.fillRect(pad+118,bugY,212,bugH);
+  ctx.fillStyle="#ffffff";ctx.fillRect(pad+330,bugY,86,bugH);
+  ctx.fillStyle=bg1;ctx.fillRect(pad+416,bugY,144,bugH);
+  var bg2=ctx.createLinearGradient(pad+560,bugY,pad+660,bugY);
+  bg2.addColorStop(0,"#1b4479");bg2.addColorStop(1,"#0a1f3d");
+  ctx.fillStyle=bg2;ctx.fillRect(pad+560,bugY,100,bugH);
+  ctx.restore();
+  ctx.lineWidth=1.5;ctx.strokeStyle="rgba(212,160,23,.8)";
+  rr(ctx,pad+1,bugY+1,658,bugH-2,9);ctx.stroke();
+  ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="800 27px Sora,sans-serif";
+  ctx.fillText("PES 21",pad+59,bugY+bugH/2+1);
+  drawLogoBadge(ctx,effectiveLogoImg("home"),pad+152,bugY+bugH/2,44,teamCode(o.home),o.home,"#f0c75e");
+  ctx.fillStyle="#fff";ctx.font="800 30px Sora,sans-serif";
+  ctx.fillText(teamCode(o.home),pad+252,bugY+bugH/2+1);
+  ctx.fillStyle="#0a1f3d";ctx.fillText(bhs+" - "+bas,pad+373,bugY+bugH/2+1);
+  ctx.fillStyle="#fff";ctx.fillText(teamCode(o.away),pad+462,bugY+bugH/2+1);
+  drawLogoBadge(ctx,effectiveLogoImg("away"),pad+528,bugY+bugH/2,44,teamCode(o.away),o.away,"#f0c75e");
+  ctx.font="800 27px Sora,sans-serif";
+  ctx.fillText(minute+"'",pad+610,bugY+bugH/2+1);
+  /* disclaimer simulasi sejajar bug di kanan, pil navy garis emas */
   var dis=o.lang==="en"?"PES SIMULATION • NOT AN OFFICIAL BROADCAST":"SIMULASI PES • BUKAN SIARAN RESMI";
-  ctx.font="800 "+(vert?26:23)+"px 'Plus Jakarta Sans',sans-serif";
-  var dw=ctx.measureText(dis).width+48,dh=vert?52:50;
-  var disX=vert?pad:W-pad-dw,disY=vert?bugY+bugH+16:bugY+(bugH-dh)/2;
-  ctx.fillStyle="rgba(2,10,22,.78)";rr(ctx,disX,disY,dw,dh,dh/2);ctx.fill();
-  ctx.lineWidth=2;ctx.strokeStyle="#ffc531";rr(ctx,disX+1,disY+1,dw-2,dh-2,dh/2);ctx.stroke();
-  ctx.fillStyle="#ffc531";ctx.fillText(dis,disX+dw/2,disY+dh/2+2);
+  ctx.font="800 23px 'Plus Jakarta Sans',sans-serif";
+  var dw=ctx.measureText(dis).width+48,dh=50;
+  var disX=W-pad-dw,disY=bugY+(bugH-dh)/2;
+  ctx.fillStyle="rgba(10,31,61,.88)";rr(ctx,disX,disY,dw,dh,dh/2);ctx.fill();
+  ctx.lineWidth=2;ctx.strokeStyle="#d4a017";rr(ctx,disX+1,disY+1,dw-2,dh-2,dh/2);ctx.stroke();
+  ctx.fillStyle="#f0c75e";ctx.textAlign="center";ctx.fillText(dis,disX+dw/2,disY+dh/2+1);
+  /* tag transparan kanan bawah: teks saja tanpa panel, seperti REKAMAN */
   var wm="#RealisticSimulation&Recreation";
-  ctx.font="700 "+(vert?24:20)+"px 'Plus Jakarta Sans',sans-serif";
-  var ww=ctx.measureText(wm).width+36,wh=vert?44:38;
-  ctx.fillStyle="rgba(2,10,22,.52)";rr(ctx,W-pad-ww,H-56,ww,36,18);ctx.fill();
-  ctx.fillStyle="rgba(255,255,255,.92)";ctx.fillText(wm,W-pad-ww/2,H-37);
-  /* v28-58 watermark branding PES: nama brand terpilih, pil kecil
-     kiri bawah sejajar watermark simulasi, tidak menumpuk label atas */
+  ctx.font="700 21px 'Plus Jakarta Sans',sans-serif";
+  ctx.save();ctx.shadowColor="rgba(0,0,0,.9)";ctx.shadowBlur=8;ctx.shadowOffsetY=2;
+  ctx.fillStyle="rgba(255,255,255,.82)";ctx.textAlign="right";
+  ctx.fillText(wm,W-pad,H-30);ctx.restore();
+  /* watermark branding pil kecil kiri bawah */
   var bwm=(o.brand&&o.brand.name?o.brand.name:"Candil Pro Studio").toUpperCase();
-  ctx.font="800 "+(vert?27:24)+"px Sora,'Plus Jakarta Sans',sans-serif";
-  var bw2=ctx.measureText(bwm).width+64,bh2=vert?48:40,by2=H-58;
-  ctx.fillStyle="rgba(4,14,28,.72)";rr(ctx,pad,by2,bw2,bh2,bh2/2);ctx.fill();
-  ctx.lineWidth=2;ctx.strokeStyle="#ffc531";rr(ctx,pad+1,by2+1,bw2-2,bh2-2,bh2/2);ctx.stroke();
+  ctx.font="800 24px Sora,'Plus Jakarta Sans',sans-serif";
+  var bw2=ctx.measureText(bwm).width+64,bh2=42,by2=H-62;
+  ctx.fillStyle="rgba(10,31,61,.82)";rr(ctx,pad,by2,bw2,bh2,bh2/2);ctx.fill();
+  ctx.lineWidth=2;ctx.strokeStyle="#d4a017";rr(ctx,pad+1,by2+1,bw2-2,bh2-2,bh2/2);ctx.stroke();
   ctx.fillStyle="#e5484d";ctx.beginPath();ctx.arc(pad+26,by2+bh2/2,9,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#ffffff";ctx.textAlign="left";ctx.fillText(bwm,pad+46,by2+bh2/2+2);
+  ctx.fillStyle="#ffffff";ctx.textAlign="left";ctx.fillText(bwm,pad+46,by2+bh2/2+1);
   ctx.textAlign="center";
-  if(hasUpload)drawPesProScoreboard(ctx,o,pad,minute);
-  /* lower-third info mengikuti voice (animasi tanpa upload) */
+  /* scoreboard profesional REKAMAN selalu tampil horizontal,
+     upload maupun animasi PES bawaan */
+  drawPesProScoreboard(ctx,o,pad,minute);
+  /* info mengikuti voice: strip ramping di atas subtitle */
   var info=null;try{info=tvStageInfo(o,"")}catch(e){}
-  if(!hasUpload){
-  var lw=vert?W-88:760,lx=pad,ly=H-(vert?430:236) /* v28-62 lower-third PES turun jelas ke tepi bawah */;
-  ctx.fillStyle="rgba(4,14,28,.82)";rr(ctx,lx,ly,lw,vert?118:104,18);ctx.fill();
-  ctx.fillStyle="#e5484d";ctx.fillRect(lx,ly,8,vert?118:104);
-  ctx.textAlign="left";ctx.fillStyle="#ffc531";ctx.font="800 "+(vert?30:27)+"px 'Plus Jakarta Sans',sans-serif";
-  ctx.fillText(info?info.label:o.stageLabel,lx+30,ly+34);
-  ctx.fillStyle="#fff";fitFont(ctx,info?info.detail:(o.home+" vs "+o.away),lw-60,"700",vert?34:31,20,"'Plus Jakarta Sans',sans-serif");
-  ctx.fillText(info?info.detail:(o.home+" vs "+o.away),lx+30,ly+(vert?80:72),lw-60);
-  }
-  if(state.subtitle)drawSubtitle(ctx,o.seg,o.segLocal,W,H,vert,theme,o.stage,(hasUpload?H-300:H-236)-56-16); /* v28-67 subtitle di atas info/scoreboard PES, tidak menumpuk di bawah */
-  /* v28-64 paling bawah hanya logo + nama liga */
-  ctx.font="800 28px Sora,'Plus Jakarta Sans',sans-serif";
-  var lgTxt=o.league.toUpperCase(),lgW2=Math.min(760,ctx.measureText(lgTxt).width),barW=lgW2+150;
-  ctx.fillStyle="rgba(4,14,28,.88)";rr(ctx,W/2-barW/2,H-60,barW,48,24);ctx.fill();
-  ctx.lineWidth=2;ctx.strokeStyle="#ffc531";rr(ctx,W/2-barW/2+1,H-59,barW-2,46,23);ctx.stroke();
-  drawLogoBadge(ctx,effectiveLogoImg("comp"),W/2-lgW2/2-32,H-36,40,teamCode(o.league),o.league,"#ffc531");
-  ctx.fillStyle="#ffc531";ctx.textAlign="center";
-  fitFont(ctx,lgTxt,760,"800",28,18,"Sora,'Plus Jakarta Sans',sans-serif");
-  ctx.fillText(lgTxt,W/2+24,H-34);
+  var segStart=(o.seg&&o.seg.start)||0;
+  var ia=easeOut((o.t-segStart-(segStart<0.01?.62:0))/.45);
+  var subOn=!!(state.subtitle&&o.seg&&o.seg.words&&o.seg.words.length);
+  var stripTop=H-146-42-8; /* strip liga+tanggal scoreboard */
+  var subY=stripTop-16-56,infoH=78,infoY=(subOn?subY:stripTop-16)-14-infoH;
+  ctx.save();ctx.globalAlpha=ia;ctx.translate(-(1-ia)*36,(1-ia)*12);
+  ctx.shadowColor="rgba(0,0,0,.5)";ctx.shadowBlur=20;ctx.shadowOffsetY=6;
+  ctx.fillStyle="rgba(10,31,61,.88)";rr(ctx,W/2-560,infoY,1120,infoH,12);ctx.fill();
+  ctx.shadowColor="transparent";
+  ctx.lineWidth=1.5;ctx.strokeStyle="rgba(212,160,23,.7)";
+  rr(ctx,W/2-559,infoY+1,1118,infoH-2,11);ctx.stroke();
+  ctx.fillStyle="#e5484d";ctx.fillRect(W/2-560,infoY+12,7,(infoH-24)*ia);
+  ctx.textAlign="left";ctx.fillStyle="#f0c75e";
+  ctx.font="800 24px 'Plus Jakarta Sans',sans-serif";
+  ctx.fillText(info?info.label:o.stageLabel,W/2-560+28,infoY+24);
+  ctx.fillStyle="#ffffff";
+  fitFont(ctx,info?info.detail:(o.home+" vs "+o.away),1120-56,"700",31,20,"'Plus Jakarta Sans',sans-serif");
+  ctx.fillText(info?info.detail:(o.home+" vs "+o.away),W/2-560+28,infoY+56);
+  ctx.restore();
+  if(state.subtitle)drawSubtitle(ctx,o.seg,o.segLocal,W,H,vert,theme,o.stage,subY);
+  /* progress tipis paling bawah */
   ctx.fillStyle="rgba(255,255,255,.25)";rr(ctx,pad,H-12,W-pad*2,6,3);ctx.fill();
-  ctx.fillStyle="#ffc531";if(o.progress>0){rr(ctx,pad,H-12,Math.max(10,(W-pad*2)*o.progress),6,3);ctx.fill()}
+  ctx.fillStyle="#d4a017";if(o.progress>0){rr(ctx,pad,H-12,Math.max(10,(W-pad*2)*o.progress),6,3);ctx.fill()}
 }
 
 function drawVideoFrame(t,targetCanvas){
