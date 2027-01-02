@@ -1046,7 +1046,7 @@ body.obs-only .tc-nav,body.scene-only .tc-nav{display:none!important}@media prin
       <div class="ball" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7l3 2.2-1.1 3.6h-3.8L9 9.2 12 7z" fill="currentColor" stroke="none"/><path d="M12 3v4M20.5 9.5L15 9.2M17 19.5l-3.1-6.7M7 19.5l3.1-6.7M3.5 9.5L9 9.2"/></svg>
       </div>
-      <div><b>Karyawan Konten Bola <span class="version-badge">v28-52</span></b><span>Candil Pro Studio • Tigoals • Score808</span></div>
+      <div><b>Karyawan Konten Bola <span class="version-badge">v28-53</span></b><span>Candil Pro Studio • Tigoals • Score808</span></div>
     </div>
     <nav class="main-nav" aria-label="Halaman utama">
       <button type="button" id="navBuat" class="active" aria-current="page">Buat Video</button>
@@ -1473,9 +1473,9 @@ window.KKB_BRAND=(function(){
           </div>
           <h3>Format video</h3>
           <div class="type-grid" id="videoFormatGrid">
-            <button class="type-card" type="button" data-vformat="vertical" aria-pressed="true"><b>Vertikal 1080 × 1920</b><span>Shorts • panel data ikut suara</span></button>
-            <button class="type-card" type="button" data-vformat="horizontal" aria-pressed="false"><b>Horizontal 1920 × 1080</b><span>Panel data animasi ikut suara</span></button>
-            <button class="type-card" type="button" data-vformat="long" aria-pressed="false"><b>Long Video 1920 × 1080</b><span>&gt;3 menit • bahasan lengkap</span></button>
+            <button class="type-card" type="button" data-vformat="vertical" aria-pressed="true"><b>Vertikal HD 720 × 1280</b><span>Shorts • panel data ikut suara</span></button>
+            <button class="type-card" type="button" data-vformat="horizontal" aria-pressed="false"><b>Horizontal HD 1280 × 720</b><span>Panel data animasi ikut suara</span></button>
+            <button class="type-card" type="button" data-vformat="long" aria-pressed="false"><b>Long Video HD 1280 × 720</b><span>&gt;3 menit • bahasan lengkap</span></button>
           </div>
           <p class="hint" style="margin:10px 0 0">Long: render ±4 menit • jangan tutup tab.</p>
           <h3>Tampilan scoreboard</h3>
@@ -2017,7 +2017,7 @@ window.KKB_BRAND=(function(){
 <div class="img-toast" id="img-toast" role="status" aria-live="polite"></div>
 </main>
 
-<footer>Karyawan Konten Bola <span class="version-badge">v28-52</span> • Bukan siaran pertandingan.</footer>
+<footer>Karyawan Konten Bola <span class="version-badge">v28-53</span> • Bukan siaran pertandingan.</footer>
 
 <!-- modal riwayat -->
 <div class="modal-back" id="historyModal" role="dialog" aria-modal="true" aria-label="Riwayat proyek">
@@ -2905,7 +2905,7 @@ function matchDayKey(m){
   return m._date||"";
 }
 var loadMatchesToken=0;
-/* v28-52: pilihan sumber jadwal — ★ Utama (merge/schedules
+/* v28-53: pilihan sumber jadwal — ★ Utama (merge/schedules
    d=idn.score808pro.st, diutamakan, default) atau Semua Jadwal
    (score/schedules, semua laga tetap ada, laga merge bertanda ★).
    Field video/server/stream/channel dari merge tidak pernah dibawa. */
@@ -4033,7 +4033,7 @@ function writeScript(){
 }
 
 /* ---------- suara: utama pria/wanita (terbukti jalan) + tambahan Edge TTS ---------- */
-var APP_VERSION="v28-52";
+var APP_VERSION="v28-53";
 var MAIN_VOICES=[
   {id:"backup-en_us_006",label:"Pria — English",lang:"en-US",gender:"pria",backupVoice:"en_us_006",provider:"backup",desc:"Utama • English • global"},
   {id:"backup-en_us_001",label:"Wanita — English",lang:"en-US",gender:"wanita",backupVoice:"en_us_001",provider:"backup",desc:"Utama • English • global"}
@@ -10917,6 +10917,240 @@ function webmMime(withAudio){
   for(var i=0;i<c.length;i++){try{if(MediaRecorder.isTypeSupported(c[i]))return c[i]}catch(e){}}
   return null;
 }
+/* ===== v28-53 render OFFLINE anti patah (WebCodecs) =====
+   Akar patah-patah hasil download: MediaRecorder menangkap canvas secara
+   realtime, jadi setiap jank main-thread/encoder langsung jadi frame
+   hilang/dobel di file. Jalur ini menggambar frame satu per satu dan
+   meng-encode dengan timestamp tetap tepat 30fps (frame ke-i selalu di
+   i/30 detik), audio di-mix offline dan di-encode AAC sample-akurat,
+   lalu di-mux MP4 faststart sendiri. Hasil: interval frame konstan,
+   tidak tergantung kecepatan perangkat; render juga bisa lebih cepat
+   dari durasi video dan tanpa suara di browser. Background video upload
+   tetap jalur realtime (frame-nya harus diputar), begitu juga browser
+   tanpa WebCodecs — dan kegagalan apa pun jatuh ke jalur lama. */
+function mp4Box(type,payload){
+  var out=new Uint8Array(8+payload.length),dv=new DataView(out.buffer);
+  dv.setUint32(0,out.length);out.set([type.charCodeAt(0),type.charCodeAt(1),type.charCodeAt(2),type.charCodeAt(3)],4);
+  out.set(payload,8);return out;
+}
+function mp4Cat(parts){var n=0,i;for(i=0;i<parts.length;i++)n+=parts[i].length;
+  var out=new Uint8Array(n),o=0;for(i=0;i<parts.length;i++){out.set(parts[i],o);o+=parts[i].length}return out}
+function mp4U32(){var a=new Uint8Array(arguments.length*4),dv=new DataView(a.buffer);
+  for(var i=0;i<arguments.length;i++)dv.setUint32(i*4,arguments[i]>>>0);return a}
+function mp4U16(){var a=new Uint8Array(arguments.length*2),dv=new DataView(a.buffer);
+  for(var i=0;i<arguments.length;i++)dv.setUint16(i*2,arguments[i]&0xffff);return a}
+function mp4Full(verFlags){return mp4U32(verFlags||0)}
+function mp4Matrix(){return mp4U32(0x00010000,0,0,0,0x00010000,0,0,0,0x40000000)}
+function mp4Desc(tag,payload){
+  var len=payload.length,head;
+  if(len<128)head=new Uint8Array([tag,len]);
+  else head=new Uint8Array([tag,0x80|(len>>7),len&0x7f]);
+  return mp4Cat([head,payload]);
+}
+function mp4Mux(o){
+  /* o: {width,height,avcC,video:[{data,key}],fps,audio:{asc,samples:[Uint8Array],rate,channels}|null} */
+  var vTs=30000,vDur=Math.round(vTs/o.fps),aTs=o.audio?o.audio.rate:48000;
+  var vTotal=o.video.length*vDur,aTotal=o.audio?o.audio.samples.length*1024:0;
+  var durMs=Math.round(Math.max(vTotal/vTs,o.audio?aTotal/aTs:0)*1000);
+  function mvhd(){return mp4Box("mvhd",mp4Cat([mp4Full(),mp4U32(0,0,1000,durMs,0x00010000),
+    mp4U16(0x0100,0),mp4U32(0,0),mp4Matrix(),mp4U32(0,0,0,0,0,0),
+    mp4U32(o.audio?3:2)]))}
+  function tkhd(id,w,h,trackDurMs){return mp4Box("tkhd",mp4Cat([mp4Full(7),mp4U32(0,0,id,0,trackDurMs),
+    mp4U32(0,0),mp4U16(0,0,0,0),mp4Matrix(),mp4U32(Math.round(w*65536),Math.round(h*65536))]))}
+  function mdhd(ts,total){return mp4Box("mdhd",mp4Cat([mp4Full(),mp4U32(0,0,ts,total),mp4U16(0x55c4,0)]))}
+  function hdlr(type,name){var nm=[];for(var i=0;i<name.length;i++)nm.push(name.charCodeAt(i));nm.push(0);
+    return mp4Box("hdlr",mp4Cat([mp4Full(),mp4U32(0),new Uint8Array([type.charCodeAt(0),type.charCodeAt(1),type.charCodeAt(2),type.charCodeAt(3)]),
+      mp4U32(0,0,0),new Uint8Array(nm)]))}
+  function dinf(){return mp4Box("dinf",mp4Box("dref",mp4Cat([mp4Full(),mp4U32(1),
+    mp4Box("url ",mp4Full(1))])))}
+  function stts(count,delta){return mp4Box("stts",mp4Cat([mp4Full(),mp4U32(1,count,delta)]))}
+  function stsc(count){return mp4Box("stsc",mp4Cat([mp4Full(),mp4U32(1,1,1,1)]))}
+  function stsz(sizes){var p=[mp4Full(),mp4U32(0,sizes.length)];
+    for(var i=0;i<sizes.length;i++)p.push(mp4U32(sizes[i]));return mp4Box("stsz",mp4Cat(p))}
+  function stco(offsets){var p=[mp4Full(),mp4U32(offsets.length)];
+    for(var i=0;i<offsets.length;i++)p.push(mp4U32(offsets[i]));return mp4Box("stco",mp4Cat(p))}
+  function stss(keys){if(!keys.length)return new Uint8Array(0);
+    var p=[mp4Full(),mp4U32(keys.length)];
+    for(var i=0;i<keys.length;i++)p.push(mp4U32(keys[i]));return mp4Box("stss",mp4Cat(p))}
+  function avc1(){var name=new Uint8Array(32);
+    return mp4Box("avc1",mp4Cat([new Uint8Array(6),mp4U16(1),mp4U16(0,0),mp4U32(0,0,0),
+      mp4U16(o.width,o.height),mp4U32(0x00480000,0x00480000,0),mp4U16(1),name,
+      mp4U16(0x0018),mp4U16(0xffff),mp4Box("avcC",o.avcC)]))}
+  function mp4a(){var asc=o.audio.asc;
+    var esds=mp4Box("esds",mp4Cat([mp4Full(),mp4Desc(3,mp4Cat([mp4U16(2),new Uint8Array([0]),
+      mp4Desc(4,mp4Cat([new Uint8Array([0x40,0x15]),new Uint8Array(3),
+        mp4U32(0,128000,128000),mp4Desc(5,asc)])),
+      mp4Desc(6,new Uint8Array([2]))]))]));
+    return mp4Box("mp4a",mp4Cat([new Uint8Array(6),mp4U16(1),mp4U32(0,0),
+      mp4U16(o.audio.channels,16),mp4U16(0,0),mp4U32(o.audio.rate*65536),esds]))}
+  function stbl(entry,sizes,offsets,keys,count,delta){
+    return mp4Box("stbl",mp4Cat([mp4Box("stsd",mp4Cat([mp4Full(),mp4U32(1),entry])),
+      stts(count,delta),stss(keys),stsc(count),stsz(sizes),stco(offsets)]))}
+  function trak(id,w,h,ts,total,handler,name,mediaHeader,entry,sizes,offsets,keys,count,delta){
+    return mp4Box("trak",mp4Cat([tkhd(id,w,h,Math.round(total/ts*1000)),
+      mp4Box("mdia",mp4Cat([mdhd(ts,total),hdlr(handler,name),
+        mp4Box("minf",mp4Cat([mediaHeader,dinf(),stbl(entry,sizes,offsets,keys,count,delta)]))]))]))}
+  var vSizes=o.video.map(function(s){return s.data.length});
+  var vKeys=[];o.video.forEach(function(s,i){if(s.key)vKeys.push(i+1)});
+  var aSizes=o.audio?o.audio.samples.map(function(s){return s.length}):[];
+  var ftyp=mp4Box("ftyp",mp4Cat([new Uint8Array([105,115,111,109]),mp4U32(512),
+    new Uint8Array([105,115,111,109,105,115,111,50,97,118,99,49,109,112,52,49])]));
+  function buildMoov(vOff,aOff){
+    var parts=[mvhd(),
+      trak(1,o.width,o.height,vTs,vTotal,"vide","VideoHandler",
+        mp4Box("vmhd",mp4Cat([mp4Full(1),mp4U16(0,0,0,0)])),
+        avc1(),vSizes,vOff,vKeys,o.video.length,vDur)];
+    if(o.audio)parts.push(trak(2,0,0,aTs,aTotal,"soun","SoundHandler",
+      mp4Box("smhd",mp4Cat([mp4Full(),mp4U16(0,0)])),
+      mp4a(),aSizes,aOff,[],o.audio.samples.length,1024));
+    return mp4Box("moov",mp4Cat(parts));
+  }
+  var zeroV=o.video.map(function(){return 0}),zeroA=aSizes.map(function(){return 0});
+  var moovLen=buildMoov(zeroV,zeroA).length;
+  var pos=ftyp.length+moovLen+8,vOff=[],aOff=[],i;
+  for(i=0;i<vSizes.length;i++){vOff.push(pos);pos+=vSizes[i]}
+  for(i=0;i<aSizes.length;i++){aOff.push(pos);pos+=aSizes[i]}
+  var moov=buildMoov(vOff,aOff);
+  var mdatParts=[];o.video.forEach(function(s){mdatParts.push(s.data)});
+  if(o.audio)o.audio.samples.forEach(function(s){mdatParts.push(s)});
+  return new Blob([ftyp,moov,mp4Box("mdat",mp4Cat(mdatParts))],{type:"video/mp4"});
+}
+function offlineSupported(){
+  return typeof VideoEncoder!=="undefined"&&typeof VideoFrame!=="undefined"&&
+    typeof AudioEncoder!=="undefined"&&typeof AudioData!=="undefined"&&
+    typeof OfflineAudioContext!=="undefined";
+}
+async function mixAudioOffline(buffer,hasMusic,dur){
+  var rate=48000,oc=new OfflineAudioContext(2,Math.ceil(dur*rate),rate);
+  if(buffer){var src=oc.createBufferSource();src.buffer=buffer;src.connect(oc.destination);src.start(0)}
+  if(state.music==="upload"&&state.uploadedMusic&&state.uploadedMusic.buffer){
+    var m=oc.createBufferSource();m.buffer=state.uploadedMusic.buffer;m.loop=true;
+    var g=oc.createGain(),vol=parseFloat($("musicVol").value);
+    g.gain.setValueAtTime(vol,0);
+    g.gain.setValueAtTime(vol,Math.max(0,dur-1.6));
+    g.gain.linearRampToValueAtTime(0,dur);
+    m.connect(g);g.connect(oc.destination);m.start(0);
+  }else if(hasMusic){
+    scheduleBuiltInMusic(oc,[oc.destination],dur,parseFloat($("musicVol").value),0);
+  }
+  return oc.startRendering();
+}
+async function encodeAac(mixed){
+  var rate=mixed.sampleRate,ch=2,samples=[],asc=null,err=null;
+  var enc=new AudioEncoder({
+    output:function(chunk,meta){
+      if(meta&&meta.decoderConfig&&meta.decoderConfig.description&&!asc)
+        asc=new Uint8Array(meta.decoderConfig.description);
+      var b=new Uint8Array(chunk.byteLength);chunk.copyTo(b);samples.push(b);
+    },
+    error:function(e){err=e}
+  });
+  enc.configure({codec:"mp4a.40.2",sampleRate:rate,numberOfChannels:ch,bitrate:128000});
+  var L=mixed.getChannelData(0),R=mixed.numberOfChannels>1?mixed.getChannelData(1):L;
+  var total=L.length,frame=1024;
+  for(var off=0;off<total;off+=frame){
+    var n=Math.min(frame,total-off),data=new Float32Array(n*ch);
+    for(var i=0;i<n;i++){data[i*ch]=L[off+i];data[i*ch+1]=R[off+i]}
+    var ad=new AudioData({format:"f32",sampleRate:rate,numberOfFrames:n,
+      numberOfChannels:ch,timestamp:Math.round(off/rate*1e6),data:data});
+    enc.encode(ad);ad.close();
+    if(enc.encodeQueueSize>16)await new Promise(function(r){setTimeout(r,0)});
+    if(err)throw err;
+  }
+  await enc.flush();enc.close();
+  if(err)throw err;
+  if(!asc||!samples.length)throw new Error("encode AAC kosong");
+  return {asc:asc,samples:samples,rate:rate,channels:ch};
+}
+async function renderOffline(buffer,voiceLabel,onDone,opts,dur,d,pkg,hasMusic){
+  var canvas=$("videoCanvas"),vertR=state.vformat==="vertical",fps=30;
+  state.vRendering=true;state.vCancel=false;state.renderDur=dur;state.renderFps=fps;
+  state.renderScale=2/3;
+  canvas.width=Math.round((vertR?1080:1920)*state.renderScale);
+  canvas.height=Math.round((vertR?1920:1080)*state.renderScale);
+  drawVideoFrame(1.2);
+  var bt0=performance.now();
+  for(var bi=0;bi<6;bi++)drawVideoFrame(1.6+bi*0.41);
+  if((performance.now()-bt0)/6>20)state.renderScale=1/2;
+  var W=Math.round((vertR?1080:1920)*state.renderScale),
+      H=Math.round((vertR?1920:1080)*state.renderScale);
+  W-=W%2;H-=H%2;canvas.width=W;canvas.height=H;
+  var codecs=["avc1.640028","avc1.4D4028","avc1.42E01F"],cfg=null;
+  for(var ci=0;ci<codecs.length&&!cfg;ci++){
+    var c={codec:codecs[ci],width:W,height:H,bitrate:vertR?4500000:5000000,
+      framerate:fps,hardwareAcceleration:"prefer-hardware",latencyMode:"realtime",
+      avc:{format:"avc"}};
+    try{var sup=await VideoEncoder.isConfigSupported(c);if(sup.supported)cfg=c}catch(e){}
+  }
+  if(!cfg)throw new Error("encoder H.264 tidak didukung");
+  $("btnMakeVideo").disabled=true;$("btnMakeVideo").textContent="Merender video bersuara…";
+  $("btnCancelRender").hidden=false;$("videoResultCard").hidden=true;
+  $("videoStatus").textContent="Merender cepat anti patah "+W+"×"+H+" 30fps…";
+  var audio=null;
+  if(buffer||hasMusic)audio=await encodeAac(await mixAudioOffline(buffer,hasMusic,dur));
+  var samples=[],avcC=null,encErr=null;
+  var enc=new VideoEncoder({
+    output:function(chunk,meta){
+      if(meta&&meta.decoderConfig&&meta.decoderConfig.description&&!avcC)
+        avcC=new Uint8Array(meta.decoderConfig.description);
+      var b=new Uint8Array(chunk.byteLength);chunk.copyTo(b);
+      samples.push({data:b,key:chunk.type==="key"});
+    },
+    error:function(e){encErr=e}
+  });
+  enc.configure(cfg);
+  var total=Math.max(1,Math.round(dur*fps)),thumb="",lastStatus=0;
+  try{canvas.style.visibility="hidden"}catch(e){}
+  for(var i=0;i<total;i++){
+    if(state.vCancel)throw new Error("render dibatalkan");
+    if(encErr)throw encErr;
+    var t=i/fps;
+    drawVideoFrame(Math.min(t,dur));
+    if(!thumb&&t>=Math.min(2.2,dur*0.25))thumb=captureThumb(canvas);
+    var vf=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/fps),
+      duration:Math.round(1e6/fps)});
+    enc.encode(vf,{keyFrame:i%60===0});vf.close();
+    while(enc.encodeQueueSize>10){
+      await new Promise(function(r){setTimeout(r,1)});
+      if(encErr)throw encErr;
+      if(state.vCancel)throw new Error("render dibatalkan");
+    }
+    var now=performance.now();
+    if(now-lastStatus>300){
+      lastStatus=now;
+      var pct=Math.round(i/total*100);
+      $("renderBar").style.width=pct+"%";
+      $("videoStatus").textContent="Merender cepat anti patah: "+pct+"% ("+
+        Math.ceil(t)+" dari "+Math.ceil(dur)+" detik) "+W+"×"+H+" 30fps. "+
+        "Tanpa suara di browser, file hasil tetap bersuara. Jangan tutup tab ini.";
+      if(state.queueRunning&&state.queueCtx){
+        queueStage("merender "+pct+"%…");
+        $("queueBar").style.width=Math.round(((state.queueCtx.idx-1)+0.3+0.7*i/total)/state.queueCtx.total*100)+"%";
+      }
+      await new Promise(function(r){setTimeout(r,0)});
+    }
+  }
+  await enc.flush();enc.close();
+  try{canvas.style.visibility=""}catch(e){}
+  if(encErr)throw encErr;
+  if(!avcC||samples.length<total*0.9)throw new Error("encode video tidak lengkap");
+  var blob=mp4Mux({width:W,height:H,avcC:avcC,video:samples,fps:fps,audio:audio});
+  if(blob.size<30000)throw new Error("file hasil terlalu kecil");
+  var fileName=videoFileName(d,"mp4");
+  state.vRendering=false;state.renderDur=0;state.renderScale=1;state.renderBgSeg=null;
+  $("btnCancelRender").hidden=true;resetMakeButton();
+  $("renderBar").style.width="100%";
+  drawVideoFrame(1.4);
+  showVideoResult(blob,fileName,"mp4",dur,voiceLabel,opts);
+  await saveToGallery({blob:blob,fileName:fileName,mime:blob.type,thumb:thumb,
+    title:galleryTitle({fileName:fileName}),league:cleanLeague(d.league,state.lang),
+    format:state.vformat,duration:dur,voice:voiceLabel,createdAt:Date.now(),lang:state.lang,
+    kickoffAt:d.parts?window.KKB_KICKOFF.epochWib(d.parts.y,d.parts.m-1,d.parts.d,d.parts.hh,d.parts.mm):0,
+    autoGen:opts.autoGen||"",autoDeleteAt:opts.autoDeleteAt||0,pkg:pkg,
+    styleName:styleCfg().name,bgName:bgCfg().name,musicName:musicCfg().name,
+    subtitle:state.subtitle,outro:state.outro});
+  if(onDone)onDone(null,{fileName:fileName});
+}
 function renderWithAudio(buffer,voiceLabel,retryMime,onDone,opts){
   opts=opts||{};
   var pkg=null;try{pkg=buildPackageData()}catch(e){}
@@ -10949,6 +11183,25 @@ function renderWithAudio(buffer,voiceLabel,retryMime,onDone,opts){
     if(state.queueRunning)queueStage("background mulai "+fmtClock(bgSeg.start)+
       " (detik "+Math.round(bgSeg.start)+"), menyiapkan render…");
   }
+  /* v28-53: jalur OFFLINE anti patah didahulukan (kecuali background
+     video upload yang harus diputar realtime). Gagal -> jalur lama. */
+  if(!retryMime&&!opts.offlineTried&&offlineSupported()&&
+     !(state.bg==="upload"&&state.bgMedia&&state.bgMedia.type==="video")){
+    opts.offlineTried=true;
+    renderOffline(buffer,voiceLabel,onDone,opts,dur,d,pkg,hasMusic).catch(function(e){
+      try{canvas.style.visibility=""}catch(x){}
+      state.vRendering=false;state.renderDur=0;state.renderScale=1;
+      $("btnCancelRender").hidden=true;resetMakeButton();
+      if(state.vCancel||(e&&e.message==="render dibatalkan")){
+        $("renderBar").style.width="0%";
+        $("videoStatus").textContent="Render dibatalkan. Tidak ada file yang dibuat.";
+        drawVideoFrame(1.4);if(onDone)onDone(new Error("render dibatalkan"));return;
+      }
+      $("videoStatus").textContent="Render cepat tidak jalan di browser ini, memakai render biasa…";
+      renderWithAudio(buffer,voiceLabel,null,onDone,opts);
+    });
+    return;
+  }
   /* Beban render adaptif (v28-17): ukur biaya gambar satu frame; bila
      perangkat berat atau background video >1080p, render 720p agar
      hasil mulus 30fps (tetap tajam untuk Shorts/Reels/YouTube). */
@@ -10969,7 +11222,7 @@ function renderWithAudio(buffer,voiceLabel,retryMime,onDone,opts){
     var bAvg=(performance.now()-bt0)/8;
     var heavyBg=state.bg==="upload"&&state.bgMedia&&state.bgMedia.type==="video"&&
       (state.bgMedia.video.videoWidth>1920||state.bgMedia.video.videoHeight>1920);
-    if(bAvg>14||heavyBg)state.renderScale=1/2;
+    if(bAvg>9||heavyBg)state.renderScale=1/2;
     opts.renderScale=state.renderScale;
   }
   var scaleTxt=state.renderScale<1
@@ -11023,7 +11276,7 @@ function renderWithAudio(buffer,voiceLabel,retryMime,onDone,opts){
       /* Long Video bitrate sedikit lebih hemat agar file 3,5-4 menit
          tidak terlalu besar di memori HP, tetap tajam untuk YouTube */
       videoBitsPerSecond:longFmt?(state.renderScale<1?3500000:5000000)
-        :(state.renderScale<2/3?3500000:(vertR?5000000:5500000)),
+        :(state.renderScale<2/3?3000000:(vertR?4000000:4500000)),
       audioBitsPerSecond:128000});
   }catch(e){
     $("videoStatus").textContent="Render gagal dimulai: "+e.message;
@@ -12467,7 +12720,7 @@ function isIndonesiaLiga1League(lg){
 
 /* ---------- muat jadwal multi hari ---------- */
 var loadToken=0;
-/* v28-52: sumber jadwal gambar sama dengan video — ★ Utama
+/* v28-53: sumber jadwal gambar sama dengan video — ★ Utama
    (merge/schedules d=idn.score808pro.st, default) / Semua Jadwal. */
 var sourceMode="utama";
 function fetchMergeUtama(){
