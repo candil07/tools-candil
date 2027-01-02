@@ -59,6 +59,10 @@ button,select,input[type="date"],input[type="datetime-local"],input[type="search
 .btn.gold{background:var(--gold);color:#241a02}
 .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
 .btn.red{background:#fff;border:1px solid #f0c4c6;color:var(--red)}
+.btn.rec{background:#d90429;color:#fff}
+.btn.rec.on{animation:pulse 1s infinite}
+#recStatus{font-size:13px;font-weight:800;color:var(--red)}
+#recDownload{font-weight:800;color:var(--green2)}
 .btn.small{padding:8px 13px;font-size:13px;border-radius:9px;min-height:38px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .rowbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -524,6 +528,11 @@ body.obs-only .tc-nav,body.scene-only .tc-nav{display:none!important}@media prin
         <button class="btn gold" id="btnFull" type="button">Fullscreen Scene</button>
         <button class="btn ghost" id="btnSceneRefresh" type="button">Refresh Skor</button>
         <button class="btn gold" id="btnCopyObs" type="button">Salin Link Fullscreen OBS</button>
+        <button class="btn ghost" id="btnCopyRec" type="button">Salin Link Versi Rekaman</button>
+        <select id="recDur" aria-label="Durasi rekaman scene"><option value="0">Rekam: Manual</option><option value="30">30 detik</option><option value="60" selected>1 menit</option><option value="120">2 menit</option><option value="300">5 menit</option><option value="600">10 menit</option></select>
+        <button class="btn rec" id="btnRecord" type="button">● Rekam Scene</button>
+        <span id="recStatus" aria-live="polite"></span>
+        <a id="recDownload" href="#" download hidden>Download Rekaman</a>
       </div>
       <div class="obsbar">
         <label><input type="checkbox" id="voiceOn" checked> Voice 5 menit sebelum kick-off</label>
@@ -570,7 +579,7 @@ body.obs-only .tc-nav,body.scene-only .tc-nav{display:none!important}@media prin
           </div>
         </div>
       </div>
-      <p class="sub scene-note" style="margin-top:12px">Salin link OBS untuk fullscreen. Voice otomatis 5 menit sebelum kick-off. Upload background video PES looping bersuara menggantikan background polos.</p>
+      <p class="sub scene-note" style="margin-top:12px">Salin link OBS untuk fullscreen, atau pakai <b>Versi Rekaman</b>: tekan ● Rekam Scene → pilih <b>Tab ini</b> → centang <b>Share tab audio</b> agar suara video/backsound ikut terekam → scene fullscreen dan hasil rekaman otomatis terdownload saat berhenti. Voice otomatis 5 menit sebelum kick-off. Upload background video PES looping bersuara menggantikan background polos.</p>
     </div>
   </section>
 
@@ -1148,15 +1157,75 @@ window.addEventListener("resize",fitStage);
 
 
 /* ===== OBS fullscreen + voice + backsound + notifikasi data ===== */
-function obsLink(it){
+function obsLink(it,record){
   var u=new URL(location.href); u.search="";
-  u.searchParams.set("obs","1"); if(it&&it.matchId) u.searchParams.set("match",it.matchId);
+  u.searchParams.set(record?"record":"obs","1"); if(it&&it.matchId) u.searchParams.set("match",it.matchId);
   if(it){ u.searchParams.set("h",it.home);u.searchParams.set("a",it.away);u.searchParams.set("l",it.league||"");
     u.searchParams.set("ko",it.kickoff);u.searchParams.set("hl",it.homeLogo||"");u.searchParams.set("al",it.awayLogo||"");
     u.searchParams.set("ll",it.leagueLogo||"");u.searchParams.set("lang",it.lang||"id");u.searchParams.set("mode",it.mode||"preview"); }
   return u.toString();
 }
 $("btnCopyObs").onclick=function(){ var it=sceneItem(); if(!it){toast("Pilih pertandingan dulu");return;} copyText(obsLink(it),"Link Fullscreen OBS tersalin"); };
+$("btnCopyRec").onclick=function(){ var it=sceneItem(); if(!it){toast("Pilih pertandingan dulu");return;} copyText(obsLink(it,true),"Link Versi Rekaman tersalin"); };
+/* ===== Versi Rekaman Scene: rekam tab scene jadi file video ===== */
+var recStream=null,recorder=null,recChunks=[],recTimer=null,recStart=0,recUrl=null;
+function recSlug(t){return String(t||"scene").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,70)||"scene";}
+function recMime(){var list=["video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+  for(var i=0;i<list.length;i++){try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(list[i]))return list[i];}catch(e){}} return "";}
+function recStop(){ if(recorder&&recorder.state!=="inactive"){try{recorder.stop();}catch(e){}}
+  else if(recStream){recStream.getTracks().forEach(function(t){t.stop();});recStream=null;} }
+function recTick(){ var el=$("recStatus"); if(!el||!recStart)return;
+  var sec=Math.floor((Date.now()-recStart)/1000),mm=String(Math.floor(sec/60)).padStart(2,"0"),ss=String(sec%60).padStart(2,"0");
+  var mb=recChunks.reduce(function(a,c){return a+c.size;},0)/1048576;
+  el.textContent="● Merekam "+mm+":"+ss+" • "+mb.toFixed(1)+" MB"; }
+async function recStart(){
+  if(recorder&&recorder.state!=="inactive"){recStop();return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia||!window.MediaRecorder){
+    toast("Browser ini tidak mendukung rekam scene — pakai Chrome/Edge di PC");return;}
+  var it=sceneItem(); if(!it){toast("Pilih pertandingan dulu");return;}
+  toast("Pilih Tab ini, centang Share tab audio");
+  var stream=null;
+  var opts={video:{frameRate:{ideal:30,max:30},width:{ideal:1920},height:{ideal:1080}},
+    audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},
+    preferCurrentTab:true,selfBrowserSurface:"include",surfaceSwitching:"include",systemAudio:"include"};
+  try{ stream=await navigator.mediaDevices.getDisplayMedia(opts); }
+  catch(e){ if(e&&e.name==="NotAllowedError"){toast("Rekaman dibatalkan");return;}
+    try{ stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:true}); }
+    catch(e2){ toast("Rekam scene ditolak browser"); return; } }
+  recStream=stream; recChunks=[];
+  var mime=recMime();
+  try{ recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:12000000,audioBitsPerSecond:192000}:{videoBitsPerSecond:12000000}); }
+  catch(e){ recorder=new MediaRecorder(stream); }
+  var ext=(recorder.mimeType||mime).indexOf("mp4")>=0?"mp4":"webm";
+  var fname="rekaman-scene-"+recSlug(it.home+"-vs-"+it.away)+"-"+recSlug(it.league)+"."+ext;
+  recorder.ondataavailable=function(e){if(e.data&&e.data.size)recChunks.push(e.data);};
+  recorder.onstop=function(){
+    clearInterval(recTimer); recTimer=null;
+    if(recStream){recStream.getTracks().forEach(function(t){t.stop();});recStream=null;}
+    var btn=$("btnRecord"); btn.textContent="● Rekam Scene"; btn.classList.remove("on");
+    if(document.fullscreenElement)document.exitFullscreen().catch(function(){});
+    if(!recChunks.length){$("recStatus").textContent="Rekaman kosong";return;}
+    var blob=new Blob(recChunks,{type:recorder.mimeType||mime||"video/webm"});
+    if(recUrl)URL.revokeObjectURL(recUrl);
+    recUrl=URL.createObjectURL(blob);
+    var a=$("recDownload"); a.href=recUrl; a.download=fname; a.hidden=false;
+    a.textContent="Download Rekaman ("+(blob.size/1048576).toFixed(1)+" MB)";
+    $("recStatus").textContent="Rekaman selesai";
+    var d=document.createElement("a"); d.href=recUrl; d.download=fname; document.body.appendChild(d); d.click(); d.remove();
+    toast("Rekaman scene terdownload: "+fname);
+  };
+  stream.getVideoTracks().forEach(function(t){t.onended=function(){recStop();};});
+  recorder.start(1000); recStart=Date.now(); recTick();
+  recTimer=setInterval(recTick,500);
+  var btn=$("btnRecord"); btn.textContent="■ Stop Rekaman"; btn.classList.add("on");
+  $("recDownload").hidden=true;
+  var dur=parseInt($("recDur").value,10)||0;
+  if(dur>0)setTimeout(function(){if(recorder&&recorder.state!=="inactive")recStop();},dur*1000);
+  var st=$("stage");
+  if(st.requestFullscreen&&!document.fullscreenElement)st.requestFullscreen().catch(function(){toast("Merekam — tekan Fullscreen Scene agar bersih");});
+  toast(stream.getAudioTracks().length?"Merekam scene + suara":"Merekam scene tanpa suara — centang Share tab audio agar bersuara");
+}
+$("btnRecord").onclick=recStart;
 var spokenMarks={};
 var VOICE_T={
 id:{loc:"id-ID",t:function(it,when){return "Lima menit lagi kick-off. "+it.home+" melawan "+it.away+" di "+it.league+", "+tanggalWIB(it.kickoff)+" pukul "+jamWIB(it.kickoff)+" WIB. Tulis prediksi skor kamu di komentar, subscribe Candil Pro Studio, dan cari di Google: Tigoals Candil untuk jadwal lengkapnya.";},ko:function(it){return "Kick-off dimulai. "+it.home+" melawan "+it.away+". Tulis prediksi kamu di komentar.";}},
@@ -1267,8 +1336,10 @@ $("dateStart").value=wibDateStr(0);
 renderQueue(); renderSceneOptions(); loadSchedule();
 $("wallJam").textContent=jamDetikWIB(Date.now())+" WIB"; $("wallTgl").textContent=tanggalWIB(Date.now());
 if(params.get("scene")==="1"){ document.body.classList.add("scene-only"); switchTab("scene"); }
-if(params.get("obs")==="1"){
-  document.body.classList.add("obs-only"); switchTab("scene");
+if(params.get("obs")==="1"||params.get("record")==="1"){
+  if(params.get("obs")==="1")document.body.classList.add("obs-only");
+  switchTab("scene");
+  if(params.get("record")==="1")setTimeout(function(){toast("Versi Rekaman: tekan ● Rekam Scene, pilih Tab ini + Share tab audio");$("btnRecord").focus();},600);
   var mid=params.get("match");
   var found=queue.find(function(q){return String(q.matchId)===String(mid);});
   if(found){ sceneId=found.id; renderSceneOptions(); }
