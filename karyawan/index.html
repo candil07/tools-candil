@@ -1036,6 +1036,90 @@ body.page-gambar .toast{bottom:calc(180px + max(env(safe-area-inset-bottom,0px),
 .btn.mute-inline .mute-ico{display:grid;place-items:center}
 .btn.mute-inline .mute-ico svg{width:20px;height:20px;display:block}
 @media(max-width:560px){.mute-fab{right:12px;min-height:58px;padding:13px 18px;font-size:15.5px}}
+
+/* ===== v28-70: mobile friendly =====
+   HP: satu sticky saja (toolbar), nav halaman bisa digeser,
+   input 16px agar iOS tidak zoom otomatis, target sentuh
+   minimal 44px, tidak ada scroll menyamping, sticky bawah
+   + mute tidak menutupi isi. Desktop tidak diubah. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:clip}
+img,video,canvas,svg{max-width:100%}
+@media(max-width:760px){
+  body .tc-nav{position:static}
+  .toolbar{top:0}
+  .toolbar-in{padding:8px 10px;gap:6px}
+  .brand{gap:8px;flex:1 1 auto}
+  .brand .ball{width:34px;height:34px;flex-basis:34px;border-radius:10px}
+  .brand b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tool-btn{min-width:44px;min-height:44px;justify-content:center;padding:8px}
+  .tool-btn.keep .lbl{display:none}
+  .main-nav{order:5;width:100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .main-nav::-webkit-scrollbar{display:none}
+  .main-nav button{flex:1 0 auto;min-height:46px;padding:9px 12px;font-size:13.5px;white-space:nowrap}
+  .wrap{padding:0 10px 64px}
+  .brand-bar{padding:0 10px}
+  .brand-chip{min-height:44px}
+  .hero{margin-top:10px;padding:16px 14px;border-radius:18px}
+  .hero h1{font-size:21px}
+  .hero p{font-size:13.5px}
+  .card{padding:15px 12px;border-radius:16px;margin-bottom:12px}
+  .card h2{font-size:18px}
+  input,select,textarea{font-size:16px!important}
+  .field input,.field select,.field textarea{min-height:50px}
+  .btn{min-height:50px}
+  .btn-row .btn{flex:1 1 140px}
+  .chip,.src-tab{min-height:46px}
+  .copy-btn{min-height:44px}
+  .stepper{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+  .step-btn{min-height:52px;padding:8px 5px;align-items:center;text-align:center}
+  .step-btn b{font-size:10.5px;line-height:1.25;overflow-wrap:anywhere}
+  .match-tools{grid-template-columns:1fr 1fr;gap:8px}
+  .match-tools .field{min-width:0}
+  .match-tools>.btn{grid-column:1/-1;margin-top:0;width:100%}
+  .match-list{max-height:62dvh;-webkit-overflow-scrolling:touch}
+  .match-item{padding:6px 8px;gap:6px}
+  .match-main{gap:8px;min-height:58px}
+  .match-item .when{flex-basis:46px}
+  .match-item .when b{font-size:13.5px}
+  .match-item .teams b{font-size:13.5px}
+  .match-check{padding:12px 4px}
+  .match-check input{width:26px;height:26px}
+  .badge{padding:4px 7px;font-size:10px}
+  .multi-bar .btn{flex:1 1 130px;min-height:46px}
+  .style-grid,.music-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bg-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .type-grid,.voice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .upload-grid{grid-template-columns:1fr}
+  .upload-line input[type=file]{min-width:0;width:100%}
+  .video-stage{padding:8px;border-radius:14px}
+  .video-stage canvas,.video-stage video{max-height:56dvh}
+  textarea.script{min-height:220px}
+  .gallery-tools{grid-template-columns:1fr 1fr;gap:8px}
+  .done-tools,.done-tools.four{grid-template-columns:1fr 1fr}
+  .g-actions .btn,#pageGambar .img-gactions .img-btn{min-height:46px}
+  .modal{max-height:92dvh;padding:18px 14px calc(18px + env(safe-area-inset-bottom,0px))}
+  .pkg-modal{max-height:96dvh}
+  .pkg-modal .img-capcopy{min-width:0;flex:1}
+  .video-stickybar{padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .video-stickybar button{min-height:52px;font-size:15px;padding:10px 12px;white-space:normal;line-height:1.25}
+  body.has-video-sticky{padding-bottom:84px}
+  .mute-fab{right:10px;min-height:48px;padding:10px 14px;font-size:13px;gap:7px;max-width:calc(100vw - 20px)}
+  .mute-fab .mute-ico svg{width:21px;height:21px}
+  body.has-video-sticky .mute-fab{bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.page-gambar .mute-fab{bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .toast{width:calc(100vw - 24px);border-radius:16px}
+  #pageGambar .img-wrap{padding:10px 10px 150px}
+  #pageGambar .img-stickybar{padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #pageGambar .img-stickybar .img-btn{min-height:52px}
+  footer{padding-bottom:96px}
+}
+@media(max-width:400px){
+  .bg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gallery-item{grid-template-columns:104px minmax(0,1fr)}
+  .match-logos .logo-sm{width:28px;height:28px}
+  .brand b{font-size:13.5px}
+}
 </style>
 <link rel="canonical" href="https://tools.tigoals.my.id/karyawan/"><meta property="og:title" content="Karyawan Konten Bola — Buat Video &amp;amp; Gambar Pertandingan"><meta property="og:description" content="Buat video &amp;amp; gambar pertandingan — Google Search: Tigoals Candil."><meta property="og:url" content="https://tools.tigoals.my.id/karyawan/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><style>html,body{overflow-x:hidden}img{max-width:100%}*{box-sizing:border-box}</style></head>
 <body><style id="tc-nav-css">.tc-nav{position:sticky;top:0;z-index:99998;display:flex;align-items:center;gap:10px;background:#fff;border-bottom:2px solid #16a34a;padding:8px 12px;font:600 14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a}
@@ -1054,7 +1138,7 @@ body.obs-only .tc-nav,body.scene-only .tc-nav{display:none!important}@media prin
       <div class="ball" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7l3 2.2-1.1 3.6h-3.8L9 9.2 12 7z" fill="currentColor" stroke="none"/><path d="M12 3v4M20.5 9.5L15 9.2M17 19.5l-3.1-6.7M7 19.5l3.1-6.7M3.5 9.5L9 9.2"/></svg>
       </div>
-      <div><b>Karyawan Konten Bola <span class="version-badge">v28-69</span></b><span>Candil Pro Studio • Tigoals • Score808 • Adisports</span></div>
+      <div><b>Karyawan Konten Bola <span class="version-badge">v28-70</span></b><span>Candil Pro Studio • Tigoals • Score808 • Adisports</span></div>
     </div>
     <nav class="main-nav" aria-label="Halaman utama">
       <button type="button" id="navBuat" class="active" aria-current="page">Buat Video</button>
@@ -2041,7 +2125,7 @@ window.KKB_BRAND=(function(){
 <div class="img-toast" id="img-toast" role="status" aria-live="polite"></div>
 </main>
 
-<footer>Karyawan Konten Bola <span class="version-badge">v28-68</span> • Bukan siaran pertandingan.</footer>
+<footer>Karyawan Konten Bola <span class="version-badge">v28-70</span> • Bukan siaran pertandingan.</footer>
 
 <!-- modal riwayat -->
 <div class="modal-back" id="historyModal" role="dialog" aria-modal="true" aria-label="Riwayat proyek">
@@ -4074,7 +4158,7 @@ function writeScript(){
 }
 
 /* ---------- suara: utama pria/wanita (terbukti jalan) + tambahan Edge TTS ---------- */
-var APP_VERSION="v28-68";
+var APP_VERSION="v28-70";
 var MAIN_VOICES=[
   {id:"backup-en_us_006",label:"Pria — English",lang:"en-US",gender:"pria",backupVoice:"en_us_006",provider:"backup",desc:"Utama • English • global"},
   {id:"backup-en_us_001",label:"Wanita — English",lang:"en-US",gender:"wanita",backupVoice:"en_us_001",provider:"backup",desc:"Utama • English • global"}
