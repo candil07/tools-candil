@@ -1046,7 +1046,7 @@ body.obs-only .tc-nav,body.scene-only .tc-nav{display:none!important}@media prin
       <div class="ball" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7l3 2.2-1.1 3.6h-3.8L9 9.2 12 7z" fill="currentColor" stroke="none"/><path d="M12 3v4M20.5 9.5L15 9.2M17 19.5l-3.1-6.7M7 19.5l3.1-6.7M3.5 9.5L9 9.2"/></svg>
       </div>
-      <div><b>Karyawan Konten Bola <span class="version-badge">v28-63</span></b><span>Candil Pro Studio • Tigoals • Score808</span></div>
+      <div><b>Karyawan Konten Bola <span class="version-badge">v28-64</span></b><span>Candil Pro Studio • Tigoals • Score808</span></div>
     </div>
     <nav class="main-nav" aria-label="Halaman utama">
       <button type="button" id="navBuat" class="active" aria-current="page">Buat Video</button>
@@ -2017,7 +2017,7 @@ window.KKB_BRAND=(function(){
 <div class="img-toast" id="img-toast" role="status" aria-live="polite"></div>
 </main>
 
-<footer>Karyawan Konten Bola <span class="version-badge">v28-63</span> • Bukan siaran pertandingan.</footer>
+<footer>Karyawan Konten Bola <span class="version-badge">v28-64</span> • Bukan siaran pertandingan.</footer>
 
 <!-- modal riwayat -->
 <div class="modal-back" id="historyModal" role="dialog" aria-modal="true" aria-label="Riwayat proyek">
@@ -4033,7 +4033,7 @@ function writeScript(){
 }
 
 /* ---------- suara: utama pria/wanita (terbukti jalan) + tambahan Edge TTS ---------- */
-var APP_VERSION="v28-63";
+var APP_VERSION="v28-64";
 var MAIN_VOICES=[
   {id:"backup-en_us_006",label:"Pria — English",lang:"en-US",gender:"pria",backupVoice:"en_us_006",provider:"backup",desc:"Utama • English • global"},
   {id:"backup-en_us_001",label:"Wanita — English",lang:"en-US",gender:"wanita",backupVoice:"en_us_001",provider:"backup",desc:"Utama • English • global"}
@@ -6676,7 +6676,7 @@ function drawSubtitle(ctx,seg,local,W,H,vert,theme,stage){
   var tvH=small&&!vert; /* v28-29: subtitle TV horizontal jauh lebih kecil */
   var pad=tvH?460:(small?64:(vert?56:110));
   var boxW=W-pad*2,boxH=tvH?(theme.layout==="pes"?56:84):(small?148:(vert?238:168));
-  var boxX=pad,boxY=H-boxH-(tvH?(theme.layout==="pes"?20:54):(small?104:(vert?86:64))); /* v28-62 subtitle PES strip paling bawah, background tengah bebas */
+  var boxX=pad,boxY=H-boxH-(tvH?(theme.layout==="pes"?68:54):(small?104:(vert?86:64))); /* v28-62 subtitle PES strip paling bawah, background tengah bebas */
   var enter=easeOut(local/.10);
   ctx.save();
   ctx.globalAlpha=enter;
@@ -9986,7 +9986,7 @@ function drawPesPlayer(ctx,x,y,scale,kit,shorts,phase,flip){
    menit, tanggal kick-off) di atas video upload boskuh. */
 function drawPesProScoreboard(ctx,o,padX,minute){
   var W=o.W,H=o.H,vert=o.vert;
-  var bw=vert?W-padX*2:1240,bh=vert?232:172,bx=(W-bw)/2,by=H-(vert?652:248) /* v28-62 scoreboard PES turun jelas ke tepi bawah */;
+  var bw=vert?W-padX*2:1240,bh=vert?232:172,bx=(W-bw)/2,by=H-(vert?652:300) /* v28-62 scoreboard PES turun jelas ke tepi bawah */;
   var enter=easeOut(o.t/.7);
   ctx.save();ctx.globalAlpha=enter;ctx.translate(0,(1-enter)*46);
   ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=30;ctx.shadowOffsetY=12;
@@ -9995,16 +9995,8 @@ function drawPesProScoreboard(ctx,o,padX,minute){
   ctx.fillStyle=g;rr(ctx,bx,by,bw,bh,22);ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
   ctx.lineWidth=3;ctx.strokeStyle="#ffc531";rr(ctx,bx+2,by+2,bw-4,bh-4,20);ctx.stroke();
   ctx.fillStyle="#e5484d";rr(ctx,bx,by,14,bh,7);ctx.fill();ctx.fillRect(bx+7,by,7,bh);
-  /* strip kompetisi */
-  var stripH=vert?54:46;
-  ctx.fillStyle="rgba(255,197,49,.16)";rr(ctx,bx+14,by,bw-14,stripH,18);ctx.fill();
-  ctx.fillRect(bx+14,by+stripH-18,bw-14,18);
-  drawLogoBadge(ctx,effectiveLogoImg("comp"),bx+bw/2-(vert?330:300),by+stripH/2,vert?42:36,teamCode(o.league),o.league,"#ffc531");
-  ctx.fillStyle="#ffc531";ctx.textAlign="center";ctx.textBaseline="middle";
-  fitFont(ctx,o.league.toUpperCase(),bw-(vert?300:260),"800",vert?32:28,18,"Sora,'Plus Jakarta Sans',sans-serif");
-  ctx.fillText(o.league.toUpperCase(),bx+bw/2+(vert?24:20),by+stripH/2+2);
-  /* baris tim */
-  var cy=by+stripH+(bh-stripH)/2,logoS=vert?104:84;
+  /* v28-64 logo+nama liga tidak di scoreboard, paling bawah video */
+  var cy=by+bh/2,logoS=vert?104:84;
   drawLogoBadge(ctx,effectiveLogoImg("home"),bx+(vert?92:96),cy,logoS,teamCode(o.home),o.home,"#ffc531");
   drawLogoBadge(ctx,effectiveLogoImg("away"),bx+bw-(vert?92:96),cy,logoS,teamCode(o.away),o.away,"#ffc531");
   ctx.fillStyle="#ffffff";ctx.textAlign="left";
@@ -10104,17 +10096,11 @@ function drawPesVerticalChrome(ctx,o,topH,botY){
   var dw=ctx.measureText(dis).width+44;
   ctx.fillStyle="rgba(255,197,49,.14)";rr(ctx,W-mPad-dw,botY+14,dw,44,22);ctx.fill();
   ctx.fillStyle="#ffc531";ctx.textAlign="center";ctx.fillText(dis,W-mPad-dw/2,botY+38);
-  ctx.restore();grp(.20);
-  /* kompetisi */
-  drawLogoBadge(ctx,effectiveLogoImg("comp"),mPad+32,botY+94,62,teamCode(o.league),o.league,"#ffc531");
-  ctx.fillStyle="#ffc531";ctx.textAlign="left";
-  fitFont(ctx,o.league.toUpperCase(),W-mPad*2-110,"800",42,24,"Sora,'Plus Jakarta Sans',sans-serif");
-  ctx.fillText(o.league.toUpperCase(),mPad+82,botY+96);
   ctx.restore();grp(.34,28);
   /* nama tim */
   ctx.fillStyle="#ffffff";ctx.textAlign="center";
   fitFont(ctx,(o.home+"  VS  "+o.away).toUpperCase(),W-mPad*2,"800",54,28,"Sora,'Plus Jakarta Sans',sans-serif");
-  ctx.fillText((o.home+"  VS  "+o.away).toUpperCase(),W/2,botY+150);
+  ctx.fillText((o.home+"  VS  "+o.away).toUpperCase(),W/2,botY+104);
   ctx.restore();grp(.48,24);
   /* jadwal kick-off */
   var d=o.d,dateTxt=d&&d.parts
@@ -10123,9 +10109,9 @@ function drawPesVerticalChrome(ctx,o,topH,botY){
     :"";
   if(dateTxt){
     ctx.fillStyle="#b8c7d9";ctx.font="700 33px 'Plus Jakarta Sans',sans-serif";
-    ctx.fillText(dateTxt,W/2,botY+194);
+    ctx.fillText(dateTxt,W/2,botY+148);
   }
-  ctx.fillStyle="rgba(255,255,255,.18)";ctx.fillRect(mPad,botY+214,W-mPad*2,2);
+  ctx.fillStyle="rgba(255,255,255,.18)";ctx.fillRect(mPad,botY+168,W-mPad*2,2);
   ctx.restore();
   /* info mengikuti tahapan voice: muncul beranimasi seperti biasa
      (geser dari kiri + fade + bar merah tumbuh) tiap ganti bahasan */
@@ -10133,18 +10119,18 @@ function drawPesVerticalChrome(ctx,o,topH,botY){
   var segStart=(o.seg&&o.seg.start)||0;
   var ia=easeOut((o.t-segStart-(segStart<0.01?.62:0))/.45);
   ctx.save();ctx.globalAlpha=ia;ctx.translate(-(1-ia)*42,(1-ia)*14);
-  ctx.fillStyle="#e5484d";ctx.fillRect(mPad,botY+226,8,58*ia);
+  ctx.fillStyle="#e5484d";ctx.fillRect(mPad,botY+180,8,58*ia);
   ctx.textAlign="left";ctx.fillStyle="#ffc531";
   ctx.font="800 29px 'Plus Jakarta Sans',sans-serif";
-  ctx.fillText(info?info.label:o.stageLabel,mPad+26,botY+244);
+  ctx.fillText(info?info.label:o.stageLabel,mPad+26,botY+198);
   ctx.fillStyle="#ffffff";
   fitFont(ctx,info?info.detail:(o.home+" vs "+o.away),W-mPad*2-26,"700",40,24,"'Plus Jakarta Sans',sans-serif");
-  ctx.fillText(info?info.detail:(o.home+" vs "+o.away),mPad+26,botY+278);
+  ctx.fillText(info?info.detail:(o.home+" vs "+o.away),mPad+26,botY+232);
   ctx.restore();
   grp(.78,20);
   /* subtitle karaoke di dalam panel bawah */
   if(state.subtitle&&o.seg&&o.seg.words&&o.seg.words.length){
-    var sy=botY+296,sh=54;
+    var sy=botY+250,sh=54;
     ctx.fillStyle="rgba(255,255,255,.08)";rr(ctx,mPad,sy,W-mPad*2,sh,18);ctx.fill();
     ctx.lineWidth=2;ctx.strokeStyle="rgba(255,255,255,.30)";
     rr(ctx,mPad+1,sy+1,W-mPad*2-2,sh-2,17);ctx.stroke();
@@ -10169,6 +10155,15 @@ function drawPesVerticalChrome(ctx,o,topH,botY){
     });
   }
   ctx.restore();
+  /* v28-64 paling bawah hanya logo + nama liga */
+  ctx.fillStyle="rgba(255,255,255,.10)";rr(ctx,mPad,botY+314,W-mPad*2,48,24);ctx.fill();
+  ctx.lineWidth=2;ctx.strokeStyle="#ffc531";rr(ctx,mPad+1,botY+315,W-mPad*2-2,46,23);ctx.stroke();
+  ctx.font="800 30px Sora,'Plus Jakarta Sans',sans-serif";
+  var lgW=Math.min(W-mPad*2-120,ctx.measureText(o.league.toUpperCase()).width);
+  drawLogoBadge(ctx,effectiveLogoImg("comp"),W/2-lgW/2-34,botY+338,42,teamCode(o.league),o.league,"#ffc531");
+  ctx.fillStyle="#ffc531";ctx.textAlign="center";
+  fitFont(ctx,o.league.toUpperCase(),W-mPad*2-120,"800",30,20,"Sora,'Plus Jakarta Sans',sans-serif");
+  ctx.fillText(o.league.toUpperCase(),W/2+26,botY+340);
   /* progress */
   ctx.fillStyle="rgba(255,255,255,.25)";rr(ctx,mPad,H-20,W-mPad*2,9,5);ctx.fill();
   ctx.fillStyle="#ffc531";
@@ -10298,7 +10293,7 @@ function drawPesFrame(ctx,o){
   /* lower-third info mengikuti voice (animasi tanpa upload) */
   var info=null;try{info=tvStageInfo(o,"")}catch(e){}
   if(!hasUpload){
-  var lw=vert?W-88:760,lx=pad,ly=H-(vert?430:182) /* v28-62 lower-third PES turun jelas ke tepi bawah */;
+  var lw=vert?W-88:760,lx=pad,ly=H-(vert?430:236) /* v28-62 lower-third PES turun jelas ke tepi bawah */;
   ctx.fillStyle="rgba(4,14,28,.82)";rr(ctx,lx,ly,lw,vert?118:104,18);ctx.fill();
   ctx.fillStyle="#e5484d";ctx.fillRect(lx,ly,8,vert?118:104);
   ctx.textAlign="left";ctx.fillStyle="#ffc531";ctx.font="800 "+(vert?30:27)+"px 'Plus Jakarta Sans',sans-serif";
@@ -10307,6 +10302,15 @@ function drawPesFrame(ctx,o){
   ctx.fillText(info?info.detail:(o.home+" vs "+o.away),lx+30,ly+(vert?80:72),lw-60);
   }
   if(state.subtitle)drawSubtitle(ctx,o.seg,o.segLocal,W,H,vert,theme,o.stage);
+  /* v28-64 paling bawah hanya logo + nama liga */
+  ctx.font="800 28px Sora,'Plus Jakarta Sans',sans-serif";
+  var lgTxt=o.league.toUpperCase(),lgW2=Math.min(760,ctx.measureText(lgTxt).width),barW=lgW2+150;
+  ctx.fillStyle="rgba(4,14,28,.88)";rr(ctx,W/2-barW/2,H-60,barW,48,24);ctx.fill();
+  ctx.lineWidth=2;ctx.strokeStyle="#ffc531";rr(ctx,W/2-barW/2+1,H-59,barW-2,46,23);ctx.stroke();
+  drawLogoBadge(ctx,effectiveLogoImg("comp"),W/2-lgW2/2-32,H-36,40,teamCode(o.league),o.league,"#ffc531");
+  ctx.fillStyle="#ffc531";ctx.textAlign="center";
+  fitFont(ctx,lgTxt,760,"800",28,18,"Sora,'Plus Jakarta Sans',sans-serif");
+  ctx.fillText(lgTxt,W/2+24,H-34);
   ctx.fillStyle="rgba(255,255,255,.25)";rr(ctx,pad,H-12,W-pad*2,6,3);ctx.fill();
   ctx.fillStyle="#ffc531";if(o.progress>0){rr(ctx,pad,H-12,Math.max(10,(W-pad*2)*o.progress),6,3);ctx.fill()}
 }
