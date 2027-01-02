@@ -503,6 +503,34 @@ body.scene-only .stage.kickoff-plain .bgvideo,body.scene-only .stage.kickoff-pla
 /* tag transparan kanan bawah — teks saja, tanpa panel, tampil di REKAMAN & LIVE */
 .stage .simtag{position:absolute;right:2.2%;bottom:1.6%;z-index:7;pointer-events:none;font-family:Inter,system-ui,sans-serif;font-size:.62em;font-weight:700;letter-spacing:.3px;color:rgba(255,255,255,.78);text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 10px rgba(0,0,0,.65);opacity:.85;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.stage .simtag{opacity:.85}}
+/* ===== Ala Premier League: ungu #37003c, pink #ff2882, mint #00ff85.
+   Logo kompetisi TIDAK medali menumpuk di tengah — kecil sebaris di strip bawah. ===== */
+.stage{--pl-purple:#37003c;--pl-purple2:#4a0e52;--pl-pink:#ff2882;--pl-mint:#00ff85}
+.stage .lower{display:flex!important;flex-wrap:wrap!important;width:min(76%,1180px)!important;bottom:4.8%!important;filter:drop-shadow(0 20px 40px rgba(20,0,25,.55))!important}
+.stage .bar{order:1!important;width:100%!important;border:0!important;border-radius:0!important;overflow:hidden!important;background:var(--pl-purple)!important;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);box-shadow:none!important;backdrop-filter:none!important}
+.stage .bar::before{left:0!important;right:0!important;top:0!important;height:4px!important;border-radius:0!important;background:linear-gradient(90deg,var(--pl-pink),#963cff 55%,var(--pl-mint))!important}
+.stage .side,.stage .side.away{background:linear-gradient(120deg,var(--pl-purple2),var(--pl-purple) 72%)!important;border-radius:0!important;padding:.85em 1.3em!important}
+.stage .side.away{background:linear-gradient(240deg,var(--pl-purple2),var(--pl-purple) 72%)!important}
+.stage .side .nm,.stage .side.away .nm{font-size:1.3em!important;letter-spacing:.4px!important;text-shadow:none!important}
+.stage .side img{width:2.7em!important;height:2.7em!important;border:2px solid rgba(255,255,255,.9)!important;box-shadow:0 6px 16px rgba(0,0,0,.45)!important}
+.stage .mid{min-width:6.2em!important;padding:.62em .9em .55em!important;background:#24002a!important;border-left:0!important;border-right:0!important}
+.stage .mid .sc{font-size:2.55em!important;letter-spacing:1px!important;text-shadow:none!important}
+.stage .mid .mn{background:var(--pl-mint)!important;color:var(--pl-purple)!important;-webkit-text-fill-color:var(--pl-purple)!important;border-radius:3px!important;padding:.08em .8em!important;margin-top:.3em!important}
+/* strip bawah satu baris: logo kompetisi kecil + nama liga kiri, tanggal kanan */
+.stage .compstrip{order:2!important;flex:1 1 auto!important;justify-content:flex-start!important;gap:.5em!important;margin:0!important;padding:.32em 1em .32em 1.6em!important;background:rgba(36,0,42,.94)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:0!important;border-radius:0!important;font-size:.86em!important;letter-spacing:1.4px!important;text-shadow:none!important;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,14px 100%)}
+.stage .compstrip .complogo{position:static!important;transform:none!important;width:1.55em!important;height:1.55em!important;flex:0 0 auto!important;background:#fff!important;border:0!important;border-radius:50%!important;padding:.14em!important;box-shadow:none!important}
+.stage .compstrip .complogo img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important}
+.stage .datestrip{order:3!important;flex:0 0 auto!important;display:flex!important;align-items:center!important;margin:0!important;padding:.32em 1.6em .32em 1em!important;background:var(--pl-pink)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:0!important;border-radius:0!important;font-size:.86em!important;font-weight:800!important;letter-spacing:.4px!important;box-shadow:none!important;clip-path:polygon(10px 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+/* bug kiri atas + countdown + info sekeluarga PL */
+.stage .bug{background:var(--pl-purple)!important;border:0!important;border-radius:0!important;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);box-shadow:0 16px 36px rgba(20,0,25,.55)!important;backdrop-filter:none!important}
+.stage .bug .bt{background:var(--pl-pink)!important}
+.stage .bug .bteam img{border:2px solid rgba(255,255,255,.9)!important}
+.stage .bug .bsc{background:var(--pl-mint)!important;color:var(--pl-purple)!important;-webkit-text-fill-color:var(--pl-purple)!important}
+.stage .countbig{background:linear-gradient(160deg,rgba(74,14,82,.94),rgba(36,0,42,.94))!important;border:0!important;border-top:4px solid var(--pl-pink)!important;border-radius:0!important;clip-path:polygon(18px 0,100% 0,calc(100% - 18px) 100%,0 100%)}
+.stage .countbig .ck{color:var(--pl-mint)!important;-webkit-text-fill-color:var(--pl-mint)!important;text-shadow:none!important}
+.commentpop{border:0!important;border-left:6px solid var(--pl-pink)!important;border-radius:0!important;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.commentpop .ck2{color:var(--pl-pink)!important;-webkit-text-fill-color:var(--pl-pink)!important}
+.commentpop .cv2{color:var(--pl-purple)!important;-webkit-text-fill-color:var(--pl-purple)!important}
 </style>
 <meta name="description" content="Tools jadwal Premiere YouTube Candil Pro Studio: antrean, paket copy, jam tayang."><link rel="canonical" href="https://tools.tigoals.my.id/jadwal-live/"><meta property="og:title" content="Tools Jadwal Premiere YouTube — Candil Pro Studio"><meta property="og:description" content="Tools jadwal Premiere YouTube Candil Pro Studio: antrean, paket copy, jam tayang."><meta property="og:url" content="https://tools.tigoals.my.id/jadwal-live/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><style>html,body{overflow-x:hidden}img{max-width:100%}*{box-sizing:border-box}</style></head>
 <body><style id="tc-nav-css">.tc-nav{position:sticky;top:0;z-index:99998;display:flex;align-items:center;gap:10px;background:#fff;border-bottom:2px solid #16a34a;padding:8px 12px;font:600 14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a}
@@ -651,11 +679,11 @@ body.obs-only .tc-nav,body.scene-only .tc-nav,body.record-only .tc-nav{display:n
         </div>
         <div class="commentpop" id="commentPop"><div class="ck2" id="cpK">Info Pertandingan</div><div class="cv2" id="cpV"></div></div>
         <div class="lower">
-          <div class="compstrip"><span id="scComp">Candil Pro Studio</span></div>
+          <div class="compstrip"><span class="complogo"><img id="scCompLogo" alt="" referrerpolicy="origin"></span><span id="scComp">Candil Pro Studio</span></div>
           <div class="datestrip" id="scDate">—</div>
           <div class="bar">
             <div class="side"><img id="scHomeLogo" alt="" referrerpolicy="origin"><div class="nm" id="scHome">Tim Kandang</div></div>
-            <div class="mid"><div class="complogo"><img id="scCompLogo" alt="" referrerpolicy="origin"></div><div class="sc" id="scScore">VS</div><div class="mn" id="scMinute">--:--</div></div>
+            <div class="mid"><div class="sc" id="scScore">VS</div><div class="mn" id="scMinute">--:--</div></div>
             <div class="side away"><div class="nm" id="scAway">Tim Tandang</div><img id="scAwayLogo" alt="" referrerpolicy="origin"></div>
           </div>
         </div>
