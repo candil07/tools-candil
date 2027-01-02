@@ -469,6 +469,40 @@ body.scene-only .stage.kickoff-plain .bgvideo,body.scene-only .stage.kickoff-pla
 .stage.kickoff-plain:fullscreen .bg,.stage.kickoff-plain:fullscreen .pitch,
 .stage.kickoff-plain:fullscreen .glow,.stage.kickoff-plain:fullscreen .sweep,
 .stage.kickoff-plain:fullscreen .bgvideo,.stage.kickoff-plain:fullscreen .countbig{display:none!important}
+/* ===== FINAL scoreboard broadcast profesional modern + tag transparan ===== */
+.stage{--sb-navy:#06182e;--sb-navy2:#0b2e4f;--sb-green:#0a5c3f;--sb-gold:#f0c75e;--sb-gold2:#ffe9a8}
+/* lower-third utama: glass navy, garis emas, tidak menumpuk */
+.stage .lower{width:min(78%,1220px)!important;bottom:4.6%!important;filter:drop-shadow(0 22px 44px rgba(0,0,0,.55))!important}
+.stage .compstrip{background:linear-gradient(90deg,transparent,rgba(6,24,46,.94) 16%,rgba(10,92,63,.94) 50%,rgba(6,24,46,.94) 84%,transparent)!important;color:var(--sb-gold2)!important;-webkit-text-fill-color:var(--sb-gold2)!important;border:0!important;border-top:1px solid rgba(240,199,94,.75)!important;border-bottom:1px solid rgba(240,199,94,.75)!important;border-radius:999px!important;padding:.34em 2em!important;letter-spacing:1.8px!important;font-size:.92em!important;text-shadow:0 2px 8px rgba(0,0,0,.8)!important;margin-bottom:.5em!important}
+.stage .datestrip{background:rgba(255,255,255,.96)!important;color:var(--sb-navy)!important;-webkit-text-fill-color:var(--sb-navy)!important;border:1px solid rgba(240,199,94,.9)!important;border-radius:999px!important;padding:.24em 1.25em!important;font-size:.9em!important;letter-spacing:.4px!important;box-shadow:0 10px 24px rgba(0,0,0,.35)!important;margin-bottom:1.55em!important}
+.stage .bar{position:relative!important;overflow:visible!important;border-radius:16px!important;border:1px solid rgba(240,199,94,.85)!important;background:rgba(6,24,46,.92)!important;box-shadow:0 26px 56px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.25)!important;backdrop-filter:blur(10px)}
+.stage .bar::before{content:"";position:absolute;left:4%;right:4%;top:-1px;height:3px;border-radius:999px;background:linear-gradient(90deg,transparent,var(--sb-gold) 30%,#fff3cf 50%,var(--sb-gold) 70%,transparent);z-index:5;pointer-events:none}
+.stage .side,.stage .side.away{background:linear-gradient(120deg,rgba(11,46,79,.97),rgba(10,92,63,.95))!important;color:#fff!important;padding:.78em 1.15em!important;gap:.85em!important}
+.stage .side.away{background:linear-gradient(240deg,rgba(11,46,79,.97),rgba(10,92,63,.95))!important}
+.stage .side:first-child{border-radius:15px 0 0 15px!important}
+.stage .side.away{border-radius:0 15px 15px 0!important}
+.stage .side .nm,.stage .side.away .nm{color:#fff!important;-webkit-text-fill-color:#fff!important;font-family:Rajdhani,Inter,system-ui,sans-serif!important;font-size:1.28em!important;font-weight:800!important;letter-spacing:.7px!important;line-height:1.08!important;white-space:normal!important;overflow:visible!important;text-shadow:0 2px 8px rgba(0,0,0,.75)!important}
+.stage .side img{width:2.9em!important;height:2.9em!important;background:#fff!important;border:2px solid var(--sb-gold)!important;border-radius:50%!important;padding:.26em!important;box-shadow:0 10px 22px rgba(0,0,0,.5)!important}
+.stage .mid{min-width:7em!important;padding:1.35em .9em .55em!important;background:linear-gradient(180deg,#0d2138,#04101f)!important;border-left:2px solid rgba(240,199,94,.9)!important;border-right:2px solid rgba(240,199,94,.9)!important}
+.stage .mid .sc{color:#fff!important;-webkit-text-fill-color:#fff!important;font-family:Rajdhani,Inter,system-ui,sans-serif!important;font-size:2.5em!important;font-weight:800!important;letter-spacing:2px!important;line-height:1!important;text-shadow:0 3px 14px rgba(0,0,0,.8)!important;font-variant-numeric:tabular-nums}
+.stage .mid .mn{background:linear-gradient(180deg,#ff2a3c,#b30d20)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:0!important;border-radius:999px!important;padding:.12em .95em!important;margin-top:.35em!important;font-family:Rajdhani,Inter,system-ui,sans-serif!important;font-weight:800!important;letter-spacing:1px!important;text-shadow:none!important;font-variant-numeric:tabular-nums}
+.stage .complogo{width:3.4em!important;height:3.4em!important;background:radial-gradient(circle at 35% 28%,#fff,#e9f2ec)!important;border:3px solid var(--sb-gold)!important;box-shadow:0 14px 30px rgba(0,0,0,.55),0 0 0 5px rgba(6,24,46,.65)!important;transform:translate(-50%,-60%)!important}
+/* bug skor kiri atas sekeluarga */
+.stage .bug{background:linear-gradient(120deg,rgba(6,24,46,.96),rgba(10,92,63,.94))!important;border:1px solid rgba(240,199,94,.85)!important;border-radius:13px!important;box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.22)!important;backdrop-filter:blur(10px);overflow:hidden!important}
+.stage .bug .bt{background:linear-gradient(180deg,#ff2a3c,#b30d20)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-family:Rajdhani,Inter,system-ui,sans-serif!important;letter-spacing:.8px!important;padding:.5em .8em!important}
+.stage .bug .bteam{background:transparent!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-family:Rajdhani,Inter,system-ui,sans-serif!important;font-weight:800!important;letter-spacing:.6px!important;padding:.45em .7em!important}
+.stage .bug .bteam img{background:#fff!important;border:2px solid rgba(240,199,94,.9)!important;border-radius:50%!important;padding:.12em!important}
+.stage .bug .bsc{background:linear-gradient(180deg,#ffe9a8,var(--sb-gold))!important;color:var(--sb-navy)!important;-webkit-text-fill-color:var(--sb-navy)!important;border:0!important;font-family:Rajdhani,Inter,system-ui,sans-serif!important;font-weight:800!important;letter-spacing:1px!important;padding:.35em .6em!important}
+/* countdown + info live sekeluarga, kontras di background apa pun */
+.stage .countbig{background:linear-gradient(160deg,rgba(6,24,46,.9),rgba(10,92,63,.85))!important;border:1px solid rgba(240,199,94,.85)!important;border-radius:22px!important;box-shadow:0 26px 56px rgba(0,0,0,.55)!important;backdrop-filter:blur(12px)}
+.stage .countbig .ck{color:var(--sb-gold2)!important;-webkit-text-fill-color:var(--sb-gold2)!important;letter-spacing:3px!important;text-shadow:0 2px 8px rgba(0,0,0,.7)!important}
+.stage .countbig .cv{color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 4px 18px rgba(0,0,0,.75)!important;font-variant-numeric:tabular-nums}
+.commentpop{background:linear-gradient(160deg,rgba(255,255,255,.98),rgba(238,246,241,.96))!important;border:1px solid rgba(240,199,94,.9)!important;border-left:6px solid var(--sb-gold)!important;border-radius:15px!important;box-shadow:0 22px 48px rgba(0,0,0,.5)!important}
+.commentpop .ck2{color:#8a6d1a!important;-webkit-text-fill-color:#8a6d1a!important}
+.commentpop .cv2{color:var(--sb-navy)!important;-webkit-text-fill-color:var(--sb-navy)!important}
+/* tag transparan kanan bawah — teks saja, tanpa panel, tampil di REKAMAN & LIVE */
+.stage .simtag{position:absolute;right:2.2%;bottom:1.6%;z-index:7;pointer-events:none;font-family:Inter,system-ui,sans-serif;font-size:.62em;font-weight:700;letter-spacing:.3px;color:rgba(255,255,255,.78);text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 10px rgba(0,0,0,.65);opacity:.85;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.stage .simtag{opacity:.85}}
 </style>
 <meta name="description" content="Tools jadwal Premiere YouTube Candil Pro Studio: antrean, paket copy, jam tayang."><link rel="canonical" href="https://tools.tigoals.my.id/jadwal-live/"><meta property="og:title" content="Tools Jadwal Premiere YouTube — Candil Pro Studio"><meta property="og:description" content="Tools jadwal Premiere YouTube Candil Pro Studio: antrean, paket copy, jam tayang."><meta property="og:url" content="https://tools.tigoals.my.id/jadwal-live/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><style>html,body{overflow-x:hidden}img{max-width:100%}*{box-sizing:border-box}</style></head>
 <body><style id="tc-nav-css">.tc-nav{position:sticky;top:0;z-index:99998;display:flex;align-items:center;gap:10px;background:#fff;border-bottom:2px solid #16a34a;padding:8px 12px;font:600 14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a}
@@ -597,7 +631,7 @@ body.obs-only .tc-nav,body.scene-only .tc-nav,body.record-only .tc-nav{display:n
         <span id="bgVideoName" style="font-size:12px;color:var(--muted)"></span>
       </div>
       <div class="stage" id="stage">
-        <video class="bgvideo" id="bgVideo" loop playsinline preload="auto"></video><div class="bg"></div><div class="pitch"></div><div class="glow"></div><div class="sweep"></div><div class="pesdisc">Simulasi gameplay PES • bukan siaran resmi</div>
+        <video class="bgvideo" id="bgVideo" loop playsinline preload="auto"></video><div class="bg"></div><div class="pitch"></div><div class="glow"></div><div class="sweep"></div><div class="pesdisc">Simulasi gameplay PES • bukan siaran resmi</div><div class="simtag">#RealisticSimulation&amp;Recreation</div>
         <div class="brandline" id="scBrand">Candil Pro Studio</div>
         <div class="bug" id="scBug">
           <div class="bt" id="scBugTime">--:--</div>
