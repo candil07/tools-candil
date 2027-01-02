@@ -1046,7 +1046,7 @@ body.obs-only .tc-nav,body.scene-only .tc-nav{display:none!important}@media prin
       <div class="ball" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7l3 2.2-1.1 3.6h-3.8L9 9.2 12 7z" fill="currentColor" stroke="none"/><path d="M12 3v4M20.5 9.5L15 9.2M17 19.5l-3.1-6.7M7 19.5l3.1-6.7M3.5 9.5L9 9.2"/></svg>
       </div>
-      <div><b>Karyawan Konten Bola <span class="version-badge">v28-57</span></b><span>Candil Pro Studio • Tigoals • Score808</span></div>
+      <div><b>Karyawan Konten Bola <span class="version-badge">v28-58</span></b><span>Candil Pro Studio • Tigoals • Score808</span></div>
     </div>
     <nav class="main-nav" aria-label="Halaman utama">
       <button type="button" id="navBuat" class="active" aria-current="page">Buat Video</button>
@@ -2017,7 +2017,7 @@ window.KKB_BRAND=(function(){
 <div class="img-toast" id="img-toast" role="status" aria-live="polite"></div>
 </main>
 
-<footer>Karyawan Konten Bola <span class="version-badge">v28-57</span> • Bukan siaran pertandingan.</footer>
+<footer>Karyawan Konten Bola <span class="version-badge">v28-58</span> • Bukan siaran pertandingan.</footer>
 
 <!-- modal riwayat -->
 <div class="modal-back" id="historyModal" role="dialog" aria-modal="true" aria-label="Riwayat proyek">
@@ -4033,7 +4033,7 @@ function writeScript(){
 }
 
 /* ---------- suara: utama pria/wanita (terbukti jalan) + tambahan Edge TTS ---------- */
-var APP_VERSION="v28-57";
+var APP_VERSION="v28-58";
 var MAIN_VOICES=[
   {id:"backup-en_us_006",label:"Pria — English",lang:"en-US",gender:"pria",backupVoice:"en_us_006",provider:"backup",desc:"Utama • English • global"},
   {id:"backup-en_us_001",label:"Wanita — English",lang:"en-US",gender:"wanita",backupVoice:"en_us_001",provider:"backup",desc:"Utama • English • global"}
@@ -10130,6 +10130,16 @@ function drawPesFrame(ctx,o){
   var ww=ctx.measureText(wm).width+36,wh=vert?44:38;
   ctx.fillStyle="rgba(2,10,22,.52)";rr(ctx,W-pad-ww,H-34-wh-14,ww,wh,wh/2);ctx.fill();
   ctx.fillStyle="rgba(255,255,255,.92)";ctx.fillText(wm,W-pad-ww/2,H-34-wh/2-12);
+  /* v28-58 watermark branding PES: nama brand terpilih, pil kecil
+     kiri bawah sejajar watermark simulasi, tidak menumpuk label atas */
+  var bwm=(o.brand&&o.brand.name?o.brand.name:"Candil Pro Studio").toUpperCase();
+  ctx.font="800 "+(vert?27:24)+"px Sora,'Plus Jakarta Sans',sans-serif";
+  var bw2=ctx.measureText(bwm).width+64,bh2=vert?48:44,by2=H-34-bh2-14;
+  ctx.fillStyle="rgba(4,14,28,.72)";rr(ctx,pad,by2,bw2,bh2,bh2/2);ctx.fill();
+  ctx.lineWidth=2;ctx.strokeStyle="#ffc531";rr(ctx,pad+1,by2+1,bw2-2,bh2-2,bh2/2);ctx.stroke();
+  ctx.fillStyle="#e5484d";ctx.beginPath();ctx.arc(pad+26,by2+bh2/2,9,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#ffffff";ctx.textAlign="left";ctx.fillText(bwm,pad+46,by2+bh2/2+2);
+  ctx.textAlign="center";
   if(hasUpload)drawPesProScoreboard(ctx,o,pad,minute);
   /* lower-third info mengikuti voice (animasi tanpa upload) */
   var info=null;try{info=tvStageInfo(o,"")}catch(e){}
