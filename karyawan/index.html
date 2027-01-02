@@ -1138,7 +1138,7 @@ body.obs-only .tc-nav,body.scene-only .tc-nav{display:none!important}@media prin
       <div class="ball" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7l3 2.2-1.1 3.6h-3.8L9 9.2 12 7z" fill="currentColor" stroke="none"/><path d="M12 3v4M20.5 9.5L15 9.2M17 19.5l-3.1-6.7M7 19.5l3.1-6.7M3.5 9.5L9 9.2"/></svg>
       </div>
-      <div><b>Karyawan Konten Bola <span class="version-badge">v28-73</span></b><span>Candil Pro Studio • Tigoals • Score808 • Adisports</span></div>
+      <div><b>Karyawan Konten Bola <span class="version-badge">v28-74</span></b><span>Candil Pro Studio • Tigoals • Score808 • Adisports</span></div>
     </div>
     <nav class="main-nav" aria-label="Halaman utama">
       <button type="button" id="navBuat" class="active" aria-current="page">Buat Video</button>
@@ -2125,7 +2125,7 @@ window.KKB_BRAND=(function(){
 <div class="img-toast" id="img-toast" role="status" aria-live="polite"></div>
 </main>
 
-<footer>Karyawan Konten Bola <span class="version-badge">v28-73</span> • Bukan siaran pertandingan.</footer>
+<footer>Karyawan Konten Bola <span class="version-badge">v28-74</span> • Bukan siaran pertandingan.</footer>
 
 <!-- modal riwayat -->
 <div class="modal-back" id="historyModal" role="dialog" aria-modal="true" aria-label="Riwayat proyek">
@@ -2732,6 +2732,158 @@ var BRANDS={
   adisports:{name:"Adisports",short:"Adisports",url:"",tag:"#Adisports",search:"Adisports",file:["Adisports"]}
 };
 function currentBrand(){var el=$("brandSel");return BRANDS[el?el.value:"candil"]||BRANDS.candil}
+/* v28-74: persona brand — naskah, judul, deskripsi, caption beda
+   NYATA antar brand (bukan cuma ganti nama), supaya laga yang sama
+   di-upload beda brand tidak terbaca duplikat/repetitif:
+   Candil Pro Studio = presenter studio membedah laga sampai tuntas,
+   Tigoals Livescore = info jadwal/skor cepat dan ringkas,
+   Score808 = angka dan skor jadi pemeran utama,
+   Adisports = komunitas fans, pertanyaan debat dan jagokan siapa.
+   Hook tetap fakta terkuat di depan; sapaan brand menyusul dengan
+   janji sudut pandang masing-masing brand. */
+function fillTpl(tpl,map){
+  return String(tpl||"").replace(/\{(\w+)\}/g,function(m,k){
+    return map&&map[k]!==undefined?map[k]:m});
+}
+var BRAND_PERSONA={
+candil:{
+ open:{id:["Selamat datang di Candil Pro Studio. Kita bedah laga ini dari angka sampai prediksi terakhir, jadi jangan berhenti di tengah.",
+           "Halo pemirsa, bersama Candil Pro Studio. Satu laga, satu cerita, dan prediksi saya baru keluar di akhir video."],
+       en:["Welcome to Candil Pro Studio. We break this match down from the numbers to the final prediction, so do not stop halfway.",
+           "Hello football fans, you are with Candil Pro Studio. One match, one story, and my prediction only comes at the very end."]},
+ openShort:{id:["Bersama Candil Pro Studio, kita bedah laga ini sampai tuntas."],
+            en:["With Candil Pro Studio, we break this match down properly."]},
+ scheduleShort:{id:"Laga ini digelar {when}, {home} sebagai tuan rumah dan {away} sebagai tim tamu.",en:"This match takes place {when}, with {home} at home and {away} as the visitors."},
+ scheduleShortResult:{id:"Laga itu digelar {when}.",en:"This match took place {when}."},
+ transitionShort:{id:"Kita bedah datanya.",en:"Let us break down the data."},
+ schedule:{id:"Catat jadwalnya: laga ini digelar {when}. {home} bertindak sebagai tuan rumah, sementara {away} datang sebagai tim tamu yang tentu tidak ingin pulang dengan tangan kosong.",
+           en:"Mark the date: this match takes place {when}. {home} play at home, while {away} arrive as the visitors with no intention of leaving empty-handed."},
+ scheduleResult:{id:"Pertandingan itu digelar {when}, dengan {home} sebagai tuan rumah dan {away} sebagai tim tamu.",
+                 en:"This match took place {when}, with {home} at home and {away} as the visitors."},
+ transition:{id:"Kita bedah satu per satu, mulai dari gambaran besarnya, supaya kesimpulannya nanti masuk akal.",
+             en:"Let us break it down piece by piece, starting with the big picture, so the conclusion makes sense."},
+ closingQ:{id:"Menurut Anda, siapa yang paling siap mengambil momennya di laga ini?",
+           en:"In your view, who is readier to seize their moment in this match?"},
+ predLead:{id:"Terakhir, prediksi saya yang sengaja saya simpan sampai akhir: ",
+           en:"Finally, my prediction, saved until the very end: "},
+ predLeadShort:{id:"Terakhir, prediksi hiburan saya: ",
+                en:"Finally, my entertainment prediction: "},
+ cta:{id:"Untuk jadwal dan skor langsung pertandingan lainnya, jangan sampai ketinggalan: ikuti halaman ini dan bagikan video ini ke teman nonton Anda.",
+      en:"For fixtures and live scores from other matches, do not miss out: follow this page and share this video with your matchday friends."},
+ ctaShort:{id:"Ikuti halaman ini dan bagikan video ini ke teman nonton Anda.",
+           en:"Follow this page and share this video with your matchday friends."},
+ tableLead:{id:"Kita mulai dari tabelnya, karena di situlah tekanan laga ini terasa. ",en:"Let us start with the table, because that is where the pressure of this match lives. "},
+ tableLeadResult:{id:"Kita lihat tabelnya, karena hasil ini terasa langsung di sana. ",en:"Look at the table, because this result is felt directly there. "},
+ h2hLead:{id:"Riwayat pertemuannya juga ikut berbicara. ",en:"The history between them speaks as well. "},
+ formLead:{id:["Lalu","Di sisi lain,"],en:["Then","On the other side,"]},
+ context:{id:"Yang membuat laga ini menarik bukan hanya nama kedua tim, tetapi momentum yang mereka bawa masuk ke pertandingan. {home} bermain di hadapan pendukungnya sendiri dan ingin menjadikan laga kandang ini sebagai pernyataan, sementara {away} datang dengan target mencuri hasil dan membuktikan mereka berani tampil di kandang lawan. Di {league}, satu hasil bisa mengubah suasana ruang ganti dan kepercayaan diri untuk laga berikutnya.",
+          en:"What makes this match interesting is not only the names of the two teams, but the momentum they carry into it. {home} play in front of their own supporters and want to make this home fixture a statement, while {away} arrive aiming to take a result and prove they can be brave away from home. In the {league}, one result can change the mood in the dressing room and the confidence for what comes next."},
+ scenarioLead:{id:"",en:""}
+},
+tigoals:{
+ open:{id:["Halo, ini Tigoals Livescore. Jadwal, jam kick-off, dan data pentingnya kami rangkum cepat supaya Anda tidak ketinggalan momennya.",
+           "Selamat datang di Tigoals Livescore. Catat jamnya dan siapkan prediksi Anda, karena laga ini bisa berubah hanya karena satu gol."],
+       en:["Hello, this is Tigoals Livescore. Fixture, kick-off time and the key data, summed up fast so you do not miss the moment.",
+           "Welcome to Tigoals Livescore. Note the kick-off time and get your prediction ready, because this match can turn on a single goal."]},
+ openShort:{id:["Tigoals Livescore merangkum jadwal dan data laga ini untuk Anda."],
+            en:["Tigoals Livescore sums up the fixture and the key data for you."]},
+ scheduleShort:{id:"Jadwalnya: {home} melawan {away} digelar {when}, catat jam kick-off-nya.",en:"The fixture: {home} against {away} takes place {when}, note the kick-off time."},
+ scheduleShortResult:{id:"Hasil laga {when} sudah tercatat.",en:"The result from {when} is recorded."},
+ transitionShort:{id:"Datanya kami rangkum begini.",en:"Here is the data, summed up."},
+ schedule:{id:"Jadwal resminya begini: {home} melawan {away} digelar {when}. Simpan jam kick-off itu baik-baik, karena laga {league} ini sayang sekali kalau terlewat.",
+           en:"Here is the official fixture: {home} against {away} takes place {when}. Save that kick-off time, because this {league} match is one you do not want to miss."},
+ scheduleResult:{id:"Laga {home} melawan {away} itu dimainkan {when}, dan hasilnya sudah tercatat untuk Anda.",
+                 en:"The match between {home} and {away} was played {when}, and the result is recorded here for you."},
+ transition:{id:"Datanya kami rangkum ringkas, langsung ke angka yang paling menentukan.",
+             en:"We keep the data tight and go straight to the numbers that matter most."},
+ closingQ:{id:"Sudah catat jam kick-off-nya? Sekarang giliran prediksi Anda.",
+           en:"Kick-off time noted? Now it is your turn to predict."},
+ predLead:{id:"Penutup dari Tigoals Livescore, ini prediksi saya: ",
+           en:"To close from Tigoals Livescore, here is my prediction: "},
+ predLeadShort:{id:"Prediksi saya dari Tigoals Livescore: ",
+                en:"My prediction from Tigoals Livescore: "},
+ cta:{id:"Jadwal berikutnya jangan sampai lewat: ikuti Tigoals Livescore dan bagikan info laga ini ke teman Anda.",
+      en:"Do not miss the next fixture: follow Tigoals Livescore and share this match info with your friends."},
+ ctaShort:{id:"Ikuti Tigoals Livescore supaya tidak ketinggalan jadwal berikutnya.",
+           en:"Follow Tigoals Livescore so you never miss the next fixture."},
+ tableLead:{id:"Dari data klasemen yang tercatat, gambarnya begini. ",en:"From the recorded table data, here is the picture. "},
+ tableLeadResult:{id:"Dampaknya ke klasemen langsung terasa dari data ini. ",en:"The table impact shows straight away in this data. "},
+ h2hLead:{id:"Catatan pertemuan kedua tim juga sudah kami rangkum. ",en:"We have also summed up the record between these teams. "},
+ formLead:{id:["Dari data yang tercatat,","Untuk tim tamu,"],en:["From the recorded data,","For the visitors,"]},
+ context:{id:"Info pentingnya begini: {home} bermain di kandang dengan dukungan suporternya, sedangkan {away} datang sebagai tamu yang mengincar poin. Di {league}, hasil satu laga saja bisa mengubah urutan dan suasana kedua tim untuk jadwal berikutnya, jadi jam kick-off-nya memang wajib dicatat.",
+          en:"Here is the key info: {home} play at home with their supporters behind them, while {away} arrive hunting for points. In the {league}, one result can change the order and the mood for both teams before the next fixture, so the kick-off time really is worth saving."},
+ scenarioLead:{id:"Dari sisi jadwal, satu gol awal mengubah segalanya. ",en:"From a fixture point of view, one early goal changes everything. "}
+},
+score808:{
+ open:{id:["Score808 di sini. Kita mulai dari angkanya, karena angka-angka laga ini lebih seru daripada kelihatannya.",
+           "Halo, Score808 menemani Anda. Skor prediksi saya simpan paling akhir, jadi simak dulu data penentunya."],
+       en:["Score808 here. We start with the numbers, because the numbers in this match are more exciting than they look.",
+           "Hello, Score808 is with you. My score prediction stays until the very end, so take in the deciding data first."]},
+ openShort:{id:["Score808 membacakan angka-angka penentu laga ini."],
+            en:["Score808 reads out the numbers that decide this match."]},
+ scheduleShort:{id:"Di papan jadwal Score808, {home} berhadapan dengan {away} {when}.",en:"On the Score808 fixture board, {home} face {away} {when}."},
+ scheduleShortResult:{id:"Angka akhir laga {when} sudah jelas.",en:"The final numbers from {when} are clear."},
+ transitionShort:{id:"Angkanya begini.",en:"Here are the numbers."},
+ schedule:{id:"Di papan jadwal Score808, {home} berhadapan dengan {away} {when}. Satu laga {league}, dua tim, dan skor akhir yang masih jadi tanda tanya.",
+           en:"On the Score808 fixture board, {home} face {away} {when}. One {league} match, two teams, and a final score that is still a question mark."},
+ scheduleResult:{id:"Di papan skor Score808, laga {home} melawan {away} yang dimainkan {when} sudah punya angka akhirnya.",
+                 en:"On the Score808 scoreboard, the match between {home} and {away} played {when} already has its final numbers."},
+ transition:{id:"Angkanya kita urutkan dari yang paling menentukan hasil akhir.",
+             en:"We line the numbers up from the one that decides the result most."},
+ closingQ:{id:"Angka-angkanya sudah jelas. Skor akhir versi Anda berapa?",
+           en:"The numbers are clear. What is your final score?"},
+ predLead:{id:"Angka terakhir dari Score808, prediksi saya: ",
+           en:"The final numbers from Score808, my prediction: "},
+ predLeadShort:{id:"Prediksi skor dari Score808: ",
+                en:"Score prediction from Score808: "},
+ cta:{id:"Skor laga lain jangan sampai tertinggal: ikuti Score808 dan bagikan video ini ke sesama penikmat bola.",
+      en:"Do not fall behind on other scores: follow Score808 and share this video with fellow football fans."},
+ ctaShort:{id:"Ikuti Score808 untuk skor dan jadwal berikutnya.",
+           en:"Follow Score808 for the next scores and fixtures."},
+ tableLead:{id:"Angka klasemennya begini, dan angkanya tidak bohong. ",en:"Here are the table numbers, and the numbers do not lie. "},
+ tableLeadResult:{id:"Angka klasemen sesudah hasil ini juga ikut bergerak. ",en:"The table numbers moved after this result as well. "},
+ h2hLead:{id:"Angka pertemuannya juga punya cerita sendiri. ",en:"The head-to-head numbers tell their own story too. "},
+ formLead:{id:["Angka-angkanya jelas,","Di kubu tamu angkanya,"],en:["The numbers are clear,","In the away camp the numbers,"]},
+ context:{id:"Kalau dibaca dari angkanya, {home} punya modal kandang dan dukungan suporter, sementara {away} membawa target poin dari laga tandang. Di {league}, selisih satu gol saja bisa mengubah skor akhir dan urutan kedua tim, jadi detail kecil di laga ini terasa besar.",
+          en:"Read through the numbers, {home} have home advantage and their crowd, while {away} bring a points target on the road. In the {league}, a single goal can change the final score and the order of both teams, so the small details in this match feel big."},
+ scenarioLead:{id:"Satu gol mengubah semua angka di papan skor. ",en:"One goal changes every number on the scoreboard. "}
+},
+adisports:{
+ open:{id:["Halo sobat Adisports! Laga ini bakal jadi bahan debat seru, jadi siapkan skor jagoan Anda dari sekarang.",
+           "Selamat datang di Adisports. Pertanyaan besarnya satu: di laga ini, Anda jagokan siapa?"],
+       en:["Hello Adisports friends! This match is perfect debate material, so get your favourite scoreline ready right now.",
+           "Welcome to Adisports. One big question: in this match, who are you backing?"]},
+ openShort:{id:["Sobat Adisports, siap debat skor laga ini?"],
+            en:["Adisports friends, ready to debate this scoreline?"]},
+ scheduleShort:{id:"Jadwalnya keluar, sobat: {home} menjamu {away} {when}.",en:"The fixture is out, friends: {home} host {away} {when}."},
+ scheduleShortResult:{id:"Laganya sudah dimainkan {when}, sobat.",en:"The match was played {when}, friends."},
+ transitionShort:{id:"Nah, datanya buat debat, sobat.",en:"Now the data for the debate, friends."},
+ schedule:{id:"Jadwalnya sudah keluar, sobat: {home} menjamu {away} {when}. Siapkan camilan dan skor jagoan Anda, karena laga {league} ini tidak akan sepi komentar.",
+           en:"The fixture is out, friends: {home} host {away} {when}. Get your snacks and your favourite scoreline ready, because this {league} match will not be short of opinions."},
+ scheduleResult:{id:"Laganya sudah dimainkan {when}, sobat, dan hasilnya siap kita perdebatkan sama-sama.",
+                 en:"The match was played {when}, friends, and the result is ready for us to debate together."},
+ transition:{id:"Nah, sekarang bagian yang paling seru buat diperdebatkan bareng-bareng.",
+             en:"Now comes the part that is the most fun to debate together."},
+ closingQ:{id:"Jadi, sobat, Anda tim tuan rumah atau tim tamu? Alasannya tulis sekalian ya.",
+           en:"So, friends, are you team hosts or team visitors? Tell us your reasons too."},
+ predLead:{id:"Oke sobat, giliran saya. Prediksi saya: ",
+           en:"Alright friends, my turn. My prediction: "},
+ predLeadShort:{id:"Prediksi saya, sobat Adisports: ",
+                en:"My prediction, Adisports friends: "},
+ cta:{id:"Ajak teman debat Anda ke sini: ikuti Adisports dan bagikan video ini, biar kolom komentarnya makin ramai.",
+      en:"Bring your debate partner here: follow Adisports and share this video, so the comments get lively."},
+ ctaShort:{id:"Ikuti Adisports dan ajak teman Anda ikut debat skor.",
+           en:"Follow Adisports and bring your friends into the score debate."},
+ tableLead:{id:"Nah sobat, posisi mereka di tabel ini yang bikin debatnya seru. ",en:"Now friends, their positions in this table are what make the debate fun. "},
+ tableLeadResult:{id:"Posisi mereka di tabel sesudah laga ini juga layak diperdebatkan. ",en:"Their table positions after this match are worth debating too. "},
+ h2hLead:{id:"Kalau lihat riwayat ketemunya, sobat, ceritanya makin seru. ",en:"Look at their meeting history, friends, and the story gets even better. "},
+ formLead:{id:["Nah, tuan rumah dulu ya,","Tamu juga tidak kalah seru,"],en:["Hosts first, friends,","The visitors are just as interesting,"]},
+ context:{id:"Yang bikin laga ini seru buat diperdebatkan, sobat, adalah momentum kedua tim. {home} main di depan suporternya dan pasti tidak mau malu di kandang, sedangkan {away} datang buat mencuri hasil dan membuktikan mereka berani. Di {league}, satu hasil saja bisa jadi bahan omongan sampai laga berikutnya.",
+          en:"What makes this match fun to debate, friends, is the momentum of both teams. {home} play in front of their supporters and will not want embarrassment at home, while {away} arrive to steal a result and prove their bravery. In the {league}, one result can be talked about until the next match."},
+ scenarioLead:{id:"Siapa pun yang mencetak gol pertama, kolom komentar pasti meledak. ",en:"Whoever scores first, the comments will explode. "}
+}};
+function brandPersona(k){return BRAND_PERSONA[k]||BRAND_PERSONA.candil}
+
 function googleSearchCta(lang,k){return window.KKB_SEARCH.cta(lang||state.lang,k||($("brandSel")?$("brandSel").value:undefined))}
 function cleanScriptClosing(text,lang){
   lang=window.KKB_SEARCH.detectLang(text,lang||state.lang);
@@ -3578,7 +3730,10 @@ function buildScript(){
   var home=spokenTeam(d.home),away=spokenTeam(d.away);
   var league=cleanLeague(d.league,lang);
   var when=whenText(d.parts,lang);
-  var seed=hash(home+away+state.type+state.style+lang)+state.variant*7;
+  var brandKey=$("brandSel").value;
+  var persona=brandPersona(brandKey);
+  /* v28-74: brand ikut seed supaya pilihan kalimat beda antar brand */
+  var seed=hash(home+away+state.type+state.style+lang+brandKey)+state.variant*7;
   var hasScore=d.hs!==null&&d.as!==null;
   var isResult=state.type==="hasil";
   var extraLines=d.extra?d.extra.split(/\n+/).map(function(s){return s.trim()}).filter(Boolean):[];
@@ -3752,14 +3907,13 @@ function buildScript(){
         ],1);
       }
   }
+  /* v28-74: hook menarik semua brand — fakta terkuat membuka,
+     sapaan brand menyusul dengan janji sudut pandang brand itu */
+  var brandOpen=V(persona.open[lang],2);
+  var brandOpenShort=V(persona.openShort[lang],2);
   var styleOpen="";
   if(state.style==="presenter"){
-    styleOpen=V([
-      T("Selamat datang di "+brand.name+", kita bahas laga ini sampai tuntas.",
-        "Welcome to "+brand.name+", let us talk this match through properly."),
-      T("Halo pemirsa, bersama "+brand.name+" kita kupas pertandingan ini.",
-        "Hello football fans, you are with "+brand.name+" as we break this match down.")
-    ],2);
+    styleOpen=brandOpen;
   }else if(state.style==="santai"){
     styleOpen=V([
       T("Nah, ini dia laga yang ditunggu-tunggu.","Alright, this is the one we have been waiting for."),
@@ -3776,14 +3930,12 @@ function buildScript(){
   /* hook fakta selalu di depan; sapaan menyusul supaya penonton
      langsung tahu kenapa laga ini penting */
   var hook=(state.style==="berita"?styleOpen+" ":"")+hookCore+
-    (state.style==="berita"?"":" "+styleOpen);
+    (state.style==="berita"?" "+brandOpen:" "+styleOpen);
 
   /* --- jadwal: hari + tanggal lengkap + jam kick-off --- */
-  var schedule=isResult
-    ?T("Pertandingan itu digelar "+when+", dengan "+home+" sebagai tuan rumah dan "+away+" sebagai tim tamu.",
-       "This match took place "+when+", with "+home+" at home and "+away+" as the visitors.")
-    :T("Catat jadwalnya: laga ini digelar "+when+". "+home+" bertindak sebagai tuan rumah, sementara "+away+" datang sebagai tim tamu yang tentu tidak ingin pulang dengan tangan kosong.",
-       "Mark the date: this match takes place "+when+". "+home+" play at home, while "+away+" arrive as the visitors with no intention of leaving empty-handed.");
+  var personaMap={home:home,away:away,league:league,when:when,brand:brand.name};
+  var schedule=fillTpl(isResult?persona.scheduleResult[lang]:persona.schedule[lang],personaMap);
+  var brandTransition=persona.transition[lang];
 
   /* --- badan cerita: data tervalidasi dengan makna angkanya --- */
   function tablePara(){
@@ -3797,8 +3949,8 @@ function buildScript(){
       :T("Selisih itu membuat yang berada di bawah butuh hasil besar untuk memangkas jarak, sedangkan yang di atas ingin menjauh selagi bisa.",
          "That gap means the side below needs a big result to close in, while the side above wants to pull away while it can.");
     return T(
-      (isResult?"Kita lihat tabelnya, karena hasil ini terasa langsung di sana. ":"Kita mulai dari tabelnya, karena di situlah tekanan laga ini terasa. ")+"Di klasemen "+league+", "+home+" berada di peringkat "+st.home.rank+" dengan "+st.home.pts+" poin dari "+st.home.played+" pertandingan, sedangkan "+away+" di peringkat "+st.away.rank+" dengan "+st.away.pts+" poin dari "+st.away.played+" pertandingan. "+meaning,
-      (isResult?"Look at the table, because this result is felt directly there. ":"Let us start with the table, because that is where the pressure of this match lives. ")+"In the "+league+" table, "+home+" sit in position "+st.home.rank+" with "+st.home.pts+" points from "+st.home.played+" matches, while "+away+" are in position "+st.away.rank+" with "+st.away.pts+" points from "+st.away.played+" matches. "+meaning);
+      (isResult?persona.tableLeadResult.id:persona.tableLead.id)+"Di klasemen "+league+", "+home+" berada di peringkat "+st.home.rank+" dengan "+st.home.pts+" poin dari "+st.home.played+" pertandingan, sedangkan "+away+" di peringkat "+st.away.rank+" dengan "+st.away.pts+" poin dari "+st.away.played+" pertandingan. "+meaning,
+      (isResult?persona.tableLeadResult.en:persona.tableLead.en)+"In the "+league+" table, "+home+" sit in position "+st.home.rank+" with "+st.home.pts+" points from "+st.home.played+" matches, while "+away+" are in position "+st.away.rank+" with "+st.away.pts+" points from "+st.away.played+" matches. "+meaning);
   }
   function h2hPara(){
     if(!hh)return "";
@@ -3815,8 +3967,8 @@ function buildScript(){
                 "Those numbers guarantee nothing, but they show how fine the margins are between these teams.");
     }
     return T(
-      "Riwayat pertemuannya juga ikut berbicara. Dari "+hh.meetings+" pertemuan yang tercatat, "+home+" menang "+hh.homeWins+" kali, "+away+" menang "+hh.awayWins+" kali, dan "+hh.draws+" pertemuan berakhir imbang, dengan pertemuan terakhir selesai "+hh.lastHomeScore+"-"+hh.lastAwayScore+". "+meaning,
-      "The history between them speaks as well. From "+hh.meetings+" recorded meetings, "+home+" won "+hh.homeWins+", "+away+" won "+hh.awayWins+", and "+hh.draws+" finished level, with the most recent meeting ending "+hh.lastHomeScore+"-"+hh.lastAwayScore+". "+meaning);
+      persona.h2hLead.id+"Dari "+hh.meetings+" pertemuan yang tercatat, "+home+" menang "+hh.homeWins+" kali, "+away+" menang "+hh.awayWins+" kali, dan "+hh.draws+" pertemuan berakhir imbang, dengan pertemuan terakhir selesai "+hh.lastHomeScore+"-"+hh.lastAwayScore+". "+meaning,
+      persona.h2hLead.en+"From "+hh.meetings+" recorded meetings, "+home+" won "+hh.homeWins+", "+away+" won "+hh.awayWins+", and "+hh.draws+" finished level, with the most recent meeting ending "+hh.lastHomeScore+"-"+hh.lastAwayScore+". "+meaning);
   }
   function formMeaning(f){
     if(f.l===0&&f.w>=3)return T("Itu tanda tim yang sedang percaya diri dan sulit dikalahkan.",
@@ -3843,10 +3995,10 @@ function buildScript(){
   if(hh)dataParas.push({kind:"h2h",text:h2hPara(),short:T(
     "Dari "+hh.meetings+" pertemuan yang tercatat, "+home+" menang "+hh.homeWins+" kali, "+away+" menang "+hh.awayWins+" kali, dan "+hh.draws+" berakhir imbang.",
     "From "+hh.meetings+" recorded meetings, "+home+" won "+hh.homeWins+", "+away+" won "+hh.awayWins+", and "+hh.draws+" finished level.")});
-  if(fh)dataParas.push({kind:"performa",text:formPara(home,fh,T("Lalu","Then")),short:T(
+  if(fh)dataParas.push({kind:"performa",text:formPara(home,fh,persona.formLead[lang][0]),short:T(
     "Performa terakhir "+home+": menang "+fh.w+", seri "+fh.d+", kalah "+fh.l+", mencetak "+fh.gf+" gol dan kebobolan "+fh.ga+" gol.",
     "Recent form for "+home+": "+fh.w+(fh.w===1?" win, ":" wins, ")+fh.d+(fh.d===1?" draw, ":" draws, ")+fh.l+(fh.l===1?" loss":" losses")+", scoring "+fh.gf+" and conceding "+fh.ga+".")});
-  if(fa)dataParas.push({kind:"performa",text:formPara(away,fa,T("Di sisi lain,","On the other side,")),short:T(
+  if(fa)dataParas.push({kind:"performa",text:formPara(away,fa,persona.formLead[lang][1]),short:T(
     "Performa terakhir "+away+": menang "+fa.w+", seri "+fa.d+", kalah "+fa.l+", mencetak "+fa.gf+" gol dan kebobolan "+fa.ga+" gol.",
     "Recent form for "+away+": "+fa.w+(fa.w===1?" win, ":" wins, ")+fa.d+(fa.d===1?" draw, ":" draws, ")+fa.l+(fa.l===1?" loss":" losses")+", scoring "+fa.gf+" and conceding "+fa.ga+".")});
   /* fakta dari pengguna: prioritas tinggi, disambung sebagai catatan */
@@ -3858,9 +4010,7 @@ function buildScript(){
   else dataParas=dataParas.concat(extraParas);
 
   /* --- konteks bila data kosong: tetap konkret, tanpa angka karangan --- */
-  var context=T(
-    "Yang membuat laga ini menarik bukan hanya nama kedua tim, tetapi momentum yang mereka bawa masuk ke pertandingan. "+home+" bermain di hadapan pendukungnya sendiri dan ingin menjadikan laga kandang ini sebagai pernyataan, sementara "+away+" datang dengan target mencuri hasil dan membuktikan mereka berani tampil di kandang lawan. Di "+league+", satu hasil bisa mengubah suasana ruang ganti dan kepercayaan diri untuk laga berikutnya.",
-    "What makes this match interesting is not only the names of the two teams, but the momentum they carry into it. "+home+" play in front of their own supporters and want to make this home fixture a statement, while "+away+" arrive aiming to take a result and prove they can be brave away from home. In the "+league+", one result can change the mood in the dressing room and the confidence for what comes next.");
+  var context=fillTpl(persona.context[lang],personaMap);
 
   /* --- kunci laga: diturunkan dari data bila ada --- */
   var keyBattle="";
@@ -3905,7 +4055,7 @@ function buildScript(){
   var scenario=isResult
     ?T("Untuk laga berikutnya, hasil ini jadi bahan evaluasi yang jelas. Yang menang membawa kepercayaan diri, yang kalah atau tertahan harus segera membenahi detail kecil yang terasa di pertandingan ini.",
        "For the next match, this result gives both sides something clear to work on. The winner carries confidence, while the side that lost or was held back must fix the small details that showed up here.")
-    :T("Skenarionya bisa berubah hanya karena satu gol. Kalau "+home+" unggul lebih dulu, mereka bisa menurunkan tempo dan memancing "+away+" keluar dari posisinya. Kalau tamu yang membuka skor, tuan rumah terpaksa mengambil risiko lebih besar dan ruang di belakang mereka terbuka. Dan kalau skor masih imbang memasuki setengah jam terakhir, keberanian pelatih dari bangku cadangan biasanya yang membedakan.",
+    :persona.scenarioLead[lang]+T("Skenarionya bisa berubah hanya karena satu gol. Kalau "+home+" unggul lebih dulu, mereka bisa menurunkan tempo dan memancing "+away+" keluar dari posisinya. Kalau tamu yang membuka skor, tuan rumah terpaksa mengambil risiko lebih besar dan ruang di belakang mereka terbuka. Dan kalau skor masih imbang memasuki setengah jam terakhir, keberanian pelatih dari bangku cadangan biasanya yang membedakan.",
        "The scenario can change with a single goal. If "+home+" score first, they can slow the tempo and draw "+away+" out of position. If the visitors open the scoring, the hosts are forced to take bigger risks and space opens up behind them. And if the score is still level heading into the final half hour, the coaches' courage from the bench usually makes the difference.");
 
   /* --- penutup: kembali ke pertanyaan hook --- */
@@ -3931,6 +4081,9 @@ function buildScript(){
         "Who seizes their moment? The answer will be written on the pitch, minute by minute.")
     ],4);
   }
+
+  /* v28-74: pertanyaan penutup khas brand, beda tiap brand */
+  closing=closing+" "+persona.closingQ[lang];
 
   /* --- prediksi dari data, ditahan sampai akhir --- */
   function predictionText(){
@@ -3980,28 +4133,24 @@ function buildScript(){
          "I am brave enough to lean towards the visitors, even though playing away is never simple.")
       :T("Saya rasa kedua tim terlalu seimbang untuk dipisahkan kali ini.",
          "I feel these two sides are too evenly matched to separate this time.");
-    return T(
-      "Terakhir, prediksi saya yang sengaja saya simpan sampai akhir: "+home+" "+ph+"-"+pa+" "+away+". "+lean+" "+reason+" Ini sekadar prediksi hiburan untuk bahan diskusi, jadi tulis juga skor versi Anda di kolom komentar.",
-      "Finally, my prediction, saved until the very end: "+home+" "+ph+"-"+pa+" "+away+". "+lean+" "+reason+" This is just an entertainment prediction for discussion, so drop your own score in the comments too.");
+    return persona.predLead[lang]+home+" "+ph+"-"+pa+" "+away+". "+lean+" "+reason+T(
+      " Ini sekadar prediksi hiburan untuk bahan diskusi, jadi tulis juga skor versi Anda di kolom komentar.",
+      " This is just an entertainment prediction for discussion, so drop your own score in the comments too.");
   }
   var prediction=predictionText();
   var predictionShort=prediction;
   if(!isResult){
     var scoreM=prediction.match(new RegExp(home.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+" (\\d+)-(\\d+) "+away.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")));
-    if(scoreM)predictionShort=T(
-      "Terakhir, prediksi hiburan saya: "+home+" "+scoreM[1]+"-"+scoreM[2]+" "+away+". Tulis juga skor versi Anda di kolom komentar.",
-      "Finally, my entertainment prediction: "+home+" "+scoreM[1]+"-"+scoreM[2]+" "+away+". Drop your own score in the comments too.");
+    if(scoreM)predictionShort=persona.predLeadShort[lang]+home+" "+scoreM[1]+"-"+scoreM[2]+" "+away+T(
+      ". Tulis juga skor versi Anda di kolom komentar.",
+      ". Drop your own score in the comments too.");
   }else if(hasScore){
     predictionShort=T(
       "Hasil akhirnya tetap "+home+" "+d.hs+", "+away+" "+d.as+". Menurut Anda skor itu adil? Tulis pendapat Anda di kolom komentar.",
       "The final score stands at "+home+" "+d.hs+", "+away+" "+d.as+". Was that fair? Tell us in the comments.");
   }
-  var ctaShort=T(
-    "Ikuti halaman ini dan bagikan video ini ke teman nonton Anda.",
-    "Follow this page and share this video with your matchday friends.");
-  var cta=T(
-    "Untuk jadwal dan skor langsung pertandingan lainnya, jangan sampai ketinggalan: ikuti halaman ini dan bagikan video ini ke teman nonton Anda.",
-    "For fixtures and live scores from other matches, do not miss out: follow this page and share this video with your matchday friends.");
+  var ctaShort=persona.ctaShort[lang];
+  var cta=persona.cta[lang];
 
   /* --- rakitan per format --- */
   if(state.vformat==="long"){
@@ -4031,7 +4180,7 @@ function buildScript(){
         "Communication between the back line and the goalkeeper will be tested every time a cross comes into the danger area. One small hesitation inside your own box is the greatest gift you can give an opponent.")
     ];
     var longTarget=id?525:585;
-    var longSent=[hook,schedule];
+    var longSent=[hook,schedule,brandTransition];
     dataParas.forEach(function(p){longSent.push(p.text)});
     if(!dataParas.length)longSent.push(context);
     longSent.push(keyBattle);
@@ -4048,10 +4197,7 @@ function buildScript(){
   var parts=state.mode==="series"?+$("partsCount").value:1;
   var targetWords=Math.round(dur*parts*(id?2.15:2.5));
   var sentences;
-  var shortSchedule=isResult
-    ?T("Laga itu digelar "+when+".","This match took place "+when+".")
-    :T("Laga ini digelar "+when+", "+home+" sebagai tuan rumah dan "+away+" sebagai tim tamu.",
-       "This match takes place "+when+", with "+home+" at home and "+away+" as the visitors.");
+  var shortSchedule=fillTpl(isResult?persona.scheduleShortResult[lang]:persona.scheduleShort[lang],personaMap);
   function firstSentence(text){
     var m=String(text).replace(/(\d)\.(\d)/g,"$1\u0001$2").match(/[^.!?]+[.!?]/);
     return m?m[0].replace(/\u0001/g,"."):text;
@@ -4061,8 +4207,8 @@ function buildScript(){
        ringkas — hook fakta, jadwal, data ringkas, kunci laga,
        prediksi di akhir — supaya durasi suara jujur mendekati
        pilihan pengguna, bukan membengkak diam-diam. */
-    sentences=[(state.style!=="presenter"&&targetWords>=85?styleOpen+" ":"")+hookCore,shortSchedule];
-    var queueS=dataParas.map(function(p){return p.short||p.text});
+    sentences=[hookCore+(targetWords>=85?" "+brandOpenShort:""),shortSchedule];
+    var queueS=[persona.transitionShort[lang]].concat(dataParas.map(function(p){return p.short||p.text}));
     if(!queueS.length)queueS.push(firstSentence(context));
     queueS.push(firstSentence(keyBattle));
     var tailS=[predictionShort,ctaShort];
@@ -4074,7 +4220,7 @@ function buildScript(){
     if(sentences.length===2&&queueS.length&&targetWords>=85)sentences.push(queueS[0]);
     sentences=sentences.concat(tailS);
   }else{
-    sentences=[hook,schedule];
+    sentences=[hook,schedule,brandTransition];
     var queue=dataParas.map(function(p){return p.text});
     if(!queue.length)queue.push(context);
     queue.push(keyBattle,scenario);
@@ -4084,7 +4230,7 @@ function buildScript(){
       sentences.push(queue[qi]);qi++;
     }
     /* minimal satu bagian badan cerita selalu masuk */
-    if(sentences.length===2&&queue.length)sentences.push(queue[0]);
+    if(sentences.length<=3&&queue.length)sentences.push(queue[0]);
     if(wc(sentences)+wc([closing,prediction,cta])<=targetWords*1.06)sentences.push(closing);
     sentences.push(prediction,cta);
   }
@@ -4158,7 +4304,7 @@ function writeScript(){
 }
 
 /* ---------- suara: utama pria/wanita (terbukti jalan) + tambahan Edge TTS ---------- */
-var APP_VERSION="v28-73";
+var APP_VERSION="v28-74";
 var MAIN_VOICES=[
   {id:"backup-en_us_006",label:"Pria — English",lang:"en-US",gender:"pria",backupVoice:"en_us_006",provider:"backup",desc:"Utama • English • global"},
   {id:"backup-en_us_001",label:"Wanita — English",lang:"en-US",gender:"wanita",backupVoice:"en_us_001",provider:"backup",desc:"Utama • English • global"}
@@ -5332,6 +5478,17 @@ function seoTagsList(meta){
     else list.push("candil pro studio","candil pro","candil");
   }
   if(meta.brandKey==="adisports")list=list.map(function(t){return t==="tigoals candil"?"adisports":t});
+  /* v28-74: tag brand di depan + tag sudut khas brand */
+  var brandFirst=meta.lang==="en"
+    ?(meta.brandKey==="tigoals"?["tigoals livescore","tigoals","football fixtures today"]
+      :meta.brandKey==="score808"?["score808","score808 livescore","football scores"]
+      :meta.brandKey==="adisports"?["adisports","football debate","score prediction debate"]
+      :["candil pro studio","match preview studio"])
+    :(meta.brandKey==="tigoals"?["tigoals livescore","tigoals","jadwal bola hari ini"]
+      :meta.brandKey==="score808"?["score808","score808 livescore","skor bola"]
+      :meta.brandKey==="adisports"?["adisports","diskusi bola","debat prediksi skor"]
+      :["candil pro studio","preview pertandingan"]);
+  list=brandFirst.concat(list);
   var seen={},out=[],total=0;
   list.forEach(function(t){
     t=String(t||"").replace(/\s+/g," ").trim();
@@ -5380,61 +5537,113 @@ function seoDataLines(meta){
   if(fh||fa)lines.push((id?"Performa terakhir: ":"Recent form: ")+[fh,fa].filter(Boolean).join(id?"; sedangkan ":"; while ")+".");
   return lines;
 }
+/* v28-74: deskripsi beda sudut antar brand — hook, info, isi,
+   bab, pertanyaan penutup, dan disclaimer khas masing-masing */
+var BRAND_DESC={
+candil:{
+ en:{hookP:"{vs} fixture in the {league}: kick-off {ds}, {tw}. Who wins? My score prediction is saved until the very end of this video.\nThis {vs} match preview from Candil Pro Studio covers the fixture details{dataNote}, the key battles, and a score prediction — watch until the end before dropping your prediction in the comments.",
+     hookR:"{vs} result: it finished {home} {hs}-{as} {away} in the {league} on {ds}. Was that scoreline fair? Tell us in the comments.\nThis {vs} recap from Candil Pro Studio covers the full-time score, the key moments, and what the result means in the {league}.",
+     info:"Match info:",bodyP:"{home} host {away} in one of the {league} fixtures you do not want to miss. The home crowd can be a twelfth player, but a disciplined away side often steals the moment — that is exactly what makes {vs} so interesting.",
+     bodyR:"{home} and {away} produced a {hs}-{as} scoreline in the {league}, and the story behind those numbers is worth a closer look. Every point matters in this competition, so this result could shape both teams' next matches.",
+     chap:["The hook","Fixture and key battles","Score prediction"],
+     close:"What is your score prediction for {vs}? Write it in the comments. Subscribe and turn on the bell so you never miss the next fixtures, live scores, results, and match previews.",
+     disc:"Football preview and discussion content from Candil Pro Studio, not a match broadcast."},
+ id:{hookP:"Jadwal {vs} di {league}: kick-off {ds}, pukul {tw}. Siapa yang menang? Prediksi skor saya simpan sampai akhir video.\nPreview {vs} dari Candil Pro Studio ini membahas jadwal pertandingan{dataNote}, kunci laga, dan prediksi skor — tonton sampai habis sebelum menulis prediksi Anda di komentar.",
+     hookR:"Hasil {vs}: skor akhir {home} {hs}-{as} {away} di {league}, {ds}. Menurut Anda, apakah skor ini adil? Tulis pendapat Anda di komentar.\nVideo hasil {vs} dari Candil Pro Studio ini merangkum skor akhir, momen-momen penting, dan arti hasil ini bagi kedua tim di {league}.",
+     info:"Info pertandingan:",bodyP:"{home} menjamu {away} dalam salah satu jadwal {league} yang sayang dilewatkan. Dukungan suporter tuan rumah bisa menjadi pemain kedua belas, tetapi tim tamu yang disiplin sering mencuri momen — itulah yang membuat pertandingan {vs} menarik ditunggu.",
+     bodyR:"{home} dan {away} menutup laga {league} dengan skor {hs}-{as}, dan cerita di balik angka itu layak dibahas lebih dalam. Setiap poin sangat berarti di kompetisi ini, jadi hasil {vs} bisa memengaruhi laga kedua tim berikutnya.",
+     chap:["Pembuka","Jadwal dan kunci laga","Prediksi skor"],
+     close:"Prediksi skor {vs} versi Anda berapa? Tulis di kolom komentar. Subscribe channel ini dan nyalakan loncengnya supaya tidak ketinggalan jadwal bola, skor langsung, hasil, dan preview pertandingan berikutnya.",
+     disc:"Konten preview dan diskusi sepak bola dari Candil Pro Studio, bukan siaran pertandingan."}},
+tigoals:{
+ en:{hookP:"{vs} livescore fixture, {league}: kick-off {ds} at {tw}. Save the time now, then watch for the data and my score prediction at the end.\nTigoals Livescore sums up the {vs} fixture{dataNote} and the key battles in one quick, complete video.",
+     hookR:"{vs} result is out: {home} {hs}-{as} {away} in the {league}, {ds}. Check the full-time score and the recap below.\nTigoals Livescore records the {vs} result, the key moments, and what it means for the {league} table.",
+     info:"Fixture details:",bodyP:"{home} welcome {away} at home, and the kick-off time is the first thing to lock in. After that, the story is simple: home advantage against away discipline, and one goal can flip the whole {league} fixture.",
+     bodyR:"The {hs}-{as} scoreline between {home} and {away} is now part of the {league} record. For both teams, the next fixture starts from the confidence, or the questions, left by this result.",
+     chap:["Fixture at a glance","Data and key battles","Score prediction"],
+     close:"Already saved the kick-off time? Drop your {vs} score prediction in the comments and follow Tigoals Livescore for the next fixture, live scores, and results.",
+     disc:"Football fixture and discussion content from Tigoals Livescore, not a match broadcast."},
+ id:{hookP:"Jadwal livescore {vs}, {league}: kick-off {ds} pukul {tw}. Simpan jamnya sekarang, lalu simak datanya dan prediksi skor saya di akhir.\nTigoals Livescore merangkum jadwal {vs}{dataNote} dan kunci laganya dalam satu video ringkas dan lengkap.",
+     hookR:"Hasil {vs} sudah keluar: {home} {hs}-{as} {away} di {league}, {ds}. Cek skor akhir dan ringkasannya di bawah ini.\nTigoals Livescore mencatat hasil {vs}, momen pentingnya, dan artinya bagi klasemen {league}.",
+     info:"Detail jadwal:",bodyP:"{home} menyambut {away} di kandang sendiri, dan jam kick-off adalah hal pertama yang wajib dicatat. Sesudah itu ceritanya sederhana: keuntungan kandang melawan disiplin tim tamu, dan satu gol bisa membalik seluruh laga {league} ini.",
+     bodyR:"Skor {hs}-{as} antara {home} dan {away} kini tercatat di {league}. Bagi kedua tim, laga berikutnya dimulai dari kepercayaan diri, atau tanda tanya, yang ditinggalkan hasil ini.",
+     chap:["Jadwal sekilas","Data dan kunci laga","Prediksi skor"],
+     close:"Sudah simpan jam kick-off-nya? Tulis prediksi skor {vs} Anda di komentar dan ikuti Tigoals Livescore untuk jadwal, skor langsung, dan hasil berikutnya.",
+     disc:"Konten jadwal dan diskusi sepak bola dari Tigoals Livescore, bukan siaran pertandingan."}},
+score808:{
+ en:{hookP:"{vs} score and fixture, {league}: kick-off {ds}, {tw}. The numbers say this one is closer than it looks — my score prediction closes the video.\nScore808 lines up the {vs} numbers{dataNote} so you can judge the final score yourself.",
+     hookR:"{vs} final score: {home} {hs}-{as} {away}, {league}, {ds}. The numbers are settled, but was the scoreline fair?\nScore808 breaks down the {vs} score, the turning points, and what the numbers mean in the {league}.",
+     info:"Score info:",bodyP:"Forget the noise for a second and look at {vs} through the numbers. {home} at home, {away} away, and a {league} scoreline that will be decided by who converts their chances, not who talks loudest.",
+     bodyR:"A {hs}-{as} finish between {home} and {away} tells its own story in the {league}. The scoreboard is final, and both teams now carry those numbers into their next match.",
+     chap:["The numbers first","Data behind the score","Score prediction"],
+     close:"The numbers are on the table. What is your final score for {vs}? Write it in the comments and follow Score808 for the next scores and fixtures.",
+     disc:"Football score and discussion content from Score808, not a match broadcast."},
+ id:{hookP:"Skor dan jadwal {vs}, {league}: kick-off {ds}, pukul {tw}. Angkanya bilang laga ini lebih ketat dari kelihatannya — prediksi skor saya menutup video ini.\nScore808 mengurutkan angka-angka {vs}{dataNote} supaya Anda bisa menilai skor akhirnya sendiri.",
+     hookR:"Skor akhir {vs}: {home} {hs}-{as} {away}, {league}, {ds}. Angkanya sudah final, tetapi apakah skornya adil?\nScore808 membedah skor {vs}, titik baliknya, dan arti angka itu di {league}.",
+     info:"Info skor:",bodyP:"Lupakan dulu keramaiannya dan lihat {vs} dari angkanya. {home} di kandang, {away} tandang, dan skor akhir {league} ini ditentukan siapa yang paling tajam memanfaatkan peluang, bukan siapa yang paling keras bicara.",
+     bodyR:"Skor {hs}-{as} antara {home} dan {away} bercerita sendiri di {league}. Papan skor sudah final, dan kedua tim membawa angka itu ke laga berikutnya.",
+     chap:["Angkanya dulu","Data di balik skor","Prediksi skor"],
+     close:"Angkanya sudah di meja. Skor akhir {vs} versi Anda berapa? Tulis di komentar dan ikuti Score808 untuk skor dan jadwal berikutnya.",
+     disc:"Konten skor dan diskusi sepak bola dari Score808, bukan siaran pertandingan."}},
+adisports:{
+ en:{hookP:"{vs}, who are you backing, friends? {league} fixture, kick-off {ds} at {tw}. My score is saved for the end, yours goes in the comments.\nAdisports opens the {vs} debate{dataNote} and the key battles before we lock our predictions.",
+     hookR:"{home} {hs}-{as} {away}, friends! The {vs} result in the {league} on {ds} is ready to debate — did your prediction come true?\nAdisports recaps the {vs} scoreline, the big moments, and who deserves the praise.",
+     info:"Match card:",bodyP:"{home} at home, {away} on the road, and a {league} match made for debate. Team hosts will talk about the crowd, team visitors will talk about discipline — {vs} gives both sides something to argue about.",
+     bodyR:"{home} and {away} finished {hs}-{as} in the {league}, and now the debate starts. Was it deserved, was it lucky, and who walks away with their head held high?",
+     chap:["Opening debate","Data for the argument","My score, your turn"],
+     close:"So friends, team {home} or team {away}? Drop your {vs} score and your reasons in the comments, and follow Adisports for the next debate.",
+     disc:"Football preview and fan discussion content from Adisports, not a match broadcast."},
+ id:{hookP:"{vs}, sobat jagokan siapa? Jadwal {league}, kick-off {ds} pukul {tw}. Skor saya simpan di akhir, skor Anda tulis di komentar.\nAdisports membuka debat {vs}{dataNote} dan kunci laganya sebelum kita kunci prediksi masing-masing.",
+     hookR:"{home} {hs}-{as} {away}, sobat! Hasil {vs} di {league}, {ds}, siap diperdebatkan — prediksi Anda tembus tidak?\nAdisports merangkum skor {vs}, momen besarnya, dan siapa yang paling layak dipuji.",
+     info:"Kartu laga:",bodyP:"{home} di kandang, {away} tandang, dan laga {league} yang memang dibuat untuk diperdebatkan. Tim tuan rumah akan bicara soal suporter, tim tamu bicara soal disiplin — {vs} memberi bahan argumen untuk kedua kubu.",
+     bodyR:"{home} dan {away} selesai dengan skor {hs}-{as} di {league}, dan sekarang debatnya dimulai. Layak atau beruntung, dan siapa yang pulang dengan kepala tegak?",
+     chap:["Pembuka debat","Data buat argumen","Skor saya, giliran Anda"],
+     close:"Jadi sobat, tim {home} atau tim {away}? Tulis skor {vs} dan alasan Anda di komentar, dan ikuti Adisports untuk debat berikutnya.",
+     disc:"Konten preview dan diskusi suporter sepak bola dari Adisports, bukan siaran pertandingan."}}
+};
 function buildSeoDescTags(meta){
   var home=meta.home,away=meta.away,league=meta.league,vs=home+" vs "+away;
   var hasil=meta.type==="hasil"&&meta.hasScore;
   var hashtags=seoHashtags(meta),data=seoDataLines(meta);
   var whenLine=meta.when||((meta.ds?meta.ds:"")+(meta.tw?" • "+meta.tw:""));
-  var desc;
-  if(meta.lang==="en"){
-    var hook=hasil
-      ?vs+" result: it finished "+home+" "+meta.hs+"-"+meta.as+" "+away+" in the "+league+(meta.ds?" on "+meta.ds:"")+". Was that scoreline fair? Tell us in the comments.\n"+
-       "This "+vs+" recap covers the full-time score, the key moments, and what the result means in the "+league+"."
-      :vs+" fixture in the "+league+": kick-off "+(meta.ds?meta.ds+", ":"")+meta.tw+". Who wins? My score prediction is saved until the very end of this video.\n"+
-       "This "+vs+" match preview covers the fixture details"+(data.length?", the head-to-head record and recent form":"")+", the key battles, and a score prediction — watch until the end before dropping your prediction in the comments.";
-    var info=["Match: "+vs,"Competition: "+league];
-    if(hasil)info.push("Full-time score: "+home+" "+meta.hs+"-"+meta.as+" "+away);
-    if(whenLine)info.push((hasil?"Played: ":"Kick-off: ")+whenLine);
-    var body=hasil
-      ?home+" and "+away+" produced a "+meta.hs+"-"+meta.as+" scoreline in the "+league+", and the story behind those numbers is worth a closer look. Every point matters in this competition, so this result could shape both teams' next matches."
-      :home+" host "+away+" in one of the "+league+" fixtures you do not want to miss. The home crowd can be a twelfth player, but a disciplined away side often steals the moment — that is exactly what makes "+vs+" so interesting.";
-    var bullets=hasil
-      ?["- The "+vs+" full-time score and match recap","- Key moments and turning points","- What this "+league+" result means for both teams"]
-      :["- "+vs+" fixture details and kick-off time"].concat(
-          data.length?["- Head to head and recent form of both teams"]:["- The key battles that could decide the match"],
-          ["- Score prediction saved until the very end"]);
-    desc=hook+"\n\nMatch info:\n"+info.join("\n")+"\n\n"+body+
-      (data.length?"\n\n"+data.join("\n"):"")+
-      "\n\nChapters:\n00:00 The hook\n00:10 Fixture and key battles\n"+(meta.format==="long"?"02:40":"01:20")+" Score prediction"+
-      "\n\nIn this video:\n"+bullets.join("\n")+
-      "\n\nWhat is your score prediction for "+vs+"? Write it in the comments. Subscribe and turn on the bell so you never miss the next fixtures, live scores, results, and match previews.\n"+
-      meta.ctaDesc+"\n\n"+hashtags+
-      "\n\nFootball preview and discussion content, not a match broadcast.";
-  }else{
-    var hookId=hasil
-      ?"Hasil "+vs+": skor akhir "+home+" "+meta.hs+"-"+meta.as+" "+away+" di "+league+(meta.ds?", "+meta.ds:"")+". Menurut Anda, apakah skor ini adil? Tulis pendapat Anda di komentar.\n"+
-       "Video hasil "+vs+" ini merangkum skor akhir, momen-momen penting, dan arti hasil ini bagi kedua tim di "+league+"."
-      :"Jadwal "+vs+" di "+league+": kick-off "+(meta.ds?meta.ds+", pukul ":"pukul ")+meta.tw.replace(" WIB","")+" WIB. Siapa yang menang? Prediksi skor saya simpan sampai akhir video.\n"+
-       "Preview "+vs+" ini membahas jadwal pertandingan"+(data.length?", head to head, dan performa terakhir kedua tim":"")+", kunci laga, dan prediksi skor — tonton sampai habis sebelum menulis prediksi Anda di komentar.";
-    var infoId=["Pertandingan: "+vs,"Kompetisi: "+league];
-    if(hasil)infoId.push("Skor akhir: "+home+" "+meta.hs+"-"+meta.as+" "+away);
-    if(whenLine)infoId.push((hasil?"Dimainkan: ":"Jadwal: ")+whenLine);
-    var bodyId=hasil
-      ?home+" dan "+away+" menutup laga "+league+" dengan skor "+meta.hs+"-"+meta.as+", dan cerita di balik angka itu layak dibahas lebih dalam. Setiap poin sangat berarti di kompetisi ini, jadi hasil "+vs+" bisa memengaruhi laga kedua tim berikutnya."
-      :home+" menjamu "+away+" dalam salah satu jadwal "+league+" yang sayang dilewatkan. Dukungan suporter tuan rumah bisa menjadi pemain kedua belas, tetapi tim tamu yang disiplin sering mencuri momen — itulah yang membuat pertandingan "+vs+" menarik ditunggu.";
-    var bulletsId=hasil
-      ?["- Skor akhir dan ringkasan hasil "+vs,"- Momen penting dan titik balik pertandingan","- Arti hasil "+league+" ini bagi kedua tim"]
-      :["- Jadwal "+vs+" dan jam kick-off"].concat(
-          data.length?["- Head to head dan performa terakhir kedua tim"]:["- Kunci pertandingan yang bisa jadi pembeda"],
-          ["- Prediksi skor yang disimpan sampai akhir"]);
-    desc=hookId+"\n\nInfo pertandingan:\n"+infoId.join("\n")+"\n\n"+bodyId+
-      (data.length?"\n\n"+data.join("\n"):"")+
-      "\n\nBab:\n00:00 Pembuka\n00:10 Jadwal dan kunci laga\n"+(meta.format==="long"?"02:40":"01:20")+" Prediksi skor"+
-      "\n\nDi video ini:\n"+bulletsId.join("\n")+
-      "\n\nPrediksi skor "+vs+" versi Anda berapa? Tulis di kolom komentar. Subscribe channel ini dan nyalakan loncengnya supaya tidak ketinggalan jadwal bola, skor langsung, hasil, dan preview pertandingan berikutnya.\n"+
-      meta.ctaDesc+"\n\n"+hashtags+
-      "\n\nKonten preview dan diskusi sepak bola, bukan siaran pertandingan.";
-  }
+  var bp=(BRAND_DESC[meta.brandKey]||BRAND_DESC.candil)[meta.lang==="en"?"en":"id"];
+  var id=meta.lang!=="en";
+  var map={home:home,away:away,league:league,vs:vs,ds:meta.ds||"",tw:meta.tw||"",
+    hs:meta.hs,as:meta.as,
+    dataNote:data.length?(id?", head to head, dan performa terakhir kedua tim":", the head-to-head record and recent form"):""};
+  var hook=fillTpl(hasil?bp.hookR:bp.hookP,map);
+  var info=[(id?"Pertandingan: ":"Match: ")+vs,(id?"Kompetisi: ":"Competition: ")+league];
+  if(hasil)info.push((id?"Skor akhir: ":"Full-time score: ")+home+" "+meta.hs+"-"+meta.as+" "+away);
+  if(whenLine)info.push((hasil?(id?"Dimainkan: ":"Played: "):(id?"Jadwal: ":"Kick-off: "))+whenLine);
+  var body=fillTpl(hasil?bp.bodyR:bp.bodyP,map);
+  var bulletSets={
+    candil:{r:id?["- Skor akhir dan ringkasan hasil "+vs,"- Momen penting dan titik balik pertandingan","- Arti hasil "+league+" ini bagi kedua tim"]
+                 :["- The "+vs+" full-time score and match recap","- Key moments and turning points","- What this "+league+" result means for both teams"],
+            p:id?["- Jadwal "+vs+" dan jam kick-off","- Kunci pertandingan yang bisa jadi pembeda","- Prediksi skor yang disimpan sampai akhir"]
+                 :["- "+vs+" fixture details and kick-off time","- The key battles that could decide the match","- Score prediction saved until the very end"]},
+    tigoals:{r:id?["- Skor akhir "+vs+" yang sudah tercatat","- Ringkasan momen penting pertandingan","- Dampak hasil ini ke jadwal dan klasemen "+league]
+                  :["- The recorded "+vs+" full-time score","- Key moments recap","- What this result does to the "+league+" fixture list and table"],
+             p:id?["- Jadwal resmi dan jam kick-off "+vs,"- Data penting kedua tim sebelum laga","- Prediksi skor di penutup video"]
+                  :["- Official "+vs+" fixture and kick-off time","- Key data on both teams before the match","- Score prediction at the end of the video"]},
+    score808:{r:id?["- Angka akhir "+vs+" di papan skor","- Titik balik yang mengubah skor","- Arti angka ini bagi kedua tim di "+league]
+                   :["- The final "+vs+" numbers on the scoreboard","- The turning points that changed the score","- What these numbers mean for both teams in the "+league],
+              p:id?["- Jadwal dan jam kick-off "+vs,"- Angka penentu dari data kedua tim","- Prediksi skor akhir paling belakang"]
+                   :["- "+vs+" fixture and kick-off time","- The deciding numbers from both teams' data","- Final score prediction saved for last"]},
+    adisports:{r:id?["- Skor akhir "+vs+" buat bahan debat","- Momen yang paling layak diperdebatkan","- Siapa yang paling layak dipuji dari hasil ini"]
+                    :["- The "+vs+" final score, ready to debate","- The moments most worth arguing about","- Who deserves the most praise from this result"],
+               p:id?["- Jadwal "+vs+", sobat jagokan siapa","- Data buat bahan argumen kedua kubu","- Skor saya di akhir, skor Anda di komentar"]
+                    :["- "+vs+" fixture, who are you backing","- Data for both sides of the argument","- My score at the end, yours in the comments"]}
+  };
+  var bs=bulletSets[meta.brandKey]||bulletSets.candil;
+  var bullets=(hasil?bs.r:bs.p).slice();
+  if(!hasil&&data.length)bullets[1]=id?"- Head to head dan performa terakhir kedua tim":"- Head to head and recent form of both teams";
+  var desc=hook+"\n\n"+bp.info+"\n"+info.join("\n")+"\n\n"+body+
+    (data.length?"\n\n"+data.join("\n"):"")+
+    "\n\n"+(id?"Bab:":"Chapters:")+"\n00:00 "+bp.chap[0]+"\n00:10 "+bp.chap[1]+"\n"+
+    (meta.format==="long"?"02:40":"01:20")+" "+bp.chap[2]+
+    "\n\n"+(id?"Di video ini:":"In this video:")+"\n"+bullets.join("\n")+
+    "\n\n"+fillTpl(bp.close,map)+"\n"+meta.ctaDesc+"\n\n"+hashtags+
+    "\n\n"+bp.disc;
   return{desc:desc,tags:seoTagsList(meta),hashtag:hashtags};
 }
 function upgradePackageSeo(pkg,item){
@@ -5444,7 +5653,7 @@ function upgradePackageSeo(pkg,item){
   if(!pkg)return pkg;
   item=item||{};
   pkg=cleanPackage(pkg,item);
-  if(pkg.seoV>=4)return pkg;
+  if(pkg.seoV>=5)return pkg;
   var lang=pkg.lang||item.lang||"id";
   if(pkg.seo&&pkg.seo.home&&pkg.seo.away){
     var storedMeta=JSON.parse(JSON.stringify(pkg.seo));
@@ -5452,7 +5661,7 @@ function upgradePackageSeo(pkg,item){
     storedMeta.ctaDesc=googleSearchCta(lang,storedMeta.brandKey);
     var storedSeo=buildSeoDescTags(storedMeta);
     pkg.desc=storedSeo.desc;pkg.tags=storedSeo.tags;pkg.hashtag=storedSeo.hashtag;
-    pkg.seo=storedMeta;pkg.seoV=4;
+    pkg.seo=storedMeta;pkg.seoV=5;
     return cleanPackage(pkg,item);
   }
   var title=String(pkg.title||"");
@@ -5494,8 +5703,120 @@ function upgradePackageSeo(pkg,item){
     brandKey:brandKey,format:item.format||"",ana:null,ctaDesc:ctaDesc};
   var seo=buildSeoDescTags(meta);
   pkg.desc=seo.desc;pkg.tags=seo.tags;pkg.hashtag=seo.hashtag;
-  pkg.seoV=4;pkg.seo=meta;
+  pkg.seoV=5;pkg.seo=meta;
   return cleanPackage(pkg,item);
+}
+
+/* v28-74: set judul per brand — struktur dan sudutnya beda nyata */
+function brandTitles(bk,lang,hasil,longFmt,v){
+  var home=v.home,away=v.away,league=v.league,ds=v.ds,tw=v.tw,vs=home+" vs "+away;
+  var score=v.hs+"-"+v.as;
+  if(lang==="id"){
+    if(hasil){
+      if(bk==="tigoals")return[
+        "Hasil "+vs+" "+score+" | "+league+" "+ds+", Skor Akhir Lengkap",
+        home+" "+score+" "+away+": Hasil "+league+" Sudah Keluar, Cek Ringkasannya",
+        "Skor "+vs+" "+score+" di "+league+", Siapa yang Paling Meyakinkan?"];
+      if(bk==="score808")return[
+        vs+" "+score+" | Skor Akhir "+league+" "+ds,
+        "Papan Skor: "+home+" "+score+" "+away+", Hasil "+league,
+        home+" "+score+" "+away+", Angka Akhirnya Sudah Jelas di "+league];
+      if(bk==="adisports")return[
+        home+" "+score+" "+away+"! Hasilnya Sesuai Jagokan Anda, Sobat?",
+        "Debat Hasil: "+vs+" "+score+" di "+league+", Skornya Adil Tidak?",
+        vs+" Berakhir "+score+", Siapa yang Paling Layak Dipuji?"];
+      return[
+        "Hasil "+vs+" "+score+" | "+league+" "+ds,
+        home+" "+score+" "+away+", Ringkasan Hasil "+league,
+        "Skor Akhir "+vs+" di "+league+", Siapa Paling Meyakinkan?"];
+    }
+    if(longFmt){
+      if(bk==="tigoals")return[
+        "Jadwal Lengkap "+vs+" | "+league+" "+ds+", Kick-off "+tw+", Data dan Prediksi",
+        vs+" di "+league+": Jadwal, "+v.table+"Head to Head, Prediksi Skor Lengkap",
+        home+" Menjamu "+away+" "+ds+", Bahasan Penuh Sebelum Kick-off "+tw];
+      if(bk==="score808")return[
+        vs+" | Preview Panjang "+league+" "+ds+", Angka, Data, Prediksi Skor",
+        "Bedah Angka "+vs+": "+v.table+"Head to Head, Performa, Prediksi Akhir",
+        home+" vs "+away+" "+tw+", Skor Prediksi Dibuka Paling Akhir"];
+      if(bk==="adisports")return[
+        vs+", Bedah Lengkap Buat Bahan Debat | "+league+" "+ds,
+        home+" atau "+away+"? Bahasan Penuh, "+v.table+"Head to Head, Prediksi di Akhir",
+        "Sobat Jagokan Siapa? "+vs+" di "+league+", Kick-off "+tw];
+      return[
+        vs+" | Preview Lengkap "+league+" "+ds+", Kick-off "+tw+", Prediksi Skor",
+        "Preview Panjang "+vs+" di "+league+": Jadwal, "+v.table+"Head to Head, Prediksi",
+        home+" Ditantang "+away+" di "+league+", Siapa yang Menang? Bahasan Lengkap, Prediksi di Akhir"];
+    }
+    if(bk==="tigoals")return[
+      "Jadwal "+vs+" | "+league+" "+ds+", Kick-off "+tw+", Prediksi Skor",
+      vs+" Livescore: Jadwal, Jam Kick-off "+tw+", "+league+" "+ds,
+      league+": "+home+" Menjamu "+away+" "+ds+", Catat Jamnya, Siapa Menang?"];
+    if(bk==="score808")return[
+      vs+" | Skor dan Jadwal "+league+" "+ds+", Kick-off "+tw,
+      "Prediksi Skor "+vs+" di "+league+", Angka Penentunya di Sini",
+      home+" "+away+" "+ds+": Jadwal "+league+" plus Prediksi Skor Akhir"];
+    if(bk==="adisports")return[
+      vs+", Sobat Jagokan Siapa? "+league+" "+ds+", Kick-off "+tw,
+      "Debat Skor: "+vs+" di "+league+", Prediksi Saya di Akhir Video",
+      home+" atau "+away+"? Preview "+league+" "+ds+" plus Prediksi Skor"];
+    return[
+      vs+" | Jadwal "+league+" "+ds+", Kick-off "+tw+", Prediksi Skor",
+      "Preview "+vs+" di "+league+", "+ds+" Pukul "+tw.replace(" WIB","")+" WIB",
+      home+" Ditantang "+away+" di "+league+", Siapa yang Menang? Prediksi di Akhir Video"];
+  }
+  if(hasil){
+    if(bk==="tigoals")return[
+      vs+" Result "+score+" | "+league+" "+ds+", Full-Time Score",
+      home+" "+score+" "+away+": "+league+" Result Is Out, Recap Inside",
+      vs+" Finished "+score+" in the "+league+", Who Convinced You Most?"];
+    if(bk==="score808")return[
+      vs+" "+score+" | Full-Time Score, "+league+" "+ds,
+      "Scoreboard: "+home+" "+score+" "+away+", "+league+" Result",
+      home+" "+score+" "+away+", The Final Numbers Are Clear in the "+league];
+    if(bk==="adisports")return[
+      home+" "+score+" "+away+"! Did Your Prediction Come True, Friends?",
+      "Result Debate: "+vs+" "+score+" in the "+league+", Was It Fair?",
+      vs+" Ended "+score+", Who Deserves the Most Praise?"];
+    return[
+      vs+" Result "+score+" | "+league+" "+ds,
+      home+" "+score+" "+away+", "+league+" Result Recap",
+      "Full-Time Score "+vs+" in the "+league];
+  }
+  if(longFmt){
+    if(bk==="tigoals")return[
+      vs+" Full Fixture Guide | "+league+" "+ds+", Kick-off "+tw+", Data and Prediction",
+      vs+" in the "+league+": Fixture, "+v.table+"Head to Head, Full Score Prediction",
+      home+" Host "+away+" on "+ds+", Full Breakdown Before Kick-off "+tw];
+    if(bk==="score808")return[
+      vs+" | Long "+league+" Preview "+ds+", Numbers, Data, Score Prediction",
+      "By the Numbers: "+vs+", "+v.table+"Head to Head, Form, Final Prediction",
+      home+" vs "+away+" at "+tw+", Score Prediction Revealed Last"];
+    if(bk==="adisports")return[
+      vs+", Full Breakdown for the Debate | "+league+" "+ds,
+      home+" or "+away+"? Full Talk, "+v.table+"Head to Head, Prediction at the End",
+      "Who Are You Backing, Friends? "+vs+" in the "+league+", Kick-off "+tw];
+    return[
+      vs+" | Full "+league+" Preview "+ds+", Kick-off "+tw+", Score Prediction",
+      vs+" Long Preview: Fixture, "+v.table+"Head to Head, Form and Prediction",
+      home+" Face "+away+" in the "+league+", Who Wins? Full Breakdown, Prediction at the End"];
+  }
+  if(bk==="tigoals")return[
+    vs+" Fixture | "+league+" "+ds+", Kick-off "+tw+", Score Prediction",
+    vs+" Livescore: Fixture, Kick-off Time "+tw+", "+league+" "+ds,
+    league+": "+home+" Host "+away+" on "+ds+", Note the Time, Who Wins?"];
+  if(bk==="score808")return[
+    vs+" | Score and Fixture, "+league+" "+ds+", Kick-off "+tw,
+    "Score Prediction "+vs+" in the "+league+", The Deciding Numbers Are Here",
+    home+" "+away+" "+ds+": "+league+" Fixture plus Final Score Prediction"];
+  if(bk==="adisports")return[
+    vs+", Who Are You Backing, Friends? "+league+" "+ds+", Kick-off "+tw,
+    "Score Debate: "+vs+" in the "+league+", My Prediction at the End",
+    home+" or "+away+"? "+league+" Preview "+ds+" plus Score Prediction"];
+  return[
+    vs+" | "+league+" Fixture "+ds+", Kick-off "+tw+", Score Prediction",
+    vs+" Preview, "+league+" "+ds+" at "+tw.replace(" WIB","")+" WIB",
+    home+" Face "+away+" in the "+league+", Who Wins? Prediction at the End"];
 }
 function buildPackageData(){
   var d=matchData();
@@ -5509,36 +5830,10 @@ function buildPackageData(){
   var euroPkg=isEuropeanLeague(d.league,state.selected&&state.selected.leagueId);
   var hasStandingsPkg=!!(euroPkg&&anaPkg&&anaPkg.standings);
   var hasDataPkg=!!(anaPkg&&((euroPkg&&anaPkg.standings)||anaPkg.h2h||anaPkg.formHome||anaPkg.formAway));
-  var titles;
-  if(lang==="id"){
-    titles=state.type==="hasil"&&hasScore?[
-      "Hasil "+home+" vs "+away+" "+d.hs+"-"+d.as+" | "+league+" "+ds,
-      home+" "+d.hs+"-"+d.as+" "+away+", Ringkasan Hasil "+league,
-      "Skor Akhir "+home+" vs "+away+" di "+league+", Siapa Paling Meyakinkan?"]
-    :[
-      home+" vs "+away+" | Jadwal "+league+" "+ds+", Kick-off "+tw+", Prediksi Skor",
-      "Preview "+home+" vs "+away+" di "+league+", "+ds+" Pukul "+tw.replace(" WIB","")+" WIB",
-      home+" Ditantang "+away+" di "+league+", Siapa yang Menang? Prediksi di Akhir Video"];
-  }else{
-    titles=state.type==="hasil"&&hasScore?[
-      home+" vs "+away+" Result "+d.hs+"-"+d.as+" | "+league+" "+ds,
-      home+" "+d.hs+"-"+d.as+" "+away+", "+league+" Result Recap",
-      "Full-Time Score "+home+" vs "+away+" in the "+league]
-    :[
-      home+" vs "+away+" | "+league+" Fixture "+ds+", Kick-off "+tw+", Score Prediction",
-      home+" vs "+away+" Preview, "+league+" "+ds+" at "+tw.replace(" WIB","")+" WIB",
-      home+" Face "+away+" in the "+league+", Who Wins? Prediction at the End"];
-  }
-  if(longFmt&&state.type!=="hasil"){
-    titles=lang==="id"?[
-      home+" vs "+away+" | Preview Lengkap "+league+" "+ds+", Kick-off "+tw+", Prediksi Skor",
-      "Preview Panjang "+home+" vs "+away+" di "+league+": Jadwal, "+(hasStandingsPkg?"Klasemen, ":"")+"Head to Head, Prediksi",
-      home+" Ditantang "+away+" di "+league+", Siapa yang Menang? Bahasan Lengkap, Prediksi di Akhir"]
-    :[
-      home+" vs "+away+" | Full "+league+" Preview "+ds+", Kick-off "+tw+", Score Prediction",
-      home+" vs "+away+" Long Preview: Fixture, "+(hasStandingsPkg?"Table, ":"")+"Head to Head, Form and Prediction",
-      home+" Face "+away+" in the "+league+", Who Wins? Full Breakdown, Prediction at the End"];
-  }
+  /* v28-74: judul beda struktur antar brand untuk laga yang sama */
+  var titles=brandTitles(brandKey,lang,state.type==="hasil"&&hasScore,longFmt&&state.type!=="hasil",
+    {home:home,away:away,league:league,ds:ds,tw:tw,hs:d.hs,as:d.as,
+     table:hasStandingsPkg?(lang==="id"?"Klasemen, ":"Table, "):""});
   /* v28-55: judul rekomendasi dibuka fakta penasaran dari data
      tervalidasi (selisih poin / H2H / performa), keyword laga tetap
      lengkap sesudahnya agar tetap ketemu di pencarian. */
@@ -5583,17 +5878,48 @@ function buildPackageData(){
   seoMeta.ctaDesc=ctaDesc;
   var seoOut=buildSeoDescTags(seoMeta);
   var desc=seoOut.desc,tags=seoOut.tags,hashtags=seoOut.hashtag;
-  if(lang==="id"){
-    fb=home+" vs "+away+" di "+league+", "+when+".\n\nSiapa yang Anda jagokan? Prediksi saya ada di akhir video, tulis skor versi Anda di komentar ya.\n\n"+ctaFb+"\n"+hashtags;
-    ig=home+" vs "+away+"\n"+league+" \u2022 "+ds+" \u2022 "+tw+"\n\nPrediksi skor saya simpan sampai akhir video. Anda jagokan siapa?\n\n"+ctaFb+"\n"+hashtags;
-    x=home+" vs "+away+" | "+league+", "+ds+" "+tw+". Siapa yang menang? Prediksi saya di akhir video.\n"+ctaFb+"\n"+brand.tag+" "+hashtagify(home);
-    yt="Prediksi skor Anda untuk "+home+" vs "+away+" berapa? Tulis di komentar, prediksi saya ada di akhir video. "+ctaYt;
-  }else{
-    fb=home+" vs "+away+" in the "+league+", "+when+".\n\nWho are you backing? My prediction is at the end of the video, drop your score in the comments.\n\n"+ctaFb+"\n"+hashtags;
-    ig=home+" vs "+away+"\n"+league+" \u2022 "+ds+" \u2022 "+tw+"\n\nMy score prediction is saved until the end. Who are you backing?\n\n"+ctaFb+"\n"+hashtags;
-    x=home+" vs "+away+" | "+league+", "+ds+" "+tw+". Who wins? My prediction is at the end of the video.\n"+ctaFb+"\n"+brand.tag+" "+hashtagify(home);
-    yt="What is your score prediction for "+home+" vs "+away+"? Tell us in the comments, mine is at the end of the video. "+ctaYt;
-  }
+  /* v28-74: caption beda suara antar brand */
+  var vsCap=home+" vs "+away;
+  var capMap={home:home,away:away,league:league,vs:vsCap,ds:ds,tw:tw,when:when};
+  var CAP={
+  candil:{id:{fb:"{vs} di {league}, {when}.\n\nSiapa yang Anda jagokan? Prediksi saya ada di akhir video, tulis skor versi Anda di komentar ya.",
+              ig:"{vs}\n{league} • {ds} • {tw}\n\nPrediksi skor saya simpan sampai akhir video. Anda jagokan siapa?",
+              x:"{vs} | {league}, {ds} {tw}. Siapa yang menang? Prediksi saya di akhir video.",
+              yt:"Prediksi skor Anda untuk {vs} berapa? Tulis di komentar, prediksi saya ada di akhir video."},
+          en:{fb:"{vs} in the {league}, {when}.\n\nWho are you backing? My prediction is at the end of the video, drop your score in the comments.",
+              ig:"{vs}\n{league} • {ds} • {tw}\n\nMy score prediction is saved until the end. Who are you backing?",
+              x:"{vs} | {league}, {ds} {tw}. Who wins? My prediction is at the end of the video.",
+              yt:"What is your score prediction for {vs}? Tell us in the comments, mine is at the end of the video."}},
+  tigoals:{id:{fb:"Jadwal {vs}, {league}, {when}. Catat jam kick-off {tw} supaya tidak terlewat.\n\nPrediksi skornya saya buka di akhir video. Skor versi Anda berapa?",
+               ig:"Jadwal {vs}\n{league} • {ds} • Kick-off {tw}\n\nSimpan jamnya. Prediksi saya di akhir, giliran Anda di komentar.",
+               x:"Jadwal {vs} | {league}, {ds} kick-off {tw}. Catat jamnya, prediksi skor di akhir video.",
+               yt:"Sudah catat kick-off {tw}? Tulis prediksi skor {vs} Anda di komentar, prediksi saya di akhir video."},
+           en:{fb:"{vs} fixture, {league}, {when}. Note the {tw} kick-off so you do not miss it.\n\nMy score prediction opens at the end. What is your scoreline?",
+               ig:"{vs} fixture\n{league} • {ds} • Kick-off {tw}\n\nSave the time. My prediction at the end, yours in the comments.",
+               x:"{vs} fixture | {league}, {ds} kick-off {tw}. Note the time, score prediction at the end.",
+               yt:"Kick-off {tw} noted? Drop your {vs} score prediction in the comments, mine is at the end."}},
+  score808:{id:{fb:"Skor dan jadwal {vs}, {league}, {when}. Angkanya bilang laga ini ketat.\n\nPrediksi skor akhir saya di penutup video. Angka versi Anda berapa?",
+                ig:"{vs}\n{league} • {ds} • {tw}\n\nData penentunya di video, skor prediksi saya paling akhir. Anda berapa?",
+                x:"{vs} | {league}, {ds} {tw}. Angka penentunya di sini, prediksi skor di akhir.",
+                yt:"Skor akhir {vs} versi Anda berapa? Tulis angkanya di komentar, prediksi saya menutup video."},
+            en:{fb:"{vs} score and fixture, {league}, {when}. The numbers say this one is tight.\n\nMy final score prediction closes the video. What are your numbers?",
+                ig:"{vs}\n{league} • {ds} • {tw}\n\nThe deciding data is in the video, my score prediction last. Yours?",
+                x:"{vs} | {league}, {ds} {tw}. The deciding numbers are here, score prediction at the end.",
+                yt:"What is your final score for {vs}? Write your numbers in the comments, my prediction closes the video."}},
+  adisports:{id:{fb:"Sobat Adisports, {vs} di {league}, {when}. Anda tim {home} atau tim {away}?\n\nSkor jagoan saya dibuka di akhir video. Tulis skor dan alasan Anda di komentar, kita debat sehat.",
+                 ig:"{vs}, sobat jagokan siapa?\n{league} • {ds} • {tw}\n\nPrediksi saya di akhir. Skor Anda plus alasannya, tulis di komentar ya.",
+                 x:"{vs} | {league}, {ds} {tw}. Sobat jagokan siapa? Debat skornya di komentar.",
+                 yt:"Sobat, tim {home} atau tim {away}? Tulis skor {vs} dan alasan Anda, prediksi saya di akhir video."},
+             en:{fb:"Adisports friends, {vs} in the {league}, {when}. Team {home} or team {away}?\n\nMy favourite scoreline opens at the end. Drop your score and your reasons, let us debate properly.",
+                 ig:"{vs}, who are you backing, friends?\n{league} • {ds} • {tw}\n\nMy prediction at the end. Your score plus your reasons in the comments.",
+                 x:"{vs} | {league}, {ds} {tw}. Who are you backing, friends? Score debate in the comments.",
+                 yt:"Friends, team {home} or team {away}? Drop your {vs} score and reasons, my prediction is at the end."}}
+  };
+  var cap=(CAP[brandKey]||CAP.candil)[lang];
+  fb=fillTpl(cap.fb,capMap)+"\n\n"+ctaFb+"\n"+hashtags;
+  ig=fillTpl(cap.ig,capMap)+"\n\n"+ctaFb+"\n"+hashtags;
+  x=fillTpl(cap.x,capMap)+"\n"+ctaFb+"\n"+brand.tag+" "+hashtagify(home);
+  yt=fillTpl(cap.yt,capMap)+" "+ctaYt;
   if(longFmt){
     fb=fb.replace("\n\n"+ctaFb,"\n\n"+(lang==="id"?"Versi Long Video di atas 3 menit, bahasan lengkapnya ada di video ini.":"Long-form version over 3 minutes, the full breakdown is in this video.")+"\n\n"+ctaFb);
     ig=ig.replace("\n\n"+ctaFb,"\n\n"+(lang==="id"?"Long Video di atas 3 menit: bahasan lengkap + prediksi di akhir.":"Long video over 3 minutes: full breakdown + prediction at the end.")+"\n\n"+ctaFb);
@@ -5606,7 +5932,7 @@ function buildPackageData(){
     uploadDate:up?(lang==="en"
       ?DAYS_EN[up.wd]+", "+dateShort(up,"en")+" WIB (kick-off "+tw+")"
       :DAYS_ID[up.wd]+", "+dateShort(up,"id")+" WIB (kick-off "+tw+")"):"",
-    kickoff:tw,kickoffAt:d.parts?window.KKB_KICKOFF.epochWib(d.parts.y,d.parts.m-1,d.parts.d,d.parts.hh,d.parts.mm):0,seoV:4,seo:seoMeta
+    kickoff:tw,kickoffAt:d.parts?window.KKB_KICKOFF.epochWib(d.parts.y,d.parts.m-1,d.parts.d,d.parts.hh,d.parts.mm):0,seoV:5,seo:seoMeta
   });
 }
 function packageAllText(pkg,item){
